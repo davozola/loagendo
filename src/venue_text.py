@@ -42,6 +42,12 @@ RULES = {
     'web_macba': {'match': ('class', 'detail-text-col-8'), 'mode': 'p'},
     'web_auditori': {'match': ('class', 'wp-block-post-content'), 'mode': 'p'},
     'web_cccb': {'match': ('class', 'mp-formated-content'), 'mode': 'p'},
+    # Sala VOL (14-11-2026): la página del concierto es la agenda con una ventana por grupo; cada una trae su párrafo.
+    # «all»: todos los bloques (un grupo, un bloque); «tags»: solo <p> (el <li> es el enlace «Escolta'ls»).
+    # Phenomena (14-11-2026): la ficha de cada película («index?pag=ficha&evento=N») trae la sinopsis; como la dirección es
+    # un número, se comprueba que el título de la página («title») es el de la ficha antes de aceptar el texto.
+    'venue_ia_phenomena': {'match': ('class', 'ficha-sinopsis'), 'mode': 'text', 'title': ('class', 'ficha-titulo')},
+    'venue_sala_vol': {'match': ('class', 'modalContent__col--description'), 'mode': 'p', 'all': True, 'tags': ('p',)},
 }
 SKIP = {'script', 'style', 'noscript', 'svg', 'template', 'button', 'form', 'select', 'nav', 'iframe'}
 VOID = {'br', 'img', 'hr', 'input', 'meta', 'link', 'source', 'wbr', 'area', 'col', 'embed', 'param', 'track'}
@@ -52,7 +58,7 @@ BOILER = re.compile(r"cookie|galetes|newsletter|subscriu|suscr[ií]bete|privacit
 class _Block(HTMLParser):
     def __init__(self, rule):
         super().__init__(convert_charrefs=True)
-        self.kind, self.value = rule['match']; self.mode = rule['mode']
+        self.kind, self.value = rule['match']; self.mode = rule['mode']; self.all = bool(rule.get('all')); self.tags = tuple(rule.get('tags') or ('p', 'li'))
         self.depth = 0; self.done = False; self.skip = 0; self.item = None; self.items = []; self.buf = []
 
     def _hit(self, attrs):
@@ -69,7 +75,7 @@ class _Block(HTMLParser):
         if tag in SKIP: self.skip += 1; return
         if self.skip: return
         if self.mode == 'p':
-            if tag in ('p', 'li'): self.item = []
+            if tag in self.tags: self.item = []
             elif tag == 'br' and self.item is not None: self.item.append('\n')
         elif tag == 'br' or tag in BLOCK: self.buf.append('\n')
 
@@ -77,11 +83,11 @@ class _Block(HTMLParser):
         if self.done or not self.depth or tag in VOID: return
         if tag in SKIP and self.skip: self.skip -= 1
         elif not self.skip:
-            if self.mode == 'p' and tag in ('p', 'li') and self.item is not None:
+            if self.mode == 'p' and tag in self.tags and self.item is not None:
                 self.items.append(''.join(self.item)); self.item = None
             elif self.mode == 'text' and tag in BLOCK: self.buf.append('\n')
         self.depth -= 1
-        if not self.depth: self.done = True
+        if not self.depth: self.done = not self.all
 
     def handle_data(self, data):
         if self.done or not self.depth or self.skip: return
@@ -109,6 +115,23 @@ def extract(source, page):
     try: parser.feed(page); parser.close()
     except Exception: pass
     return parser.text()
+
+
+def page_title(source, page):
+    """El título que la página da al acto, en las reglas que lo piden («title»); '' si la regla no lo pide."""
+    rule = RULES.get(source) or {}
+    if not rule.get('title') or not page: return ''
+    parser = _Block({'match': rule['title'], 'mode': 'text'})
+    try: parser.feed(page); parser.close()
+    except Exception: pass
+    return ' '.join(parser.text().split())
+
+
+def same_title(a, b):
+    import unicodedata
+    f = lambda t: ' '.join(re.sub(r'[^a-z0-9]+', ' ', unicodedata.normalize('NFKD', str(t or '')).encode('ascii', 'ignore').decode().lower()).split())
+    a, b = f(a), f(b)
+    return bool(a and b) and (a == b or a in b or b in a)
 
 
 def initialize(conn):
@@ -171,6 +194,9 @@ def run(conn, job=None, fetcher=None, today=None):
         elif not page: status, text = f'http_{st}', ''
         else:
             text = extract(source, page); status = 'ok' if len(text) >= MIN_TEXT else ('corto' if text else 'sin_bloque')
+            if status == 'ok' and (RULES.get(source) or {}).get('title'):
+                row = conn.execute('SELECT title FROM source_records WHERE source=? AND id=?', (source, rid)).fetchone()
+                if not same_title(page_title(source, page), row[0] if row else ''): status, text = 'otro_acto', ''
         _save(conn, source, rid, 'orig', url, text, status, page)
         stats[status] = stats.get(status, 0) + 1
         if status != 'ok':

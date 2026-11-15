@@ -134,17 +134,19 @@ def check_jobs(conn, config, now_dt, opened, resolved):
     now = now_dt.isoformat(timespec='seconds')
     for job in (config or {}).get('jobs', []):
         if not job.get('enabled', True): continue
+        # «fallos_para_avisar» (15-11-2026, ia-asistente: tres pasadas fallidas son 9-12 horas sin IA): aviso desde la primera.
+        need = max(1, int(job.get('fallos_para_avisar') or JOB_FAILURES))
         statuses = [r[0] for r in conn.execute("""SELECT status FROM automation_runs WHERE job_name=? AND status NOT IN ('running')
-            ORDER BY id DESC LIMIT ?""", (job['name'], JOB_FAILURES))]
+            ORDER BY id DESC LIMIT ?""", (job['name'], need))]
         # Trabajos de muchas salas (agendas leídas con IA): una sala distinta caída en cada pasada no es que el trabajo
         # falle (26-10-2026: Poliorama, Filmoteca, CaixaForum… una vez cada una). Cuenta solo si fallan todas, y aparte
         # se vigila cada sala: tres lecturas seguidas fallidas de la misma.
         multi = job.get('kind') == 'ai_agenda'
         if multi: _check_agendas(conn, now, opened, resolved)
         bad = (lambda s: s == 'failed') if multi else (lambda s: s not in ('completed', 'skipped'))
-        if len(statuses) == JOB_FAILURES and all(bad(s) for s in statuses):
+        if len(statuses) == need and all(bad(s) for s in statuses):
             last = conn.execute('SELECT error FROM automation_runs WHERE job_name=? ORDER BY id DESC LIMIT 1', (job['name'],)).fetchone()
-            _raise(conn, job['name'], 'JOB_FAILING', 'Últimas %d pasadas: %s. %s' % (JOB_FAILURES, ', '.join(statuses), ((last or [''])[0] or '')[:240]), now, opened)
+            _raise(conn, job['name'], 'JOB_FAILING', ('Últimas %d pasadas: %s. %s' if need > 1 else 'Última pasada (%d): %s. %s') % (need, ', '.join(statuses), ((last or [''])[0] or '')[:240]), now, opened)
         elif statuses and (statuses[0] in ('completed', 'skipped') or (multi and statuses[0] == 'partial')):
             _clear(conn, job['name'], 'JOB_FAILING', now, resolved)
         if job.get('kind') == 'publish':

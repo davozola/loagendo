@@ -1,0 +1,586 @@
+{
+ "day": "2026-11-02",
+ "window_days": 14,
+ "mood_events": 169,
+ "we_have": 108,
+ "missing": 61,
+ "by_kind": {
+  "musica": 41,
+  "ocio_nocturno": 14,
+  "turistico": 6
+ },
+ "venues": [
+  {
+   "venue": "(sin sala)",
+   "count": 5,
+   "examples": [
+    "02/11 19:00 Cantar gospel, musicales y música moderna",
+    "08/11 12:30 Lust'n'found & Joan Pau Cumellas",
+    "08/11 18:00 ALTO VOLTAJE",
+    "13/11 19:00 Zero Range - Chapter 2: MOSS"
+   ]
+  },
+  {
+   "venue": "23 Robadors",
+   "count": 5,
+   "examples": [
+    "02/11 20:00 Flamenco",
+    "02/11 22:00 FREYSTEINN: 23 Jazz Session",
+    "03/11 20:00 23flamenco Live Flamenco",
+    "03/11 22:00 Oscar Sánchez: Caguamaconda"
+   ]
+  },
+  {
+   "venue": "Big Bang Bar",
+   "count": 3,
+   "examples": [
+    "04/11 20:00 Open Mic at Big Bang Bar",
+    "09/11 21:00 Open Mic at Big Bang Bar",
+    "15/11 21:00 Open Mic at Big Bang Bar"
+   ]
+  },
+  {
+   "venue": "Coral Gospel Barcelona",
+   "count": 3,
+   "examples": [
+    "03/11 19:00 ¡Descubre y Desarrolla Tu Voz de Solista!",
+    "04/11 17:45 ¡Descubre Y Desarrolla Tu Voz De Solista!",
+    "09/11 20:15 DESARROLLA TU VOZ DE SOLISTA! GOSPEL, MUSICALES MODERNA"
+   ]
+  },
+  {
+   "venue": "La Deskomunal SCCL",
+   "count": 2,
+   "examples": [
+    "06/11 20:00 L'Hormiga",
+    "15/11 20:00 Txapunk"
+   ]
+  },
+  {
+   "venue": "MEAM Museum",
+   "count": 2,
+   "examples": [
+    "08/11 18:00 Sunday Sounds: Concert and Visit to the MEAM Museum",
+    "15/11 18:00 Sunday Sounds: Concert and Visit to the MEAM Museum"
+   ]
+  },
+  {
+   "venue": "Ocaña",
+   "count": 2,
+   "examples": [
+    "03/11 21:00 La Clave: Noche de Latin Jazz y Salsa en vivo + DJ",
+    "06/11 22:30 Nits de Funk i Soul: Bandas en directo"
+   ]
+  },
+  {
+   "venue": "Altell de Mescladís",
+   "count": 1,
+   "examples": [
+    "06/11 21:00 Gisele Cornejo & Claudio César Live"
+   ]
+  },
+  {
+   "venue": "Auditori Fòrum CCIB",
+   "count": 1,
+   "examples": [
+    "09/11 21:00 Sigur Rós"
+   ]
+  },
+  {
+   "venue": "BRIDGE__48 (B__48)",
+   "count": 1,
+   "examples": [
+    "15/11 18:00 Placeo pres. Alice Youngling"
+   ]
+  },
+  {
+   "venue": "Biblioteca Pública Arús",
+   "count": 1,
+   "examples": [
+    "13/11 18:30 Brenno Ambrosini: Franz Liszt"
+   ]
+  },
+  {
+   "venue": "Bus Hexperience",
+   "count": 1,
+   "examples": [
+    "08/11 16:00 OCASO"
+   ]
+  },
+  {
+   "venue": "Cafè del Centre",
+   "count": 1,
+   "examples": [
+    "15/11 18:30 Sunday Jazz"
+   ]
+  },
+  {
+   "venue": "Conservatori Superior de Música del Liceu",
+   "count": 1,
+   "examples": [
+    "10/11 20:45 MIGUEL ZENÓN-LUIS PERDOMO: El arte del bolero"
+   ]
+  },
+  {
+   "venue": "Frizzant | Barcelona",
+   "count": 1,
+   "examples": [
+    "06/11 19:00 Kirtan Gathering"
+   ]
+  },
+  {
+   "venue": "Fàbrica de Creació Fabra i Coats",
+   "count": 1,
+   "examples": [
+    "09/11 20:00 Tot Paisatge És Una Mentida"
+   ]
+  },
+  {
+   "venue": "Goethe-Institut Barcelona",
+   "count": 1,
+   "examples": [
+    "04/11 17:00 ECOSS26: Digital Culture"
+   ]
+  },
+  {
+   "venue": "L'Aliança del Poble Nou Casino",
+   "count": 1,
+   "examples": [
+    "05/11 20:30 Barcelona Balboa Festival 2026 BBF"
+   ]
+  },
+  {
+   "venue": "Mad Radio Pizza Bar Barcelona",
+   "count": 1,
+   "examples": [
+    "08/11 17:00 Restless Company x Sideways x Mad Radio"
+   ]
+  },
+  {
+   "venue": "Palau de la Música Catalana",
+   "count": 1,
+   "examples": [
+    "08/11 10:00 Let's fly with Tchaikovsky — The music of the ballets"
+   ]
+  },
+  {
+   "venue": "Royale Lounge",
+   "count": 1,
+   "examples": [
+    "02/11 22:00 Pub crawl Barcelona by E-VOLVE"
+   ]
+  },
+  {
+   "venue": "Sala Apolo",
+   "count": 1,
+   "examples": [
+    "10/11 20:30 Arlo Parks"
+   ]
+  },
+  {
+   "venue": "Sala Upload Barcelona",
+   "count": 1,
+   "examples": [
+    "12/11 19:00 Greetings From Barcelona Volume 4"
+   ]
+  },
+  {
+   "venue": "Sidecar Club",
+   "count": 1,
+   "examples": [
+    "09/11 21:00 Doun Doun Mondays feat. Bigwé"
+   ]
+  },
+  {
+   "venue": "Soda Acústic",
+   "count": 1,
+   "examples": [
+    "03/11 21:30 MARTES MANOUCHE #204 [JAZZ MANOUCHE]"
+   ]
+  }
+ ],
+ "missing_music": [
+  {
+   "day": "2026-11-02",
+   "time": "19:00",
+   "name": "Cantar gospel, musicales y música moderna",
+   "venue": "Barcelona",
+   "performers": [
+    "Coral Gospel Barcelona"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "time": "20:00",
+   "name": "Flamenco",
+   "venue": "23 Robadors",
+   "performers": [
+    "Lidia Mora",
+    "Mariana Galarza",
+    "Yaiza de los Muros",
+    "Victor Rosell"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "time": "22:00",
+   "name": "Pub crawl Barcelona by E-VOLVE",
+   "venue": "Royale Lounge",
+   "performers": []
+  },
+  {
+   "day": "2026-11-02",
+   "time": "22:00",
+   "name": "FREYSTEINN: 23 Jazz Session",
+   "venue": "23 Robadors",
+   "performers": [
+    "Freysteinn"
+   ]
+  },
+  {
+   "day": "2026-11-03",
+   "time": "19:00",
+   "name": "¡Descubre y Desarrolla Tu Voz de Solista!",
+   "venue": "Coral Gospel Barcelona",
+   "performers": []
+  },
+  {
+   "day": "2026-11-03",
+   "time": "20:00",
+   "name": "23flamenco Live Flamenco",
+   "venue": "23 Robadors",
+   "performers": [
+    "David de la Rambla",
+    "Ariadna Pajaro",
+    "Nito",
+    "Tete Castilla"
+   ]
+  },
+  {
+   "day": "2026-11-03",
+   "time": "21:00",
+   "name": "La Clave: Noche de Latin Jazz y Salsa en vivo + DJ",
+   "venue": "Ocaña",
+   "performers": [
+    "DJ Coco Loko"
+   ]
+  },
+  {
+   "day": "2026-11-03",
+   "time": "21:30",
+   "name": "MARTES MANOUCHE #204 [JAZZ MANOUCHE]",
+   "venue": "Soda Acústic",
+   "performers": []
+  },
+  {
+   "day": "2026-11-03",
+   "time": "22:00",
+   "name": "Oscar Sánchez: Caguamaconda",
+   "venue": "23 Robadors",
+   "performers": [
+    "Oscar Sánchez"
+   ]
+  },
+  {
+   "day": "2026-11-04",
+   "time": "17:00",
+   "name": "ECOSS26: Digital Culture",
+   "venue": "Goethe-Institut Barcelona",
+   "performers": []
+  },
+  {
+   "day": "2026-11-04",
+   "time": "17:45",
+   "name": "¡Descubre Y Desarrolla Tu Voz De Solista!",
+   "venue": "Coral Gospel Barcelona",
+   "performers": []
+  },
+  {
+   "day": "2026-11-04",
+   "time": "20:00",
+   "name": "Open Mic at Big Bang Bar",
+   "venue": "Big Bang Bar",
+   "performers": []
+  },
+  {
+   "day": "2026-11-04",
+   "time": "21:00",
+   "name": "La Jam de Jazz: Opening Jam",
+   "venue": "23 Robadors",
+   "performers": [
+    "Around the Space Band"
+   ]
+  },
+  {
+   "day": "2026-11-05",
+   "time": "20:30",
+   "name": "Barcelona Balboa Festival 2026 BBF",
+   "venue": "L'Aliança del Poble Nou Casino",
+   "performers": [
+    "Le Dancing Pepa Swing Band",
+    "Sunset Rhythm Kings",
+    "The Sentimental Gentlemen"
+   ]
+  },
+  {
+   "day": "2026-11-06",
+   "time": "19:00",
+   "name": "Kirtan Gathering",
+   "venue": "Frizzant | Barcelona",
+   "performers": [
+    "Ganesha Project",
+    "Pablo Narayana"
+   ]
+  },
+  {
+   "day": "2026-11-06",
+   "time": "20:00",
+   "name": "L'Hormiga",
+   "venue": "La Deskomunal SCCL",
+   "performers": [
+    "L'Hormiga"
+   ]
+  },
+  {
+   "day": "2026-11-06",
+   "time": "21:00",
+   "name": "Gisele Cornejo & Claudio César Live",
+   "venue": "Altell de Mescladís",
+   "performers": [
+    "Cláudio César",
+    "Gisele Cornejo"
+   ]
+  },
+  {
+   "day": "2026-11-06",
+   "time": "22:30",
+   "name": "Nits de Funk i Soul: Bandas en directo",
+   "venue": "Ocaña",
+   "performers": []
+  },
+  {
+   "day": "2026-11-08",
+   "time": "10:00",
+   "name": "Let's fly with Tchaikovsky — The music of the ballets",
+   "venue": "Palau de la Música Catalana",
+   "performers": [
+    "Orquestra Volem amb Txaikovski"
+   ]
+  },
+  {
+   "day": "2026-11-08",
+   "time": "12:30",
+   "name": "Lust'n'found & Joan Pau Cumellas",
+   "venue": "Barcelona",
+   "performers": [
+    "Joan Pau Cumellas",
+    "Lust'n'found"
+   ]
+  },
+  {
+   "day": "2026-11-08",
+   "time": "16:00",
+   "name": "OCASO",
+   "venue": "Bus Hexperience",
+   "performers": [
+    "Pam Mac Allister",
+    "Echu Sanchez",
+    "Vaninajaz",
+    "Agustin Acosta",
+    "Lucas Machado"
+   ]
+  },
+  {
+   "day": "2026-11-08",
+   "time": "17:00",
+   "name": "Restless Company x Sideways x Mad Radio",
+   "venue": "Mad Radio Pizza Bar Barcelona",
+   "performers": [
+    "Jean Bressan",
+    "Aleski",
+    "Ilith",
+    "Sideways"
+   ]
+  },
+  {
+   "day": "2026-11-08",
+   "time": "18:00",
+   "name": "Sunday Sounds: Concert and Visit to the MEAM Museum",
+   "venue": "MEAM Museum",
+   "performers": []
+  },
+  {
+   "day": "2026-11-08",
+   "time": "18:00",
+   "name": "ALTO VOLTAJE",
+   "venue": "Barcelona",
+   "performers": []
+  },
+  {
+   "day": "2026-11-09",
+   "time": "20:00",
+   "name": "Tot Paisatge És Una Mentida",
+   "venue": "Fàbrica de Creació Fabra i Coats",
+   "performers": [
+    "Gambardella",
+    "Martí Sales"
+   ]
+  },
+  {
+   "day": "2026-11-09",
+   "time": "20:15",
+   "name": "DESARROLLA TU VOZ DE SOLISTA! GOSPEL, MUSICALES MODERNA",
+   "venue": "Coral Gospel Barcelona",
+   "performers": []
+  },
+  {
+   "day": "2026-11-09",
+   "time": "21:00",
+   "name": "Doun Doun Mondays feat. Bigwé",
+   "venue": "Sidecar Club",
+   "performers": [
+    "DJane Karma",
+    "Bigwé"
+   ]
+  },
+  {
+   "day": "2026-11-09",
+   "time": "21:00",
+   "name": "Open Mic at Big Bang Bar",
+   "venue": "Big Bang Bar",
+   "performers": []
+  },
+  {
+   "day": "2026-11-09",
+   "time": "21:00",
+   "name": "Sigur Rós",
+   "venue": "Auditori Fòrum CCIB",
+   "performers": [
+    "Sigur Rós"
+   ]
+  },
+  {
+   "day": "2026-11-10",
+   "time": "20:30",
+   "name": "Arlo Parks",
+   "venue": "Sala Apolo",
+   "performers": [
+    "Arlo Parks"
+   ]
+  },
+  {
+   "day": "2026-11-10",
+   "time": "20:45",
+   "name": "MIGUEL ZENÓN-LUIS PERDOMO: El arte del bolero",
+   "venue": "Conservatori Superior de Música del Liceu",
+   "performers": [
+    "Miguel Zenón",
+    "Luis Perdomo"
+   ]
+  },
+  {
+   "day": "2026-11-10",
+   "time": "22:45",
+   "name": "La Casita",
+   "venue": "Sutton Club Barcelona",
+   "performers": []
+  },
+  {
+   "day": "2026-11-12",
+   "time": "19:00",
+   "name": "Greetings From Barcelona Volume 4",
+   "venue": "Sala Upload Barcelona",
+   "performers": [
+    "Cosey Mueller",
+    "Sheer Mag",
+    "Powerplant",
+    "Dead Finks",
+    "Career Suicide",
+    "Pyrex",
+    "Dollhouse",
+    "Misemonogoya"
+   ]
+  },
+  {
+   "day": "2026-11-13",
+   "time": "18:30",
+   "name": "Brenno Ambrosini: Franz Liszt",
+   "venue": "Biblioteca Pública Arús",
+   "performers": [
+    "Brenno Ambrosini"
+   ]
+  },
+  {
+   "day": "2026-11-13",
+   "time": "19:00",
+   "name": "Zero Range - Chapter 2: MOSS",
+   "venue": "Barcelona",
+   "performers": [
+    "Cecilio",
+    "Thomas Kick"
+   ]
+  },
+  {
+   "day": "2026-11-15",
+   "time": "18:00",
+   "name": "Placeo pres. Alice Youngling",
+   "venue": "BRIDGE__48 (B__48)",
+   "performers": [
+    "Alice Youngling",
+    "Mganz",
+    "Vinz"
+   ]
+  },
+  {
+   "day": "2026-11-15",
+   "time": "18:00",
+   "name": "Sunday Sounds: Concert and Visit to the MEAM Museum",
+   "venue": "MEAM Museum",
+   "performers": []
+  },
+  {
+   "day": "2026-11-15",
+   "time": "18:30",
+   "name": "Sunday Jazz",
+   "venue": "Cafè del Centre",
+   "performers": [
+    "Gustav Lundgren",
+    "Jaume Llombart"
+   ]
+  },
+  {
+   "day": "2026-11-15",
+   "time": "20:00",
+   "name": "Txapunk",
+   "venue": "La Deskomunal SCCL",
+   "performers": [
+    "Txapunk"
+   ]
+  },
+  {
+   "day": "2026-11-15",
+   "time": "20:00",
+   "name": "Live Sessions - Rock the House",
+   "venue": "Barcelona",
+   "performers": []
+  },
+  {
+   "day": "2026-11-15",
+   "time": "21:00",
+   "name": "Open Mic at Big Bang Bar",
+   "venue": "Big Bang Bar",
+   "performers": []
+  }
+ ],
+ "errors": [
+  "https://events.musicofourdesire.com/events/Barcelona/date/2026-11-05: HTTP 403",
+  "https://events.musicofourdesire.com/events/Barcelona/date/2026-11-06: HTTP 403",
+  "https://events.musicofourdesire.com/events/Barcelona/date/2026-11-07: HTTP 403",
+  "https://events.musicofourdesire.com/events/Barcelona/date/2026-11-11: HTTP 403",
+  "https://events.musicofourdesire.com/events/Barcelona/date/2026-11-12: HTTP 403",
+  "https://events.musicofourdesire.com/events/Barcelona/date/2026-11-14: HTTP 403",
+  "https://events.musicofourdesire.com/events/Barcelona/gigs: HTTP 403",
+  "https://events.musicofourdesire.com/events/Barcelona/festivals: HTTP 403",
+  "https://events.musicofourdesire.com/events/Barcelona/free: HTTP 403"
+ ]
+}

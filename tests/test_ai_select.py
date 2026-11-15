@@ -1,8 +1,10 @@
 """Selección con IA: variedad, sin relleno con reglas (30-10-2026), populares aparte y guardado."""
+import datetime as dt
 import json
 from datetime import date as _date
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from mvp import catalog
@@ -114,6 +116,58 @@ class EnsureTests(unittest.TestCase):
         self.assertTrue(ai_select.stale('2026-10-25T10:00:00+00:00', '2026-11-04', today))    # ya en la semana, elegido desde lejos
         self.assertFalse(ai_select.stale('2026-10-29T10:00:00+00:00', '2026-11-04', today))
 
+    def test_dentro_de_la_semana_se_rehace_cada_tres_dias(self):
+        today = dt.date(2026, 11, 14)
+        self.assertTrue(ai_select.stale('2026-11-07T02:50:02+00:00', '2026-11-14', today))    # la de hoy era de hace una semana
+        self.assertTrue(ai_select.stale('2026-11-11T23:00:00+00:00', '2026-11-19', today))    # hecha hace tres días
+        self.assertFalse(ai_select.stale('2026-11-12T01:00:00+00:00', '2026-11-14', today))   # hace dos días: aún vale
+        self.assertFalse(ai_select.stale('2026-11-14T01:00:00+00:00', '2026-11-21', today))   # hecha hoy
+
+    def test_lo_familiar_no_es_seleccion_ni_popular_y_la_impro_no_es_popular(self):
+        kid = {**item(0, 'escena'), 'title': 'Festival elPetit: Espectacle familiar "Allà"'}
+        chan = {**item(1, 'escena'), 'channels': ['familia']}
+        impro = {**item(2, 'escena'), 'title': 'Corta el cable rojo', 'summary': 'El show de improvisación más longevo'}
+        big = {**item(3, 'musica'), 'title': 'Bryan Adams'}
+        items = [kid, chan, impro, big]
+        self.assertEqual([e['key'] for e, _, _ in ai_select.pick([(0, 'seleccion', ''), (1, 'seleccion', ''), (3, 'seleccion', '')], items)], ['s:3'])
+        self.assertEqual([e['key'] for e in ai_select.populars([0, 1, 2, 3], items, [])], ['s:3'])
+        self.assertEqual([e['key'] for e in ai_select.extras([0, 1, 2, 3], items, [], [])], ['s:2', 's:3'])
+
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ModeloPorZonaTests(unittest.TestCase):
+    """14-11-2026: Sonnet solo donde más se ve; lo lejano, con el modelo del motor."""
+    def test_sonnet_cerca_y_haiku_lejos(self):
+        from src import ai_assist
+        near, far = ai_select.MODEL, ai_assist.MODEL
+        self.assertEqual([ai_select.model_for(o, 'day') for o in (0, 7, 8, 30)], [near, near, far, far])
+        self.assertEqual([ai_select.model_for(o, 'week') for o in (0, 1, 2, 7)], [near, near, far, far])
+        self.assertEqual(ai_select.model_for(0, 'day', 'otro'), 'otro')
+
+    def test_ensure_ahead_reparte_los_modelos(self):
+        from src import ai_assist
+        seen = {}
+        with mock.patch.object(ai_select, 'ensure', lambda conn, key, day=None, scope='week', model=None, requester=None, today=None: (seen.__setitem__((day, scope), model) or {'status': 'completed', 'day': day, 'scope': scope})):
+            ai_select.ensure_ahead(None, 'k', today=_date(2026, 11, 14))
+        self.assertEqual(sum(1 for m in seen.values() if m == ai_select.MODEL), 10)          # 8 filas del día + «7 días» de hoy y mañana
+        self.assertEqual(seen[('2026-11-16', 'week')], ai_assist.MODEL)
+        self.assertEqual(seen[('2026-11-30', 'day')], ai_assist.MODEL)
+
+    def test_gasto_estimado_del_registro(self):
+        import tempfile, os
+        from src import ai_assist
+        now = dt.datetime(2026, 11, 14, 12, tzinfo=dt.timezone.utc)
+        rows = [{'at': '2026-11-13T10:00:00+00:00', 'tarea': 'seleccion', 'modelo': 'claude-sonnet-5-5', 'input_tokens': 1_000_000, 'output_tokens': 100_000},
+                {'at': '2026-11-13T11:00:00+00:00', 'tarea': 'lote_datos', 'modelo': 'claude-haiku-5-5', 'input_tokens': 1_000_000, 'output_tokens': 1_000_000},
+                {'at': '2026-11-12T11:00:00+00:00', 'tarea': 'festivales_busqueda_web', 'modelo': 'claude-haiku-5-5', 'input_tokens': 0, 'output_tokens': 0, 'server_tool_use': {'web_search_requests': 5}},
+                {'at': '2026-09-01T11:00:00+00:00', 'tarea': 'seleccion', 'modelo': 'claude-opus-5-5', 'input_tokens': 9_000_000, 'output_tokens': 0}]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'uso.jsonl')
+            with open(path, 'w', encoding='utf-8') as f: f.write('\n'.join(json.dumps(r) for r in rows) + '\nno es json\n')
+            got = ai_assist.spend(30, path=path, now=now)
+            self.assertIsNone(ai_assist.spend(30, path=os.path.join(tmp, 'no.jsonl'), now=now))
+        self.assertEqual(got['by_task'], {'seleccion': 3.0, 'datos': 0.3, 'festivales_busqueda_web': 0.05})   # el de septiembre queda fuera
+        self.assertEqual((got['total'], got['days']), (3.35, 3))

@@ -142,6 +142,13 @@
       "patron": "\\bloop (festival|fair|talks|barcelona|20\\d\\d)\\b|festival de videoart.{0,6}loop",
       "web": "https://loop-barcelona.com/es/loop-festival/",
       "nota": "2-11-2026: festival de cine de artista y videoarte en una veintena de espacios; programa leído como agenda de festival (config/agendas_ia.json, loop_festival)."
+    },
+    {
+      "slug": "elpetit",
+      "nombre": "Festival elPetit",
+      "patron": "\\belpetit\\b|\\bel petit\\b.{0,30}primera infancia|festival el petit\\b",
+      "web": "https://www.elpetit.cat/",
+      "nota": "14-11-2026 (David): festival internacional d'arts per a la primera infància, del 14 al 29 de novembre, en varias ciudades; en Barcelona, Mercat de les Flors, saT! Sant Andreu Teatre y Fabra i Coats. Programa leído por reglas (config/agendas_ia.json, fest_elpetit)."
     }
   ]
 }

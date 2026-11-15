@@ -53,6 +53,9 @@ def _words(text):
 def initialize(conn):
     conn.execute("""CREATE TABLE IF NOT EXISTS organizer_texts (source TEXT NOT NULL, id TEXT NOT NULL, url TEXT NOT NULL, text TEXT NOT NULL DEFAULT '',
       page_title TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, fetched_at TEXT NOT NULL, PRIMARY KEY(source, id))""")
+    # Lo que los peldaños que aún no se publican habrían encontrado (14-11-2026, ver safe_candidates): para revisarlo a mano.
+    conn.execute("""CREATE TABLE IF NOT EXISTS organizer_text_shadow (source TEXT NOT NULL, id TEXT NOT NULL, url TEXT NOT NULL, rung TEXT NOT NULL,
+      text TEXT NOT NULL, fetched_at TEXT NOT NULL, PRIMARY KEY(source, id))""")
 
 
 def usable_link(url):
@@ -77,7 +80,7 @@ def page_text(page):
 # Texto y foto del cuerpo de la página del acto (24-10-2026), para webs de sala que no publican
 # og:description ni og:image (Arts Santa Mònica) o publican una frase corta.
 BOILER = re.compile(r"cookie|galetes|newsletter|butllet[ií]|bolet[ií]n|subscriu|suscr[ií]bete|uneix-te|privacitat|privacidad|avís legal|aviso legal|"
-                    r"tots els drets|todos los derechos|javascript|kit digital|next generation eu|financ?[çc]at per la uni[óo] europea|financiado por la uni[óo]n europea", re.I)
+                    r"google analytics|tots els drets|todos los derechos|javascript|kit digital|next generation eu|financ?[çc]at per la uni[óo] europea|financiado por la uni[óo]n europea", re.I)
 # Párrafo que solo da fecha y hora («Dimarts 03 de novembre de 2026 - 18:30 h - Dimarts 03 de novembre de 2026 - 20:30 h», Ateneu, auditoría
 # 10-11-2026): no es descripción, y si es la de otra sesión o de otro acto contradice la ficha. Fecha y hora salen de los datos de la ficha.
 _DATE_WORDS = re.compile(r"\b(?:dilluns|dimarts|dimecres|dijous|divendres|dissabte|diumenge|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|"
@@ -100,15 +103,25 @@ SKIP_TAGS = {'script', 'style', 'noscript', 'svg', 'template', 'nav', 'footer', 
 BAD_IMAGE = re.compile(r"logo|icon|sprite|avatar|placeholder|blank|pixel|banner-cookie|\.svg(?:\?|$)|\.gif(?:\?|$)", re.I)
 
 
+# Aviso de cookies o de consentimiento (14-11-2026): sus párrafos van después del título y no son del acto (Jamboree:
+# «Aquest lloc web utilitza Google Analytics…»). Se salta el bloque entero, contando solo contenedores (siempre se cierran).
+COOKIE_BOX = re.compile(r'cookie|gdpr|consent|galetes', re.I)   # «cmp» no: es el prefijo de los componentes de AEM (Arts Santa Mònica)
+_BOXES = {'div', 'section', 'aside', 'article', 'dialog'}
+
+
 class _Body(HTMLParser):
     """Párrafos (<p>) y fotos (<img>) del contenido, a partir del encabezado que lleva el título del acto."""
     def __init__(self, title_words):
         super().__init__(convert_charrefs=True)
         self.words = title_words; self.skip = 0; self.heading = None; self.started = False
-        self.para = None; self.paras = []; self.images = []; self.has_main = False; self.in_main = 0
+        self.para = None; self.paras = []; self.images = []; self.has_main = False; self.in_main = 0; self.cookie = 0
 
     def handle_starttag(self, tag, attrs):
         a = {k.lower(): (v or '') for k, v in attrs if k}
+        if self.cookie:
+            if tag in _BOXES: self.cookie += 1
+            return
+        if tag in _BOXES and COOKIE_BOX.search(a.get('class', '') + ' ' + a.get('id', '')): self.cookie = 1; return
         if tag in SKIP_TAGS: self.skip += 1; return
         if self.skip: return
         if tag in ('main', 'article'): self.has_main = True; self.in_main += 1
@@ -120,6 +133,9 @@ class _Body(HTMLParser):
             if src and not src.startswith('data:') and not BAD_IMAGE.search(src): self.images.append(src)
 
     def handle_endtag(self, tag):
+        if self.cookie:
+            if tag in _BOXES: self.cookie -= 1
+            return
         if tag in SKIP_TAGS:
             if self.skip: self.skip -= 1
             return
@@ -133,7 +149,7 @@ class _Body(HTMLParser):
             self.para = None
 
     def handle_data(self, data):
-        if self.skip: return
+        if self.skip or self.cookie: return
         if self.heading is not None: self.heading.append(data)
         if self.para is not None: self.para.append(data)
 
@@ -177,7 +193,10 @@ def jsonld_text(page, title):
     words = _words(title)
     for node in jsonld_events(page or ''):
         if words & _words(str(node.get('name') or '')):
-            text = re.sub(r'<[^>]+>', ' ', str(node.get('description') or ''))
+            # Algunas webs guardan el HTML escapado («&lt;p&gt;», Jamboree) o códigos de WordPress sin interpretar
+            # («[et_pb_section …]»): primero se desescapa, luego se quitan etiquetas y códigos (14-11-2026).
+            text = re.sub(r'<[^>]+>', ' ', _h.unescape(str(node.get('description') or '')))
+            text = re.sub(r'\[/?[a-z]+_[a-z0-9_]*[^\]]*\]', ' ', text)
             return ' '.join(_h.unescape(text).split())
     return ''
 
@@ -233,6 +252,70 @@ def candidates(conn, limit, today=None):
     return out
 
 
+# ---------- Completar fichas de cualquier fuente (14-11-2026, David) ----------
+# Lo de arriba cubre las agendas de sala y GuiaBCN. Quedaban fuera las ticketeras y directorios (Dice, Eventbrite, Songkick,
+# Conciertos.club…), las demás fuentes y, en todas, las descripciones que la fuente recorta («…»: 398 de las 453 de Dice).
+# Para esas fichas se lee su propia página y, de momento, solo se publica el peldaño seguro: la descripción del schema.org
+# Event cuyo nombre es el título de la ficha. Prueba sobre 200 fichas (docs del proyecto, completitud-fichas-2026-11-14):
+# de ese peldaño solo se coló el texto del local en Dice, que se evita con la regla de repetición de run(). Lo que darían
+# los otros peldaños (texto para compartir, párrafos bajo el título) se guarda en organizer_text_shadow SIN publicarlo,
+# para que David revise una muestra antes de abrirlos.
+SAFE_LIMIT = 150
+SAFE_MIN = 80
+SAFE_MAX = 2000
+CUT = re.compile(r"(\.\.\.|…)\s*$")
+_SOCIAL = re.compile(r"(?:^|\.)(?:instagram\.com|facebook\.com|fb\.me|twitter\.com|x\.com|youtube\.com|youtu\.be|tiktok\.com|linkedin\.com|wa\.me|bit\.ly)$", re.I)
+
+
+def own_page(url):
+    """La página del acto en su propia fuente (puede ser una ticketera: es SU ficha): ni portada, ni lista, ni red social."""
+    parts = urlsplit(str(url or ''))
+    if parts.scheme != 'https' or not parts.netloc or _SOCIAL.search(parts.netloc.lower().split(':')[0]): return False
+    if parts.path.strip('/') == '' and not parts.query: return False
+    from mvp.catalog import listing_url
+    return not listing_url(url)
+
+
+def safe_candidates(conn, limit=SAFE_LIMIT, today=None):
+    """[(fuente, id, título, dirección, descripción actual)] de fichas vigentes sin descripción o con ella recortada, de las
+    fuentes que candidates() no mira. Las ya miradas no se repiten hasta pasado un mes."""
+    today = (today or dt.date.today()).isoformat()
+    retry = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=30)).isoformat(timespec='seconds')
+    try:
+        rows = conn.execute("""SELECT r.source, r.id, r.title, r.source_url, COALESCE(json_extract(r.raw_json,'$.loagendo.description'),'') FROM source_records r
+            JOIN listing_projections l ON l.source=r.source AND l.id=r.id
+            LEFT JOIN organizer_texts o ON o.source=r.source AND o.id=r.id
+            WHERE r.source NOT LIKE 'venue_ia_%' AND r.source<>'guiabcn' AND r.end_date>=? AND r.eligibility<>'exclude' AND r.source_url LIKE 'https://%'
+              AND (COALESCE(json_extract(l.projection_json,'$.has_description'),0)=0
+                   OR COALESCE(json_extract(r.raw_json,'$.loagendo.description'),'') LIKE '%…' OR COALESCE(json_extract(r.raw_json,'$.loagendo.description'),'') LIKE '%...')
+              AND (o.id IS NULL OR (o.status<>'ok' AND o.fetched_at<?))
+            ORDER BY r.start_date LIMIT ?""", (today, retry, limit * 3)).fetchall()
+    except sqlite3.DatabaseError: return []
+    return [r for r in rows if own_page(r[3])][:limit]
+
+
+def safe_text(page, title, current=''):
+    """(texto, estado) del peldaño seguro. Estados: ok · sin_schema · cortado · no_mejora."""
+    text = jsonld_text(page, title)
+    if len(text) < SAFE_MIN: return '', 'sin_schema'
+    if CUT.search(text): return '', 'cortado'
+    if len(text) <= len((current or '').strip()) + 40: return '', 'no_mejora'
+    if len(text) > SAFE_MAX:   # se corta en el final de la última frase que cabe, nunca a media frase
+        cut = max(text.rfind('. ', 0, SAFE_MAX), text.rfind('! ', 0, SAFE_MAX), text.rfind('? ', 0, SAFE_MAX))
+        text = text[:cut + 1] if cut > SAFE_MAX // 2 else text[:SAFE_MAX]
+    return text, 'ok'
+
+
+def shadow_text(page, title):
+    """(peldaño, texto) que darían los peldaños que aún no se publican, o ('', '')."""
+    og, ptitle = page_text(page)
+    words = _words(title)
+    if len(og) >= SAFE_MIN and not CUT.search(og) and words & (_words(og) | _words(ptitle)): return 'og:description', og[:SAFE_MAX]
+    body = body_text(page, title, SAFE_MAX)[0]
+    if len(body) >= SAFE_MIN: return 'cuerpo', body
+    return '', ''
+
+
 def _first_party(source):
     from src.dedupe import first_party
     return first_party(source)
@@ -285,7 +368,11 @@ def run(conn, limit=150, fetcher=None, timeout=15, today=None):
     initialize(conn); fetcher = fetcher or fetch
     reused = from_official_pages(conn)
     found = ok = images = 0; pages = {}
-    for source, rid, title, url in candidates(conn, limit, today):
+    todo = [(s, i, t, u, None) for s, i, t, u in candidates(conn, limit, today)]
+    seen = {(s, i) for s, i, *_ in todo}
+    todo += [(s, i, t, u, cur or '') for s, i, t, u, cur in safe_candidates(conn, SAFE_LIMIT, today) if (s, i) not in seen]
+    safe_ok = shadowed = 0; safe_texts = set(); now_iso = lambda: dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
+    for source, rid, title, url, current in todo:
         status, text, ptitle = 'sin_texto', '', ''
         try:
             if fetcher is fetch and not robots_allows(url): status = 'robots'
@@ -294,6 +381,14 @@ def run(conn, limit=150, fetcher=None, timeout=15, today=None):
                 if url not in pages: pages[url] = fetcher(url, timeout)
                 st, final, page = pages[url]
                 if st != 200: status = f'http_{st}'
+                elif current is not None:   # cualquier fuente: solo el peldaño seguro; lo demás, anotado sin publicar
+                    text, status = safe_text(page, title, current)
+                    if status == 'ok': ok += 1; safe_ok += 1; safe_texts.add(text)
+                    else:
+                        rung, other = shadow_text(page, title)
+                        if other and len(other) > len(current.strip()) + 40:
+                            with conn: conn.execute('INSERT OR REPLACE INTO organizer_text_shadow(source,id,url,rung,text,fetched_at) VALUES(?,?,?,?,?,?)', (source, rid, url, rung, other, now_iso()))
+                            shadowed += 1
                 else:
                     text, ptitle = page_text(page)
                     if source.startswith('venue_ia_'):
@@ -323,12 +418,19 @@ def run(conn, limit=150, fetcher=None, timeout=15, today=None):
         with conn:
             conn.execute("""INSERT INTO organizer_texts(source,id,url,text,page_title,status,fetched_at) VALUES(?,?,?,?,?,?,?)
                 ON CONFLICT(source,id) DO UPDATE SET url=excluded.url,text=excluded.text,page_title=excluded.page_title,status=excluded.status,fetched_at=excluded.fetched_at""",
-                         (source, rid, url, text[:MAX_TEXT] if status == 'ok' else text[:MAX_TEXT], ptitle[:300], status, dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')))
+                         (source, rid, url, text if current is not None else text[:MAX_TEXT], ptitle[:300], status, dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')))
     # Texto genérico del sitio: el mismo para tres actos distintos de la misma web.
     with conn:
         conn.execute("""UPDATE organizer_texts SET status='generico_del_sitio' WHERE status='ok' AND text IN (
             SELECT text FROM organizer_texts WHERE status='ok' GROUP BY text HAVING COUNT(DISTINCT url)>=3)""")
-    return {'status': 'completed', 'attempted': found, 'with_text': ok, 'images': images, 'from_official_pages': reused}
+    # Peldaño seguro: el mismo texto en dos páginas distintas es el del local o el del ciclo, no el del acto (Dice: «In the
+    # heart of Barcelona, Les Enfants Brillants…»). Con dos basta: aquí no hay comprobación de título sobre el texto.
+    generic = 0
+    for text in safe_texts:
+        if conn.execute("SELECT COUNT(DISTINCT url) FROM organizer_texts WHERE status='ok' AND text=?", (text,)).fetchone()[0] >= 2:
+            with conn: generic += conn.execute("UPDATE organizer_texts SET status='generico_del_sitio' WHERE status='ok' AND text=?", (text,)).rowcount
+    return {'status': 'completed', 'attempted': found, 'with_text': ok, 'images': images, 'from_official_pages': reused,
+            'cualquier_fuente': {'con_texto': safe_ok, 'genericos': generic, 'anotados_sin_publicar': shadowed}}
 
 
 def texts(conn):

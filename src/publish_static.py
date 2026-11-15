@@ -494,7 +494,22 @@ def covered_by_sessions(events):
     return {k: sorted(set(v)) for k, v in out.items()}
 
 
+_STYLE = {}     # {clave: estilo de música} de los conciertos con estilo aceptado (src/ai_style.py); lo rellena export
 _PART_OF = {}   # {clave de la sesión: [clave, título] de su ficha madre}; lo rellena export
+
+
+def music_styles(conn, events):
+    """{clave: estilo} de los conciertos que se publican y tienen un estilo aceptado (src/ai_assist.style_for).
+    «Sin clasificar» y «no es un concierto» no salen: la ficha se queda sin estilo y el filtro no la enseña."""
+    from src import ai_assist, ai_style
+    out = {}
+    try:
+        for e in events:
+            if not ai_style.needs(e): continue
+            s = ai_assist.style_for(conn, e['key'], e)
+            if s and s['style'] in ai_style.PUBLIC: out[e['key']] = s['style']
+    except sqlite3.DatabaseError: return {}
+    return out
 
 
 def compact(event, images, full=True, hidden=frozenset()):
@@ -525,6 +540,8 @@ def compact(event, images, full=True, hidden=frozenset()):
     if event.get('milestone'): out['ms'] = event['milestone']['kind'][:2]  # «op» inauguración, «cl» clausura (src/milestones.py)
     if event.get('festival'): out['fs'] = [event['festival']['slug'], event['festival']['name'], 1 if event['festival']['umbrella'] else 0] + ([1] if event['festival'].get('kind') == 'fiesta' else [])  # festival (src/festivals.py)
     if event.get('lineup'): out['lu'] = event['lineup'][:40]
+    st = _STYLE.get(event.get('key') or f"{event['source']}:{event['id']}")
+    if st: out['st'] = st  # estilo de música (IA en dos pasos, lista cerrada): filtro dentro de «Conciertos y música» (14-11-2026)
     if event.get('featured_date'): out['fd'] = event['featured_date']  # para buscar por artista
     if event.get('program'):
         out['pg'] = list(dict.fromkeys(p['title'] for p in event['program']))[:400]  # programa del festival (abono): para el buscador
@@ -575,6 +592,8 @@ def compact(event, images, full=True, hidden=frozenset()):
 def public_detail(detail, images, hidden=frozenset()):
     out = {k: detail.get(k) for k in PUBLIC_DETAIL_FIELDS}
     out['ai_summary'], out['family_ai'] = detail.get('ai_summary'), detail.get('family_ai')
+    st = _STYLE.get(detail.get('key') or f"{detail.get('source')}:{detail.get('id')}")
+    if st: out['style'] = st  # estilo de música: la ficha lo dice junto a la categoría (14-11-2026)
     out['hours_by_day'] = packed_hours(detail)
     out['notes_by_day'] = packed_hours(detail, 'notes_by_day')
     media = []
@@ -1020,6 +1039,7 @@ def export(conn, out_dir, *, media_root=ROOT / 'data' / 'media', static_dir=ROOT
     phase('clasificacion')
     events = public_events(conn, today)
     phase('fichas_publicas')
+    _STYLE.clear(); _STYLE.update(music_styles(conn, events))
     details = {}
     for e in events:
         detail = catalog.event_detail(conn, e['source'], e['id'])

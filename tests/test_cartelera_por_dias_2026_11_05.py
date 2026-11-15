@@ -124,5 +124,38 @@ class SoloPrimeraYUltima(unittest.TestCase):
         self.assertEqual([d for d, _ in club[0]['sesiones']], ['2026-11-25', '2027-01-27'])
 
 
+class Miro1411(unittest.TestCase):
+    """14-11-2026, Fundació Miró: una sola hora al final de la lista de fechas; colección hasta 2028."""
+    def setUp(self):
+        self.text, self.links = ai_agenda.clean("<h3>P.A. (prova d'artista) en català</h3><p>14 i 28 de novembre, 12, 23 i 30 de desembre de 2026, i 6 de gener de 2027, a les 11.30h</p>"
+                                                "<h3>Charlotte Perriand</h3><p>14, 15 i 28 de novembre de 2026, a les 10h.</p><h3>Joan Miró. Cercles</h3><p>13/03/2026 — 12/03/2028</p>", 'https://x/')
+
+    def test_hora_al_final_de_la_lista(self):
+        act, _ = ai_agenda.verify({'titulo': "P.A. (prova d'artista) en català", 'sesiones': [ses('2026-11-28', '14 i 28 de novembre'), ses('2026-12-12', '12, 23 i 30 de desembre de 2026')]},
+                                  self.text, self.links, dt.date(2026, 11, 14))
+        self.assertEqual(act['sesiones'], [('2026-11-28', '11:30'), ('2026-12-12', '11:30')])
+        act, _ = ai_agenda.verify({'titulo': 'Charlotte Perriand', 'sesiones': [ses('2026-11-15', '14, 15 i 28 de novembre de 2026')]}, self.text, self.links, dt.date(2026, 11, 14))
+        self.assertEqual(act['sesiones'], [('2026-11-15', '10:00')])
+
+    def test_periodo_largo(self):
+        act, _ = ai_agenda.verify({'titulo': 'Joan Miró. Cercles', 'periodo': {'inicio': '2026-03-13', 'fin': '2028-03-12', 'cita': '13/03/2026 — 12/03/2028'}}, self.text, self.links, dt.date(2026, 11, 14))
+        self.assertEqual(act['periodo'], ('2026-03-13', '2028-03-12'))
+
+
+class ResumAgenda(unittest.TestCase):
+    """14-11-2026, Casa Amèrica Catalunya: «Resum agenda Novembre» con día, día de la semana, hora, sección y título."""
+    def test_actos_con_su_dia_y_hora(self):
+        rows = [('12', 'DIJOUS', '20:00', 'MÚSICA', 'Lucas Saboya i Alexis Cárdenas en concert'), ('16', 'DILLUNS', '18:15', 'CINEMA', 'La ilusión de un verano sin fin (1)'),
+                ('17', 'DIMARTS', '21:00', '', 'Lo demás es ruido (1)'), ('18', 'DIMECRES', '19:00', 'LITERATURA I ESCENA', 'Breu història de la literatura'),
+                ('19', 'DIJOUS', '18:00', '', 'Yastay (1)'), ('20', 'DIVENDRES', '17:30', '', 'Yastay (2)'), ('21', 'DIMARTS', '11:00', '', 'Dia que no quadra')]
+        html = '<p>Resum agenda Novembre</p>' + ''.join(f'<p>{d}</p><p>{w} / {h} H</p>' + (f'<p>{c}</p>' if c else '') + f'<p><a href="/a{d}">{t}</a></p>' for d, w, h, c, t in rows)
+        text, _ = ai_agenda.clean(html, 'https://www.americat.barcelona/ca/agenda')
+        nodes = ai_agenda.resum_nodes(text, {'name': 'Casa Amèrica Catalunya'}, dt.date(2026, 11, 14), 'u')
+        got = [(n['startDate'][:16], n['name']) for n in nodes]
+        self.assertEqual(got[0], ('2026-11-16T18:15', 'La ilusión de un verano sin fin (1)'))   # el 12 ya pasó
+        self.assertIn(('2026-11-17T21:00', 'Lo demás es ruido (1)'), got)                      # sin sección
+        self.assertNotIn('Dia que no quadra', [t for _, t in got])                              # el 21 es sábado, no martes
+
+
 if __name__ == '__main__':
     unittest.main()

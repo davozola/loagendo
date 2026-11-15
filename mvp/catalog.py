@@ -416,6 +416,7 @@ def source_notices(raw, source):
 def family_audience(raw, source, title):
     """True only when the source declares a family/children audience or the title says so."""
     if source=='guiabcn' and guiabcn_taxonomy(raw)[1]: return True
+    if (raw.get('loagendo') or {}).get('family_audience') is True: return True   # la sala lo lista en su sección de familia (15-11-2026, CaixaForum)
     if source=='opendatabcn_agenda' and opendata_normalized(raw).get('family_audience'): return True
     text=clean(title)
     if source.startswith('diba_'): text+=' '+clean(' '.join(map(str,raw.get('tipus') or [])))
@@ -2091,6 +2092,12 @@ def row_to_event(conn, row, detail=False, requested_day='', prefetch=None, proje
         if len((archived_description or '').strip())<80 and not source_description(raw,source):
             organizer=organizer_description(conn,source,id,prefetch)
             if organizer: archived_description,organizer_credit=organizer,('la web de la sala' if source.startswith('venue_ia_') else 'la web del organizador')
+        # Descripción recortada por la fuente («…», Dice): la entera de su propia página, si se ha leído (src/organizer_text.py,
+        # safe_candidates, 14-11-2026). Es de la misma fuente: no lleva otro crédito. La recortada queda en description_short.
+        full_description=''; cut_description=source_description(raw,source) or ''
+        if re.search(r'(\.\.\.|…)\s*$',cut_description):
+            whole=organizer_description(conn,source,id,prefetch)
+            if whole and len(whole)>len(cut_description.strip())+40: full_description=whole
         archived_facts=detail_facts(conn,source,id,prefetch)
         opendata_facts=(_opendata_schedule(raw)['facts'] if raw.get('timetable') else opendata_normalized(raw)) if source=='opendatabcn_agenda' else {}
         links=source_links(raw,source,url)
@@ -2112,7 +2119,8 @@ def row_to_event(conn, row, detail=False, requested_day='', prefetch=None, proje
         if space.get('opening') and not sched_note and (events.get('kind') or kind)=='exhibition':
             sched_note='Horario del espacio: '+' · '.join(space['opening'].splitlines())
         events.update({
-            'description':('' if boiler else source_description(raw,source)) or archived_description,
+            'description':full_description or ('' if boiler else source_description(raw,source)) or archived_description,
+            **({'description_short':cut_description} if full_description else {}),
             **({'description_credit':organizer_credit} if organizer_credit else {}),
             'editorial_summary':editorial_summary(events,price_text=price or archived_facts.get('price_text',''),organizers=[r[0] for r in conn.execute('SELECT name FROM source_organizers WHERE source=? AND id=? ORDER BY seq',(source,id))] or ([archived_facts['organizer']] if archived_facts.get('organizer') else []),schedule_days=sched_days,registration=_registration(archived_facts,raw,source)),
             'time_text':(' · '.join(page_passes) if page_passes else '') or (opendata_facts.get('schedule_hours') if od_table else '') or schedule_text or archived_facts.get('schedule_hours') or source_time(raw,source),

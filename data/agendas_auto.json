@@ -152,6 +152,25 @@
       "activa": true,
       "auto": true,
       "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-11-03)"
+    },
+    {
+      "slug": "fest_festival_if",
+      "name": "Festival IF",
+      "address": "",
+      "type": "culture",
+      "urls": [
+        "https://mercatflors.cat/es/programacion/entradas-y-abonos/"
+      ],
+      "otros_lugares": true,
+      "seguir_actos": 40,
+      "festival": {
+        "slug": "auto-festival-if",
+        "name": "Festival IF"
+      },
+      "hasta": "2026-11-29",
+      "activa": true,
+      "auto": true,
+      "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-11-14)"
     }
   ]
 }

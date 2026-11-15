@@ -194,13 +194,15 @@ def _leftover(folded, rx):
 _CACHE = {"key": None, "obj": None}
 
 
-def for_conn(conn):
-    """Festivals del catálogo vigente (se recalcula si cambian las fichas)."""
+def for_conn(conn, today=None):
+    """Festivals del catálogo vigente (se recalcula si cambian las fichas). ``today`` (15-11-2026): el día de quien
+    pregunta (el buscador de programas recibe el suyo; sin él, las pruebas con fechas fijas caducaban)."""
     import datetime as dt
+    today = (today or dt.date.today()).isoformat() if not isinstance(today, str) else today
     try: key = conn.execute("SELECT COUNT(*), MAX(rowid) FROM source_records").fetchone()
     except Exception: key = None
+    key = (key, today)
     if _CACHE["key"] != key or _CACHE["obj"] is None:
-        today = dt.date.today().isoformat()
         try: titles = [tuple(r) for r in conn.execute("SELECT title, substr(start_date,1,10), substr(COALESCE(NULLIF(end_date,''),start_date),1,10) FROM source_records WHERE end_date>=? AND eligibility<>'exclude'", (today,))]
         except Exception: titles = []
         obj = Festivals(titles)

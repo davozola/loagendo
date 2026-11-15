@@ -15,11 +15,12 @@ from src import guia_schedule
 
 # Also versions the description selection. GuiaBCN exposes a metadata-only
 # meta description ("Quan / On") alongside the actual body copy.
-SCHEDULE_PARSER_VERSION = 10  # 10 (25-10-2026): descripción con todos los párrafos del bloque .cos (antes solo el primero). 9 (20-10-2026): «Fecha y horario» y «Precios» de la información práctica del CCCB. 8 (20-10-2026): horario de la página del Lliure, «Quan?» de Barcelona és molt més (Diputació), «próximamente» del MACBA, «per determinar». 7 7 (18-10-2026): URL de la API con id_doc antes de xout (la v6 recibía 406), precio de respaldo y enlaces oficiales.
+SCHEDULE_PARSER_VERSION = 10  # Párrafos cortos de .cos (14-11-2026, CONTENT_MIN) sin subir versión: se aplican a fichas nuevas y relecturas, sin releer todo GuiaBCN (cambiaría miles de descripciones y sus traducciones). 10 (25-10-2026): descripción con todos los párrafos del bloque .cos (antes solo el primero). 9 (20-10-2026): «Fecha y horario» y «Precios» de la información práctica del CCCB. 8 (20-10-2026): horario de la página del Lliure, «Quan?» de Barcelona és molt més (Diputació), «próximamente» del MACBA, «per determinar». 7 7 (18-10-2026): URL de la API con id_doc antes de xout (la v6 recibía 406), precio de respaldo y enlaces oficiales.
 # 6: 6 (18-10-2026): horario de GuiaBCN desde la API de detalle, fila a fila y por día.
 # 5: 5 (17-10-2026): la descripción sale solo del bloque .cos; nunca del menú de navegación
 
 DESCRIPTION_MAX = 3000
+CONTENT_MIN = 12   # párrafo mínimo dentro de .cos; fuera de él siguen haciendo falta 40
 NAVIGATION_TEXT = re.compile(r"^\s*(?:per districte|por distrito|by district)\b|selecciona el districte|selecciona el distrito", re.I)
 
 
@@ -73,7 +74,8 @@ class MetaParser(HTMLParser):
         if tag=='p' and self._in_p:
             value=' '.join(''.join(self._buffer).split())
             if len(value)>=40: self._paragraphs.append(value)
-            if len(value)>=40 and self._in_content_p:self._content_paragraphs.append(value)
+            # Dentro de `.cos` todo es texto del acto: «Espai de 0 a 3 anys amb Rodamons.» (33) dice la edad (14-11-2026).
+            if len(value)>=CONTENT_MIN and self._in_content_p:self._content_paragraphs.append(value)
             self._in_p=False; self._in_content_p=False; self._buffer=[]
         if self._content_depth:
             self._content_depth-=1

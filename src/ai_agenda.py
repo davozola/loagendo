@@ -163,6 +163,8 @@ def expand_urls(agenda, today):
     out = []
     for url in agenda.get('urls') or []:
         url = re.sub(r"\{lunes\+(\d+)\}", lambda m: (monday + dt.timedelta(days=int(m.group(1)))).isoformat(), url)
+        # {año} y {año+1} (15-11-2026, calendario de La Lleialtat): la dirección solo cambia una vez al año.
+        url = url.replace('{año+1}', str(today.year + 1)).replace('{año}', str(today.year))
         out.append(url.replace('{hoy_unix}', str(midnight)))
     return out
 
@@ -188,6 +190,7 @@ class _Cleaner(HTMLParser):
     def __init__(self, base_url):
         super().__init__(convert_charrefs=True)
         self.base = base_url; self.parts = []; self.skip = 0; self.links = []; self.stack = []
+        self.opened = []; self.with_text = {}   # por enlace: si alguna de sus etiquetas <a> lleva texto (14-11-2026, block_link)
 
     def handle_starttag(self, tag, attrs):
         if tag in self.SKIP: self.skip += 1; return
@@ -200,13 +203,16 @@ class _Cleaner(HTMLParser):
                 if url not in self.links: self.links.append(url)
                 self.stack.append(self.links.index(url) + 1)
             else: self.stack.append(None)
+            self.opened.append(len(self.parts))
 
     def handle_endtag(self, tag):
         if tag in self.SKIP: self.skip = max(0, self.skip - 1); return
         if self.skip: return
         if tag == 'a' and self.stack:
-            n = self.stack.pop()
-            if n: self.parts.append(f' [L{n}] ')
+            n = self.stack.pop(); start = self.opened.pop() if self.opened else len(self.parts)
+            if n:
+                self.with_text[n] = self.with_text.get(n, False) or any(p.strip() and not p.strip().startswith('[L') for p in self.parts[start:])
+                self.parts.append(f' [L{n}] ')
         if tag in self.BLOCK: self.parts.append('\n')
 
     def handle_data(self, data):
@@ -217,6 +223,32 @@ class _Cleaner(HTMLParser):
             prev = next((p for p in reversed(self.parts) if p), '')
             if prev and prev[-1:].isdigit() and data.lstrip()[:1].isdigit(): self.parts.append(' ')
             self.parts.append(data)
+
+
+class Links(list):
+    """La lista de enlaces de una página, con los que solo envuelven una imagen (sin texto): ``image_only`` (números Ln)."""
+    image_only = frozenset()
+
+
+# Enlace del bloque (14-11-2026, Phenomena): la ficha de cada película se enlaza solo desde su cartel (<a><img></a>) y su
+# dirección es un número («index?pag=ficha&evento=2744»), así que ni la IA la señala ni la ruta dice de qué acto es. Vale
+# la marca que va justo delante del título cuando ese enlace solo envuelve una imagen, sale una sola vez en la página y
+# no hay nada entre los dos. Solo en las agendas con «enlace_del_cartel» en config/agendas_ia.json: en una web que ponga
+# el cartel DEBAJO del título, la marca de delante sería la del acto anterior. (Zumzeig es lo contrario: el bloque entero es el enlace y su marca va detrás; ahí no aplica.)
+BLOCK_LINK_GAP = 0   # pegados: otro título en medio («[L2] AKIRA … Krakatoa») sería el enlace de otro acto
+
+
+def block_link(hay, tpos, links):
+    only = getattr(links, 'image_only', None) or ()
+    for p in tpos:
+        seg = hay[max(0, p - 250):p]; marks = re.findall(r"\[l(\d+)\]", seg)
+        if not marks: continue
+        n = int(marks[-1]); mark = f"[l{n}]"
+        if n not in only or not 1 <= n <= len(links) or hay.count(mark) != 1: continue
+        if len(seg[seg.rfind(mark) + len(mark):].strip()) > BLOCK_LINK_GAP: continue
+        parts = urlsplit(links[n - 1])
+        if parts.path.strip('/') or parts.query: return links[n - 1]
+    return ''
 
 
 def clean(page, base_url):
@@ -232,7 +264,8 @@ def clean(page, base_url):
         out.append(line); last = line
     # Sin marcas de enlaces repetidas en la misma línea («[L3] [L3]»).
     joined = re.sub(r"(\[L\d+\])(?:\s*\1)+", r"\1", '\n'.join(out))
-    return joined, parser.links
+    links = Links(parser.links); links.image_only = {n for n, has in parser.with_text.items() if not has}
+    return joined, links
 
 
 MONTH_HEADING_RX = re.compile(r"(gener|febrer|marc|abril|maig|juny|juliol|agost|setembre|octubre|novembre|desembre|enero|febrero|marzo|mayo|junio|julio|"
@@ -264,13 +297,13 @@ def _positions(needle, hay):
     return out
 
 
-def _date_from_quote(iso, quote, today, allow_past=False):
+def _date_from_quote(iso, quote, today, allow_past=False, far=400):
     """La fecha de la IA es coherente con su cita: el día está; el mes, el año y el día de la semana, si
     la cita los nombra, coinciden; sin mes en la cita, es la fecha futura más próxima con ese día."""
     try: d = dt.date.fromisoformat(str(iso)[:10])
     except ValueError: return None
     q = vfold(quote)
-    if (d < today and not allow_past) or d < today - dt.timedelta(days=1200) or d > today + dt.timedelta(days=400): return None
+    if (d < today and not allow_past) or d < today - dt.timedelta(days=1200) or d > today + dt.timedelta(days=far): return None
     if not re.search(rf"(?<!\d)0?{d.day}(?!\d)", q): return None
     years = set(re.findall(r"\b(20\d\d)\b", q))
     if years and str(d.year) not in years: return None
@@ -335,7 +368,7 @@ def _same_place(a, b):
     return bool(a and b) and (a in b or b in a)
 
 
-def verify(item, text, links, today, salas=None, other_places=False, own_name='', whole_page=False):
+def verify(item, text, links, today, salas=None, other_places=False, own_name='', whole_page=False, poster_links=False):
     """(acto comprobado o None, motivos de descarte).
 
     ``whole_page`` (28-10-2026, In-Edit): la página es la ficha de un solo acto (enlazada desde la agenda con
@@ -390,6 +423,15 @@ def verify(item, text, links, today, salas=None, other_places=False, own_name=''
                 tail = hay[p + len(vfold(qd)):p + len(vfold(qd)) + 20]
                 m = re.match(r"[\s(,·-]{0,3}([01]?\d|2[0-3])[:.]([0-5]\d)\s*h?\)?(?![\d:.]|\s*(?:-|–|a)\s*\d)", tail)
                 if m: return f"{int(m.group(1)):02d}:{m.group(2)}", (qd + tail[:m.end()]).strip()
+            # Una sola hora al final de una lista de fechas (14-11-2026, Fundació Miró: «14 i 28 de novembre, 12, 23 i 30 de desembre de
+            # 2026, i 6 de gener de 2027, a les 11.30h»): vale si entre la fecha y «a les» solo hay más fechas.
+            for p in near:
+                tail = hay[p + len(vfold(qd)):p + len(vfold(qd)) + 220]
+                m = re.search(r"\b(?:a les|a las|at|a la)\s+([01]?\d|2[0-3])(?:[:.]([0-5]\d))?\s*h\b", tail)
+                if not m: continue
+                between = MONTH_RX.sub(' ', tail[:m.start()])
+                if len(re.sub(r"\b(?:de|del|d|i|y|and|of)\b|[\d\W_]+", '', between)) <= 3:
+                    return f"{int(m.group(1)):02d}:{m.group(2) or '00'}", (qd + tail[:m.end()]).strip()
             return '', ''
         if not h or not re.fullmatch(r"\d{1,2}:\d{2}", h):
             gh, gq = _glued()
@@ -403,7 +445,8 @@ def verify(item, text, links, today, salas=None, other_places=False, own_name=''
     p = item.get('periodo') or {}
     if p.get('inicio') and p.get('fin'):
         qp = str(p.get('cita') or ''); ppos = _positions(qp, hay)
-        a, b = _date_from_quote(p['inicio'], qp, today, allow_past=True), _date_from_quote(p['fin'], qp, today)
+        # El fin de un periodo puede estar lejos (14-11-2026: la colección «Joan Miró. Cercles», hasta el 12-3-2028).
+        a, b = _date_from_quote(p['inicio'], qp, today, allow_past=True), _date_from_quote(p['fin'], qp, today, far=1200)
         if not a and b and str(p['inicio'])[:10] <= today.isoformat():
             # Obra en cartel desde antes de hoy («Del dv. 19.04.24 al dc. 30.12.26») que la IA recorta a
             # hoy: vale la primera fecha que da la cita, si es anterior a hoy.
@@ -441,7 +484,20 @@ def verify(item, text, links, today, salas=None, other_places=False, own_name=''
         own = [l for l in links if urlsplit(l).netloc == urlsplit(out['url']).netloc and urlsplit(l).path.strip('/') and same_act(title, urlsplit(l).path)]
         if len(set(own)) == 1: why.append(f"enlace de otro acto ({out['url']}); vale {own[0]}"); out['url'] = own[0]
         else: why.append(f"enlace de otro acto descartado: {out['url']}"); out.pop('url')
+    if poster_links and not out.get('url'):   # solo en las agendas que lo piden («enlace_del_cartel»): ver block_link
+        own = block_link(hay, tpos, links)
+        if own: out['url'] = own; out['enlace_de_bloque'] = True; why.append(f'enlace del cartel que va delante del título: {own}')
     return out, why
+
+
+# Lista partida en páginas (15-11-2026, CaixaForum: se leían 8 actos de 62 porque el resto va tras «Carregar més resultats»).
+# No se siguen las páginas: se avisa, para poner en la configuración la dirección que da la lista entera o un «seguir».
+MORE_RX = re.compile(r"""id=["']loadMore["']|rel=["']next["']|class=["'][^"']*\b(?:load-?more|btn-viewmore|pagination|page-numbers)\b"""
+                     r"""|>\s*(?:<[^>]+>\s*)*(?:Carregar m[eé]s|Cargar m[aá]s|Ver m[aá]s resultados|Veure m[eé]s resultats|Load more|Mostra'?n m[eé]s|P[aà]gina seg[uü]ent|Siguiente p[aá]gina)""", re.I)
+
+
+def more_pages(body):
+    return bool(MORE_RX.search(body or ''))
 
 
 # ---------- IA ----------
@@ -674,6 +730,18 @@ def header_image(page):
     return ''
 
 
+# Foto de cabecera puesta como fondo (14-11-2026, Sala VOL): <div class="modal__hero" style="background-image: url(…)">.
+# Solo en la página propia del acto, solo en un bloque cuya clase dice «hero» y nunca un logo o un icono.
+_HERO_BG = re.compile(r'<[a-z0-9]+\b[^>]*\bclass="[^"]*hero[^"]*"[^>]*\bstyle="[^"]*background(?:-image)?\s*:\s*url\(\s*[\'"]?([^\'")\s]+)', re.I)
+
+
+def hero_background(page):
+    for m in _HERO_BG.finditer(page or ''):
+        src = html.unescape(m.group(1))
+        if not src.startswith('data:') and not _NOT_CONTENT.search(src): return src
+    return ''
+
+
 def _image(conn, url, fetcher, timeout, title=''):
     row = conn.execute('SELECT image, fetched_at FROM ai_agenda_images WHERE url=?', (url,)).fetchone()
     if row:
@@ -687,7 +755,7 @@ def _image(conn, url, fetcher, timeout, title=''):
     from src.media import is_site_default
     image = og_meta(page).get('og:image') or tags.get('twitter:image') or tags.get('twitter:image:src') or ''
     if image and is_site_default(image): image = ''   # la imagen por defecto de la web, no la del acto
-    if not image: image = content_image(page, title) or header_image(page)
+    if not image: image = content_image(page, title) or header_image(page) or hero_background(page)
     if image: image = urljoin(final_url or url, image)
     with conn: conn.execute('INSERT OR REPLACE INTO ai_agenda_images(url,image,fetched_at) VALUES(?,?,?)', (url, image, dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')))
     return image, True
@@ -724,7 +792,7 @@ def saved_read(conn, agenda, url, digest, today):
 
 def read_agenda(agenda, today, key, fetcher=None, requester=None, timeout=30, conn=None, force=False, usage=None):
     """Lee las páginas de una agenda: {'pages', 'accepted', 'rejected', 'unchanged'} (sin escribir fichas)."""
-    from src.venue_feeds import fetch, robots_allows
+    from src.venue_feeds import fetch, fetch_full, robots_allows
     fetcher = fetcher or fetch
     result = {'pages': [], 'accepted': [], 'rejected': [], 'unchanged': True, 'text_chars': 0}
     fetched = []
@@ -737,13 +805,19 @@ def read_agenda(agenda, today, key, fetcher=None, requester=None, timeout=30, co
         if url in seen: continue
         seen.add(url)
         if fetcher is fetch and not robots_allows(url): result['pages'].append({'url': url, 'error': 'robots.txt no lo permite'}); continue
-        status, final_url, body = _get(fetcher, url, timeout)
+        status, final_url, body = _get(fetch_full if fetcher is fetch and agenda.get('cabeceras_completas') else fetcher, url, timeout)
         body = unwrap_html(body)
         if status != 200: result['pages'].append({'url': url, 'error': f'HTTP {status}'}); continue
         text, links = clean(body, final_url or url)
         text = text[:MAX_CHARS]; digest = hashlib.sha256(f'{PROMPT_VERSION}\0{text}'.encode()).hexdigest()[:20]
+        # Página de datos (JSON) leída con reglas: la huella es la del cuerpo entero, no la de sus primeros 70.000 caracteres.
+        if agenda.get('reglas') in RAW_RULES and (body or '').lstrip()[:1] in ('[', '{') or agenda.get('reglas') in RAW_RULES and re.match(r"\s*[\w$.]+\s*\(", body or ''):
+            digest = hashlib.sha256(f'{PROMPT_VERSION}\0{body}'.encode()).hexdigest()[:20]; page_json = True
+        else: page_json = False
         result['text_chars'] += len(text)
         page = {'url': url, 'hash': digest, 'chars': len(text), 'muestra': ' '.join(text.split())[:160]}
+        if page_json: page['json'] = True
+        if more_pages(body): page['mas'] = True   # la lista sigue en otra página que no se lee: se avisa (15-11-2026)
         if conn is not None and not force:
             row = conn.execute('SELECT text_hash FROM ai_agenda_pages WHERE slug=? AND url=?', (agenda['slug'], url)).fetchone()
             if not (row and row[0] == digest): result['unchanged'] = False
@@ -764,17 +838,26 @@ def read_agenda(agenda, today, key, fetcher=None, requester=None, timeout=30, co
         if follow.get('solo_fichas') and page['url'] in listing: page['via'] = 'solo enlaces'; continue
         # Reglas antes que IA: si la página publica sus actos en schema.org, se toman de ahí (sin tokens).
         nodes = schema_nodes(body, agenda, today)
-        if not nodes and agenda.get('reglas') == 'cartelera_por_dias':
-            nodes = grid_nodes(text, agenda, today, page_url)
+        if not nodes and agenda.get('reglas') in ('cartelera_por_dias', 'resum_agenda'):
+            nodes = grid_nodes(text, agenda, today, page_url, links) if agenda['reglas'] == 'cartelera_por_dias' else resum_nodes(text, agenda, today, page_url)
             if nodes: page['via_note'] = 'cartelera por días leída con reglas'
         # schema.org incompleto (3-11-2026, auditoría M1, Teatre Apolo): un acto de pocos días con una sola fecha de inicio
         # («startDate» del sábado 19:30, «endDate» el domingo) cuando la página da más horas («SÁB 21 NOV 19:30 h · DOM 22
         # NOV 17:00 h»). Con reglas solo saldría la primera función: se lee con IA y la comprobación de citas de siempre.
+        if not nodes and agenda.get('reglas') in RULE_READERS:
+            nodes = RULE_READERS[agenda['reglas']](body, agenda, today, page_url)
+            if nodes: page['via_note'] = 'leída con reglas'
+            elif page.get('json'):   # datos que no tienen la forma esperada: fallo de la lectura, no texto para la IA
+                page['error'] = 'datos de la agenda con una forma inesperada (%s)' % agenda['reglas']; page.pop('hash', None); continue
         if nodes and _schema_misses_sessions(nodes, text):
             page['via_note'] = 'schema.org con una sola función; leído con IA'; nodes = []
+        # «solo_reglas» (14-11-2026, programas de festival con ficha estructurada por acto, elPetit): la ficha de un acto sin
+        # sesiones en Barcelona (o ya pasadas) no se lee con IA; simplemente no da actos.
+        if not nodes and follow.get('solo_reglas') and page['url'] not in listing:
+            page['via'] = 'reglas (sin sesiones en Barcelona)'; page['events'] = 0; continue
         if nodes:
             result.setdefault('rules_nodes', []).extend((n, page_url, page['hash']) for n in nodes)
-            page['events'] = len(nodes); page['via'] = 'reglas' if page.get('via_note') == 'cartelera por días leída con reglas' else 'schema.org'
+            page['events'] = len(nodes); page['via'] = 'reglas' if page.get('via_note') in ('cartelera por días leída con reglas', 'leída con reglas') else 'schema.org'
             continue
         items = None if force else saved_read(conn, agenda, page['url'], page['hash'], today)
         if items is not None: page['via'] = 'IA (lectura guardada)'
@@ -784,7 +867,7 @@ def read_agenda(agenda, today, key, fetcher=None, requester=None, timeout=30, co
             result.setdefault('fresh_reads', {})[page['url']] = (page['hash'], items)
         result.setdefault('raw_items', 0); result['raw_items'] += len(items)
         for item in items:
-            act, why = verify(item, text, links, today, agenda.get('salas'), bool(agenda.get('otros_lugares')), agenda['name'], whole_page=whole)
+            act, why = verify(item, text, links, today, agenda.get('salas'), bool(agenda.get('otros_lugares')), agenda['name'], whole_page=whole, poster_links=bool(agenda.get('enlace_del_cartel')))
             if act:
                 act['page'] = page_url; act['page_hash'] = page['hash']; act['why_partial'] = why
                 if whole and not act.get('url'): act['url'] = page_url   # la ficha es la página propia del acto (imagen, enlace)
@@ -833,6 +916,23 @@ def read_agenda(agenda, today, key, fetcher=None, requester=None, timeout=30, co
     return result
 
 
+# Sesiones que no son para el público (14-11-2026, elPetit): en un centro penitenciario o en una escuela infantil. Y, en las
+# agendas con «sin_escolares», las funciones de lunes a viernes antes de las 14:00 (funciones escolares de un festival infantil).
+NOT_PUBLIC_PLACE = re.compile(r"penitenciari|penitenciario|\bpreso\b|\bprision\b|escola bressol|escuela infantil|\bebm\b|\bebi\b")
+
+
+def public_session(node, agenda):
+    loc = node.get('location') or {}
+    if isinstance(loc, list): loc = loc[0] if loc else {}
+    if NOT_PUBLIC_PLACE.search(fold((loc.get('name') or '') if isinstance(loc, dict) else '')): return False
+    if agenda.get('sin_escolares'):
+        start = str(node.get('startDate') or '')
+        try: d = dt.datetime.fromisoformat(start[:19])
+        except ValueError: return True
+        if len(start) >= 16 and d.weekday() < 5 and d.hour < 14: return False
+    return True
+
+
 def schema_nodes(body, agenda, today):
     """Actos schema.org (Event…) de la página, en Barcelona y de hoy en adelante; en agendas de varias salas,
     solo los de una sala configurada (el nombre del lugar del acto la contiene)."""
@@ -849,6 +949,10 @@ def schema_nodes(body, agenda, today):
         if agenda.get('salas'):
             where = fold(loc.get('name') or '') if isinstance(loc, dict) else ''
             if not any(fold(s['name']) in where or where in fold(s['name']) for s in agenda['salas'] if where): continue
+        if not public_session(node, agenda): continue
+        # «Barcelona | Mercat de les Flors» (programas de varias ciudades, elPetit): el lugar es la sala, sin la ciudad delante.
+        if isinstance(loc, dict) and re.match(r"(?i)\s*barcelona\s*[|·:-]\s*", loc.get('name') or ''):
+            node = {**node, 'location': {**loc, 'name': re.sub(r"(?i)^\s*barcelona\s*[|·:-]\s*", '', loc['name'])}}
         out.append(node)
     return out
 
@@ -867,9 +971,24 @@ _GRID_STOP = re.compile(rf"\s(?:{_GRID_DAY})\s?\d{{1,2}}\b|\sDl\s+Dt\b")
 _GRID_ITEM = re.compile(r"\s*(.+?)\s+([01]?\d|2[0-3])[:.]([0-5]\d)\b")
 
 
-def grid_nodes(text, agenda, today, page_url):
+def own_links(text, links, page_url):
+    """{título plegado: dirección} de los enlaces de la página cuyo texto es el título de un acto (14-11-2026, Espai Texas: la
+    cartelera por días no enlaza cada función, pero la misma página lista las obras con su enlace «/espectacle/<obra>/»).
+    Solo enlaces del mismo sitio con ruta propia, y solo si ese texto lleva siempre a la misma dirección."""
+    host = urlsplit(page_url).netloc; here = page_url.rstrip('/'); found = {}
+    for m in re.finditer(r"([^\[\]\n]+?)\s*\[L(\d+)\]", text or ''):
+        n = int(m.group(2)); label = fold(' '.join(m.group(1).split())).strip(' ·-–|')
+        if not label or len(label) > 120 or not 1 <= n <= len(links or []): continue
+        url = links[n - 1]; parts = urlsplit(url)
+        if parts.netloc != host or not parts.path.strip('/') or url.rstrip('/') == here: continue
+        found.setdefault(label, set()).add(url)
+    return {label: next(iter(urls)) for label, urls in found.items() if len(urls) == 1}
+
+
+def grid_nodes(text, agenda, today, page_url, links=None):
     """Funciones de una cartelera por días como nodos tipo schema.org (uno por función), o [] si la página no tiene esa forma."""
     flat = ' '.join(re.sub(r"\s*\[L\d+\]", ' ', text or '').split())
+    own = own_links(text, links, page_url) if links else {}
     out = []
     for m in _GRID_HEAD.finditer(flat):
         day, month = int(m.group(2)), _GRID_MONTHS[m.group(3)]
@@ -887,9 +1006,43 @@ def grid_nodes(text, agenda, today, page_url):
         items = [it for k, it in enumerate(items) if not (re.match(r'(?i)(?:cicle|ciclo|sessió|sesión)\b', it[0]) and k + 1 < len(items) and items[k + 1][1:] == it[1:])]
         for title, h, mi in items:
             if not title or len(title) > 120: continue
-            out.append({'@type': 'Event', 'name': title, 'startDate': f'{date.isoformat()}T{int(h):02d}:{mi}:00', 'url': page_url,
+            out.append({'@type': 'Event', 'name': title, 'startDate': f'{date.isoformat()}T{int(h):02d}:{mi}:00', 'url': own.get(fold(title).strip(' ·-–|')) or page_url,
                         'location': {'@type': 'Place', 'name': agenda['name'], 'address': {'streetAddress': agenda.get('address') or '', 'addressLocality': 'Barcelona'}},
                         'x_quote': f"{m.group(0)} … {title} {h}:{mi}"})
+    return out if len(out) >= GRID_MIN else []
+
+
+# Resumen de agenda por días (14-11-2026, Casa Amèrica Catalunya): «Resum agenda Novembre», y para cada acto «13» · «DIVENDRES /
+# 19:00 H» · (sección en mayúsculas) · título. La IA reescribía la fecha («13 de novembre») y la comprobación, con razón, la tiraba.
+# Se activa con «reglas»: «resum_agenda».
+_CA_MONTHS = {'gener': 1, 'febrer': 2, 'marc': 3, 'abril': 4, 'maig': 5, 'juny': 6, 'juliol': 7, 'agost': 8, 'setembre': 9, 'octubre': 10, 'novembre': 11, 'desembre': 12,
+              'enero': 1, 'febrero': 2, 'marzo': 3, 'mayo': 5, 'junio': 6, 'julio': 7, 'agosto': 8, 'septiembre': 9, 'noviembre': 11, 'diciembre': 12}
+_RESUM_DAY = re.compile(r"(dilluns|dimarts|dimecres|dijous|divendres|dissabte|diumenge|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\s*/\s*([01]?\d|2[0-3])[:.]([0-5]\d)\s*h?$")
+_CA_WD = {'dilluns': 0, 'dimarts': 1, 'dimecres': 2, 'dijous': 3, 'divendres': 4, 'dissabte': 5, 'diumenge': 6,
+          'lunes': 0, 'martes': 1, 'miercoles': 2, 'jueves': 3, 'viernes': 4, 'sabado': 5, 'domingo': 6}
+
+
+def resum_nodes(text, agenda, today, page_url):
+    lines = [' '.join(re.sub(r"\[L\d+\]", ' ', l).split()) for l in (text or '').split('\n')]
+    lines = [l for l in lines if l]
+    month = None; out = []
+    for i, line in enumerate(lines):
+        m = re.match(r"(?i)resum (?:de l')?agenda\s+(\w+)", fold(line))
+        if m and m.group(1) in _CA_MONTHS: month = _CA_MONTHS[m.group(1)]; continue
+        if month is None or not re.fullmatch(r"\d{1,2}", line) or i + 2 >= len(lines): continue
+        d = _RESUM_DAY.match(fold(lines[i + 1]))
+        if not d: continue
+        j = i + 2
+        if lines[j].upper() == lines[j] and len(lines[j]) <= 40 and j + 1 < len(lines): j += 1   # sección («CINEMA», «LITERATURA I ESCENA»)
+        title = lines[j]
+        if re.fullmatch(r"\d{1,2}", title) or title.upper() == title: continue
+        year = today.year + (1 if month < today.month - 1 else 0)
+        try: date = dt.date(year, month, int(line))
+        except ValueError: continue
+        if date < today or date.weekday() != _CA_WD[d.group(1)]: continue   # día de la semana que no cuadra: no se toma
+        out.append({'@type': 'Event', 'name': title, 'startDate': f"{date.isoformat()}T{int(d.group(2)):02d}:{d.group(3)}:00", 'url': page_url,
+                    'location': {'@type': 'Place', 'name': agenda['name'], 'address': {'streetAddress': agenda.get('address') or '', 'addressLocality': 'Barcelona'}},
+                    'x_quote': f"{line} {lines[i + 1]} … {title}"})
     return out if len(out) >= GRID_MIN else []
 
 
@@ -919,11 +1072,293 @@ def rules_records(agenda, nodes):
         record = record_from_jsonld({**venue, **({'category': cat} if cat is not None else {})}, node, page_url)
         if not record: continue
         record['raw'].setdefault('loagendo', {})['source_label'] = LABEL
-        record['raw']['ai_agenda'] = {'page': page_url, 'page_hash': page_hash, 'model': 'reglas: cartelera por días' if node.get('x_quote') else 'reglas: schema.org',
+        record['raw']['ai_agenda'] = {'page': page_url, 'page_hash': page_hash, 'model': ('reglas: ' + RULE_LABELS.get(agenda.get('reglas'), 'cartelera por días')) if node.get('x_quote') else 'reglas: schema.org',
                                       'prompt_version': PROMPT_VERSION, **({'quotes': {'date': node['x_quote']}} if node.get('x_quote') else {})}
+        if node.get('x_family'): record['raw']['loagendo']['family_audience'] = True   # la sala lo lista en su sección de familia
         record['evidence_level'] = 'venue_page_schema_org'
         out.append(record)
     return out
+
+
+# ---------- datos que la web de la sala carga aparte o pinta en tarjetas, leídos con reglas (15-11-2026, David) ----------
+# Tres salas cuya agenda completa no estaba en el texto que leía la IA, y que la publican ya ordenada:
+#   «calendario_json» (La Lleialtat Santsenca): su calendario pide a «agenda2.lleialtat.cat/feed?callback=x&start=…&end=…» una
+#       lista JSON(P) de {title, start, end, allDay, description}; la portada solo enseñaba 4 actos.
+#   «agenda_nuxt» (Razzmatazz): la página enseña 12 días y el resto sale con «Load more» de «/agenda/_payload.json» (Nuxt),
+#       con fecha, horas, sala, precios, estado (agotado, cancelado…), imagen y texto de cada acto.
+#   «tarjetas» (CaixaForum): cada acto es una tarjeta con título, fecha o periodo, texto, imagen, precio y enlace; no hace
+#       falta IA para leerlas (101 actos por pasada) y el botón de entrada da la hora de los de un día.
+# Nada se deduce: lo que la fuente no da queda vacío. Una página JSON que no tiene la forma esperada es un fallo de la
+# lectura (no se manda a la IA); una de tarjetas sin tarjetas se lee con IA como antes.
+RAW_RULES = {'calendario_json', 'agenda_nuxt'}
+RULE_LABELS = {'resum_agenda': 'resumen de agenda', 'calendario_json': 'calendario de la sala', 'agenda_nuxt': 'datos de la agenda de la sala',
+               'tarjetas': 'tarjetas del listado', 'calendario_simcal': 'calendario de la sala'}
+_SOLD_TITLE = re.compile(r"\s*[\[(]\s*(?:places|entrades|localitats|entradas|plazas|localidades)\s+(?:exhaurides|esgotades|agotadas)\s*[\])]\s*", re.I)
+_TAGS = re.compile(r"<[^>]+>")
+_MORE_INFO = re.compile(r"\+?\s*(?:m[ée]s\s+)?informaci[óo]n?\s+aqu[íi]\.?\s*$", re.I)
+
+
+def _plain(value):
+    return ' '.join(html.unescape(_TAGS.sub(' ', str(value or ''))).split())
+
+
+def _place(agenda, name=None):
+    sala = next((s for s in agenda.get('salas') or [] if s.get('name') == name), None) if name else None
+    return {'@type': 'Place', 'name': name or agenda['name'],
+            'address': {'@type': 'PostalAddress', 'streetAddress': (sala or agenda).get('address') or '', 'addressLocality': 'Barcelona'}}
+
+
+def _unjsonp(body):
+    s = (body or '').strip()
+    m = re.match(r"[\w$.]+\s*\(", s)
+    if m:
+        s = s[m.end():].rstrip().rstrip(';').rstrip()
+        if s.endswith(')'): s = s[:-1]
+    try: return json.loads(s)
+    except ValueError: return None
+
+
+def calendar_nodes(body, agenda, today, page_url):
+    """Actos de un calendario que la web carga como lista JSON o JSONP ({title, start, end, allDay, description})."""
+    items = _unjsonp(body)
+    if not isinstance(items, list): return []
+    link_page = agenda.get('enlace') or page_url
+    out = []
+    for it in items:
+        if not isinstance(it, dict): continue
+        title = ' '.join(html.unescape(str(it.get('title') or '')).split()); start = str(it.get('start') or ''); end = str(it.get('end') or '') or start
+        if not title or not re.match(r"\d{4}-\d{2}-\d{2}", start): continue
+        sold = bool(_SOLD_TITLE.search(title)); title = _SOLD_TITLE.sub(' ', title).strip()
+        d0 = start[:10]; d1 = end[:10] if re.match(r"\d{4}-\d{2}-\d{2}", end) else d0
+        try:
+            if it.get('allDay') and d1 > d0: d1 = (dt.date.fromisoformat(d1) - dt.timedelta(days=1)).isoformat()   # el fin de un «todo el día» es el día siguiente al último
+            dt.date.fromisoformat(d0)
+        except ValueError: continue
+        if d1 < today.isoformat(): continue
+        raw_desc = str(it.get('description') or '')
+        link = re.search(r"""href=["'](https?://[^"'\s>]+)""", raw_desc)
+        node = {'@type': 'Event', 'name': title, 'url': link.group(1) if link else link_page, 'location': _place(agenda),
+                'x_quote': f"{title} · {start[:16]}"}
+        if it.get('allDay'): node.update(startDate=d0, endDate=d1)
+        else:
+            hour = start[11:16] if re.match(r"\d{2}:\d{2}", start[11:16]) else ''
+            node.update(startDate=d0 + ('T' + hour if hour else ''), endDate=d1 + ('T' + end[11:16] if re.match(r"\d{2}:\d{2}", end[11:16]) else ''))
+            if hour: node.update(x_sessions=[hour], x_time_verified=True)
+        desc = _MORE_INFO.sub('', _plain(raw_desc)).strip()
+        if desc: node['description'] = desc
+        if sold: node['offers'] = {'@type': 'Offer', 'availability': 'https://schema.org/SoldOut'}
+        out.append(node)
+    return out
+
+
+def _devalue(arr):
+    """Lector del formato en que Nuxt guarda sus datos (devalue): una lista donde cada objeto y cada lista apuntan a sus
+    valores por posición. Devuelve una función que reconstruye el valor de una posición (sin miniaturas ni reproductores)."""
+    memo = {}; skip = {'metadata', 'embeds'}
+
+    def get(i, depth=0):
+        if isinstance(i, bool) or not isinstance(i, int) or i < 0 or i >= len(arr) or depth > 60: return None
+        if i in memo: return memo[i]
+        v = arr[i]
+        if isinstance(v, dict):
+            out = memo[i] = {}
+            for k, j in v.items():
+                if k not in skip: out[k] = get(j, depth + 1)
+            return out
+        if isinstance(v, list):
+            if v and isinstance(v[0], str):   # valor con tipo: ["Reactive", posición], ["Date", "2026-…"]
+                memo[i] = (v[1] if v[0] == 'Date' else get(v[1], depth + 1)) if len(v) == 2 else None
+                return memo[i]
+            out = memo[i] = []
+            out.extend(get(j, depth + 1) for j in v)
+            return out
+        memo[i] = v
+        return v
+    return get
+
+
+def _hhmm(value):
+    m = re.fullmatch(r"\s*(\d{1,2})[:.](\d{2})\s*", str(value or ''))
+    return f"{int(m.group(1)):02d}:{m.group(2)}" if m and int(m.group(1)) < 24 else ''
+
+
+def _blocks_text(content):
+    if isinstance(content, str): return _plain(content)
+    if not isinstance(content, list): return ''
+    paras = [''.join(str(c.get('text') or '') for c in (b.get('children') or []) if isinstance(c, dict)).strip() for b in content if isinstance(b, dict)]
+    return '\n'.join(p for p in paras if p)
+
+
+def _asset_url(image):
+    asset = (image or {}).get('asset') if isinstance(image, dict) else None
+    url = str((asset or {}).get('url') or '') if isinstance(asset, dict) else ''
+    if not url.startswith('http') or url.lower().endswith('.svg'): return ''
+    return url + '?w=1200&fit=max' if 'cdn.sanity.io/' in url and '?' not in url else url   # la misma imagen, a 1200 px de ancho
+
+
+_STATUS = (('cancel', 'https://schema.org/EventCancelled'), ('aplaza', 'https://schema.org/EventPostponed'), ('ajorna', 'https://schema.org/EventPostponed'),
+           ('cambio de recinto', 'https://ontoca.com/estado/VenueChanged'), ('canvi de recinte', 'https://ontoca.com/estado/VenueChanged'))
+
+
+def nuxt_agenda_nodes(body, agenda, today, page_url):
+    """Actos de la agenda de una web Nuxt (Razzmatazz) a partir de su «_payload.json»: conciertos («live») y, de cada noche
+    de club («clubEvent»), una sesión por sala."""
+    try: arr = json.loads(body or '')
+    except ValueError: return []
+    if not isinstance(arr, list) or not arr or not isinstance(arr[0], dict): return []
+    raw = arr[0].get('data')
+    for _ in range(4):
+        raw = arr[raw] if isinstance(raw, int) and not isinstance(raw, bool) and 0 <= raw < len(arr) else raw
+        if isinstance(raw, list) and len(raw) == 2 and isinstance(raw[0], str): raw = raw[1]
+    if not isinstance(raw, dict): return []
+    key = next((k for k in raw if str(k).startswith('latestsAgendaEvents')), None)
+    events = _devalue(arr)(raw[key]) if key else None
+    if not isinstance(events, list): return []
+    rooms = agenda.get('salas_reglas') or {}
+    out = []
+
+    def add(title, date, hour, slug, room, artists, prices, status, image, subtitle, content, tickets):
+        names = [str(a.get('title') or '').strip() for a in artists or [] if isinstance(a, dict) and str(a.get('title') or '').strip()]
+        title = ' '.join(str(title or '').split()) or ' + '.join(names)
+        if not title or not slug or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(date or '')) or date < today.isoformat(): return
+        node = {'@type': 'MusicEvent', 'name': title, 'url': urljoin(page_url, slug.strip('/') + '/'), 'startDate': date + ('T' + hour if hour else ''), 'endDate': date,
+                'location': _place(agenda, rooms.get(room) or None), 'x_quote': f"{date} · {title}"}
+        if hour: node.update(x_sessions=[hour], x_time_verified=True)
+        texts = [str(subtitle or '').strip(), _blocks_text(content)] + [_blocks_text(a.get('content')) for a in artists or [] if isinstance(a, dict)]
+        desc = '\n\n'.join(dict.fromkeys(t for t in texts if t))
+        if desc: node['description'] = desc
+        if names: node['performer'] = [{'@type': 'MusicGroup', 'name': n} for n in names]
+        img = _asset_url(image) or next((u for u in (_asset_url(a.get('featuredImage')) for a in artists or [] if isinstance(a, dict)) if u), '')
+        if img: node['image'] = img
+        amounts = sorted({float(p['amount']) for p in prices or [] if isinstance(p, dict) and isinstance(p.get('amount'), (int, float)) and not isinstance(p.get('amount'), bool) and p['amount'] > 0})
+        num = lambda x: str(int(x)) if x == int(x) else ('%.2f' % x).replace('.', ',')
+        offer = {'@type': 'Offer'}
+        if len(amounts) == 1: offer.update(price=num(amounts[0]), priceCurrency='€')
+        elif amounts: offer.update(lowPrice=num(amounts[0]), highPrice=num(amounts[-1]), priceCurrency='€')
+        if str(tickets or '').startswith('http'): offer['url'] = tickets
+        state = fold(str((status or {}).get('title') or '')) if isinstance(status, dict) else ''
+        if state.startswith('agotad') or state.startswith('exhaurid'): offer['availability'] = 'https://schema.org/SoldOut'
+        mark = next((uri for word, uri in _STATUS if word in state), '')
+        if mark: node['eventStatus'] = mark
+        if len(offer) > 1: node['offers'] = offer
+        out.append(node)
+
+    for e in events:
+        if not isinstance(e, dict): continue
+        slug_of = lambda x: str(((x.get('slug') or {}) if isinstance(x.get('slug'), dict) else {}).get('current') or '')
+        if e.get('_type') == 'clubEvent':
+            for s in e.get('salas') or []:
+                # «activeRoom»: false es una sala que esa noche no abre; la web no la enseña (prueba en vivo del 15-11-2026).
+                if not isinstance(s, dict) or s.get('activeRoom') is False: continue
+                sched = s.get('schedules') if isinstance(s.get('schedules'), dict) else {}
+                add(s.get('title'), e.get('date'), _hhmm(sched.get('doorOpen')) or _hhmm(e.get('mainDoorOpen')), slug_of(s), None, s.get('artists'), e.get('prices'),
+                    e.get('status'), s.get('artwork') or e.get('featuredImage'), s.get('subtitle'), s.get('content'), e.get('ticketUrl'))
+        else:
+            sched = e.get('schedules') if isinstance(e.get('schedules'), dict) else {}
+            room = str((e.get('room') or {}).get('title') or '') if isinstance(e.get('room'), dict) else ''
+            # Hora: la de apertura de puertas, como hasta ahora (es la que dan también Dice y Songkick); si no la da, la de inicio.
+            add(e.get('title'), e.get('date'), _hhmm(sched.get('doorOpen')) or _hhmm(sched.get('eventStart')), slug_of(e), room, (e.get('artists') or []) + (e.get('secondaryArtists') or []),
+                e.get('prices'), e.get('status'), e.get('featuredImage'), e.get('subtitle'), None, e.get('ticketUrl'))
+    return out
+
+
+_CARD_MONTHS = {'gener': 1, 'febrer': 2, 'marc': 3, 'abril': 4, 'maig': 5, 'juny': 6, 'juliol': 7, 'agost': 8, 'setembre': 9, 'octubre': 10, 'novembre': 11, 'desembre': 12,
+                'enero': 1, 'febrero': 2, 'marzo': 3, 'mayo': 5, 'junio': 6, 'julio': 7, 'agosto': 8, 'septiembre': 9, 'setiembre': 9, 'noviembre': 11, 'diciembre': 12}
+_CARD_DAY = re.compile(r"(?<!\d)(\d{1,2})(?!\d)(?:\s+(?:de\s+|d\s+)?(" + '|'.join(_CARD_MONTHS) + r")\b)?(?:\s+(?:de\s+|del\s+)?(\d{4})(?!\d))?")
+
+
+def card_dates(text):
+    """(inicio, fin) de «Dimarts 17 de novembre de 2026», «Del 7 al 29 de novembre de 2026», «Del 3 d’octubre de 2026 al 10 de
+    gener de 2027», «Dissabte 28 i diumenge 29 de novembre de 2026»… o None si no es una fecha o un periodo completos."""
+    flat = ' '.join(re.sub(r"['’`´]", ' ', fold(_DASHES.sub('-', text or ''))).split())
+    parts = [(int(d), _CARD_MONTHS.get(m or ''), int(y) if y else None) for d, m, y in _CARD_DAY.findall(flat)]
+    if not 1 <= len(parts) <= 2 or not parts[-1][1] or not parts[-1][2]: return None
+    (d1, m1, y1), (d0, m0, y0) = parts[-1], parts[0]
+    m0 = m0 or m1; y0 = y0 or (y1 if m0 <= m1 else y1 - 1)
+    try: a, b = dt.date(y0, m0, d0), dt.date(y1, m1, d1)
+    except ValueError: return None
+    return (a.isoformat(), b.isoformat()) if a <= b else None
+
+
+def card_days(text):
+    """Fechas de una tarjeta como lista de (inicio, fin): un periodo («Del 7 al 29 de novembre de 2026») es una entrada; dos
+    días sueltos («Dissabtes 21 de novembre i 5 de desembre de 2026», «Dissabte 28 i diumenge 29…») son dos (15-11-2026, CosmoCaixa)."""
+    span = card_dates(text)
+    if not span or span[0] == span[1]: return [span] if span else []
+    flat = ' '.join(re.sub(r"['’`´]", ' ', fold(_DASHES.sub('-', text or ''))).split())
+    found = list(_CARD_DAY.finditer(flat))
+    if len(found) == 2 and re.fullmatch(r"\s+(?:i|y)\s+(?:[a-z]+\s+)?", flat[found[0].end():found[1].start()]): return [(span[0], span[0]), (span[1], span[1])]
+    return [span]
+
+
+_CARD = re.compile(r"<article\b[^>]*\bclass=\"[^\"]*\bcard-txt\b[^\"]*\"[^>]*>(.*?)</article>", re.S | re.I)
+
+
+def card_nodes(body, agenda, today, page_url):
+    """Actos de un listado de tarjetas (CaixaForum): título, fecha o periodo, texto, imagen, precio, enlace propio y, si el
+    botón de entrada la trae, la hora. Una tarjeta sin fecha («Activitat permanent») no da acto."""
+    out = []
+    first = lambda rx, s: (re.search(rx, s, re.S | re.I) or [None, ''])[1]
+    exhibition = bool({seg.lower() for seg in urlsplit(page_url or '').path.split('/') if seg} & EXHIBITION_SEGMENTS)
+    exhibition = exhibition or bool(agenda.get('exposiciones_en') and re.search(agenda['exposiciones_en'], page_url or ''))   # «/exposicions-ciencia-barcelona» (CosmoCaixa)
+    family = bool(agenda.get('familia_en') and re.search(agenda['familia_en'], page_url or ''))
+    for block in _CARD.findall(body or ''):
+        title = _plain(first(r"<h[1-4][^>]*class=\"[^\"]*activity-title[^\"]*\"[^>]*>(.*?)</h[1-4]>", block))
+        when = _plain(first(r"<time\b[^>]*>(.*?)</time>", block))
+        href = html.unescape(first(r"<a\b[^>]*\bhref=\"([^\"]+)\"", block))
+        if not title or not href: continue
+        for a, b in card_days(when):
+            if b < today.isoformat(): continue
+            node = {'@type': 'ExhibitionEvent' if exhibition else 'Event', 'name': title, 'url': urljoin(page_url, href), 'startDate': a, 'endDate': b,
+                    'location': _place(agenda), 'x_quote': f"{when} · {title}"}
+            ticket = html.unescape(first(r"href=\"(https?://ticket\.[^\"]+)\"", block))
+            day, hour = first(r"[?&]date=(\d{4}-\d{2}-\d{2})", ticket), _hhmm(first(r"[?&]time=(\d{1,2}:\d{2})", ticket))
+            if a == b and day == a and hour: node.update(startDate=a + 'T' + hour, x_sessions=[hour], x_time_verified=True)
+            desc = _plain(first(r"<div\b[^>]*class=\"[^\"]*primary-text[^\"]*\"[^>]*>(.*?)</div>", block))
+            if desc: node['description'] = desc
+            kind = _plain(first(r"<p\b[^>]*class=\"[^\"]*on-title[^\"]*\"[^>]*>(.*?)</p>", block))
+            if kind: node['keywords'] = [kind]
+            img = html.unescape(first(r"<img\b[^>]*\bsrc=\"([^\"]+)\"", block))
+            if img and not img.startswith('data:'): node['image'] = urljoin(page_url, img)
+            price = first(r"data-is-price=\"(\d+(?:[.,]\d+)?)\"", block)
+            offer = {'@type': 'Offer'}
+            if price and float(price.replace(',', '.')) > 0: offer.update(price=price, priceCurrency='€')   # «0» puede ser «sin precio propio»: no se publica como gratis
+            if ticket: offer['url'] = ticket
+            buttons = fold(_plain(first(r"<div\b[^>]*class=\"[^\"]*card-block-btn[^\"]*\"[^>]*>(.*)$", block)))
+            if re.search(r"\b(exhaurid|esgotad|agotad)", buttons): offer['availability'] = 'https://schema.org/SoldOut'
+            if len(offer) > 1: node['offers'] = offer
+            if family: node['x_family'] = True
+            out.append(node)
+    return out
+
+
+_SIMCAL = re.compile(r"<li\b[^>]*\bclass=\"[^\"]*\bsimcal-event\b.*?</li>", re.S | re.I)
+
+
+def simcal_nodes(body, agenda, today, page_url):
+    """Funciones de un calendario del plugin Simple Calendar (15-11-2026, Sala Pangolí): cada acto del mes lleva su título y su
+    «startDate» en microdatos. La limpieza de la página lo quitaba entero (va en capas ocultas) y la IA no veía nada. El enlace de
+    «INFO I ENTRADES» solo se usa si nombra el acto (la sala a veces copia el de otra obra); si no, la página del calendario."""
+    from urllib.parse import parse_qs
+    out, seen = [], set()
+    for block in _SIMCAL.findall(body or ''):
+        title = _plain((re.search(r"itemprop=\"name\"[^>]*>(.*?)<", block, re.S) or re.search(r"simcal-event-title\"[^>]*>(.*?)<", block, re.S) or [None, ''])[1])
+        start = (re.search(r"itemprop=\"startDate\"[^>]*\bcontent=\"(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})", block) or [None, '', ''])
+        day, hour = start[1], start[2]
+        if not title or not day or day < today.isoformat() or (title, day, hour) in seen: continue
+        seen.add((title, day, hour))
+        href = html.unescape((re.search(r"<a\b[^>]*\bhref=\"([^\"]+)\"", block) or [None, ''])[1])
+        if 'google.com/url' in href: href = (parse_qs(urlsplit(href).query).get('q') or [''])[0]
+        words = [w for w in re.findall(r"[a-z0-9]{4,}", fold(title)) if w not in ('estrena',)]
+        own = href if href.startswith('http') and urlsplit(href).netloc == urlsplit(page_url).netloc and any(w in fold(href) for w in words) else ''
+        node = {'@type': 'TheaterEvent' if agenda.get('type') == 'theatre' else 'Event', 'name': title, 'url': own or page_url, 'startDate': f"{day}T{hour}", 'endDate': day,
+                'location': _place(agenda), 'x_quote': f"{day} {hour} · {title}"}
+        if hour != '00:00': node.update(x_sessions=[hour], x_time_verified=True)
+        out.append(node)
+    return out
+
+
+RULE_READERS = {'calendario_json': calendar_nodes, 'agenda_nuxt': nuxt_agenda_nodes, 'tarjetas': card_nodes, 'calendario_simcal': simcal_nodes}
 
 
 INCOMPLETE_REREADS = 1   # 6-11-2026: relecturas seguidas por «lectura incompleta»; ver needs_reread
@@ -942,6 +1377,15 @@ def needs_reread(conn, source):
     if RETIRE_HELD_MARK in last: return True
     if INCOMPLETE_MARK not in last: return False
     return not (len(rows) > INCOMPLETE_REREADS and all(INCOMPLETE_MARK in (r[0] or '') for r in rows))
+
+
+UNREAD_MARK = 'página sin leer'
+
+
+def unread_pages(res):
+    """Avisos de las páginas de la agenda que no respondieron en una lectura que sí leyó otras (15-11-2026, CaixaForum: su
+    filtro deja pasar unas páginas y otras no). Lo ya publicado de esas páginas se queda; se reintenta en unas horas."""
+    return [f"{UNREAD_MARK} · {p['url']} · {p['error']}" for p in res.get('pages') or [] if str(p.get('error') or '').startswith('HTTP ')]
 
 
 def sync_agenda(conn, agenda, key, today=None, fetcher=None, requester=None, timeout=30, force=False):
@@ -968,7 +1412,7 @@ def sync_agenda(conn, agenda, key, today=None, fetcher=None, requester=None, tim
                 for p in res['pages']:
                     if p.get('hash'): conn.execute('UPDATE ai_agenda_pages SET checked_at=? WHERE slug=? AND url=?', (now, agenda['slug'], p['url']))
                 conn.execute("UPDATE sync_runs SET finished_at=?,status='completed',http_status=200,pages=?,rows_received=0,rows_mutated=0,warning_json=? WHERE id=?",
-                             (now, len(res['pages']), json.dumps(['página sin cambios: no se llama a la IA']), run_id))
+                             (now, len(res['pages']), json.dumps(['página sin cambios: no se llama a la IA'] + unread_pages(res)), run_id))
             return {'source': source, 'status': 'completed', 'unchanged': True, 'rows_received': 0, 'rows_mutated': 0, 'usage': usage}
         images = 0
         bodies = res.get('bodies') or {}
@@ -976,7 +1420,8 @@ def sync_agenda(conn, agenda, key, today=None, fetcher=None, requester=None, tim
             url = act.get('url') or ''
             # Sin página propia (el enlace es el listado, o no hay): la imagen del listado seguida de su título.
             where = act.get('page') or ''
-            if where in bodies and (not url or url in bodies):
+            # También cuando el enlace es el del cartel del listado (Phenomena): su imagen es esa, la que va con su título.
+            if where in bodies and (not url or url in bodies or act.get('enlace_de_bloque')):
                 found = content_image(bodies[where], act.get('titulo') or '', listing=True)
                 if found: act['image'] = urljoin(where, found); continue
             if url and urlsplit(url).netloc and images < IMAGE_BUDGET:
@@ -1014,8 +1459,9 @@ def sync_agenda(conn, agenda, key, today=None, fetcher=None, requester=None, tim
             # Lo que ya no está en la página (y aún no ha pasado) deja de publicarse; no se borra y queda anotado.
             held = None; duplicates, still_there = [], 0
             if records and not errors:
-                current_rows = conn.execute("SELECT id, eligibility, title, substr(start_date,1,10) FROM source_records WHERE source=? AND end_date>=? AND eligibility<>'exclude'",
+                current_full = conn.execute("SELECT id, eligibility, title, substr(start_date,1,10), substr(end_date,1,10) FROM source_records WHERE source=? AND end_date>=? AND eligibility<>'exclude'",
                                             (source, today.isoformat())).fetchall()
+                current_rows = [r[:4] for r in current_full]; ends = {r[0]: r[4] for r in current_full}
                 current = [(rid, el) for rid, el, _, _ in current_rows]
                 # Autorreparación (2-11-2026): antes de contar un acto como desaparecido,
                 # 1) si es la misma sesión que otra ficha de esta lectura (título o enlace distintos), es un duplicado: se une
@@ -1030,6 +1476,11 @@ def sync_agenda(conn, agenda, key, today=None, fetcher=None, requester=None, tim
                 for rid, el, title, day in current_rows:
                     if rid in seen: continue
                     twin = next((sid for sid, st in by_day_seen.get(day, []) if same_show(st, title)), None)
+                    # Periodo sustituido por sus sesiones (14-11-2026, Club Llegim el Museu: «28/10/2026 - 26/05/2027» del listado y,
+                    # desde la página del acto, cada sesión): el periodo es un duplicado de ellas y deja de publicarse.
+                    if not twin and ends.get(rid, day) > day:
+                        twin = next((r['id'] for r in records if r['start'][:10] == r.get('end', r['start'])[:10] and day <= r['start'][:10] <= ends[rid]
+                                     and same_show(r['title'], title)), None)
                     if twin: duplicates.append((rid, el, twin)); continue
                     if page_text and page_mentions(page_text, title): still_there += 1; continue
                     missing.append((rid, el))
@@ -1082,6 +1533,8 @@ def sync_agenda(conn, agenda, key, today=None, fetcher=None, requester=None, tim
             if records and not errors and (recognised or duplicates or still_there):
                 warn.append(f"autorreparación · {recognised} reconocidos con otro título o enlace · {len(duplicates)} duplicados unidos · "
                             f"{still_there} siguen en la página sin que la IA los viera")
+            warn += [f"más resultados sin leer · {p['url']}" for p in res['pages'] if p.get('mas')]
+            warn += unread_pages(res)
             warn += [f"{len(res['rejected'])} actos descartados por no pasar la comprobación"] if res['rejected'] else []
             # Motivos de cada descarte (28-10-2026): para revisar una agenda nueva sin volver a gastar IA.
             warn += [f"descartado · {str((r.get('item') or {}).get('titulo') or '')[:80]} · {'; '.join(r.get('why') or [])[:240]} · {r.get('page', '')}" for r in res['rejected'][:200]]
@@ -1093,6 +1546,29 @@ def sync_agenda(conn, agenda, key, today=None, fetcher=None, requester=None, tim
     except Exception as error:
         with conn: conn.execute("UPDATE sync_runs SET finished_at=?,status='failed',warning_json=?,error=? WHERE id=?", (now_utc(), json.dumps([str(error)]), str(error)[:500], run_id))
         return {'source': source, 'status': 'failed', 'rows_received': 0, 'rows_mutated': 0, 'error': str(error), 'usage': usage}
+
+
+HTTP_RETRIES = 5   # 15-11-2026 (CaixaForum, HTTP 403 un día sí y otro no): reintentos seguidos, uno cada 4 horas, antes de esperar al día siguiente
+
+
+def needs_retry(conn, source):
+    """¿La última lectura falló, entera o en alguna página, porque la web no respondió bien (HTTP 403, 5xx, sin conexión)? Se
+    reintenta en la pasada de cada 4 horas, como mucho HTTP_RETRIES veces seguidas; después, solo la lectura diaria. No se
+    cambia cómo se presenta el lector ni se insiste más deprisa."""
+    try: rows = conn.execute("SELECT status, COALESCE(error,''), COALESCE(warning_json,'') FROM sync_runs WHERE source=? AND status<>'running' ORDER BY id DESC LIMIT ?",
+                             (source, HTTP_RETRIES + 1)).fetchall()
+    except sqlite3.OperationalError: return False
+
+    def http_trouble(status, error, warnings):
+        if status == 'failed': return bool(re.match(r"HTTP \d", error))
+        try: return any(str(w).startswith(UNREAD_MARK) for w in json.loads(warnings or '[]'))
+        except ValueError: return False
+    if not rows or not http_trouble(*rows[0]): return False
+    streak = 0
+    for row in rows:
+        if not http_trouble(*row): break
+        streak += 1
+    return streak <= HTTP_RETRIES
 
 
 def run(conn, job=None, requester=None, fetcher=None, today=None):
@@ -1107,7 +1583,7 @@ def run(conn, job=None, requester=None, fetcher=None, today=None):
     # «only_held» (2-11-2026): relectura a las pocas horas de las agendas cuya última lectura frenó una retirada, para
     # confirmarla o deshacerla sin esperar al día siguiente (trabajo agendas-ia-frenadas).
     if (job or {}).get('only_held'):
-        agendas = [a for a in agendas if needs_reread(conn, 'venue_ia_' + a['slug'])]
+        agendas = [a for a in agendas if needs_reread(conn, 'venue_ia_' + a['slug']) or needs_retry(conn, 'venue_ia_' + a['slug'])]
     results = [sync_agenda(conn, a, key, today=today, fetcher=fetcher, requester=requester, timeout=(job or {}).get('timeout_seconds', 30)) for a in agendas]
     if any(r.get('rows_mutated') for r in results):
         from mvp import catalog; catalog.invalidate_cache()

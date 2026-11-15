@@ -377,6 +377,14 @@ a.ev-main,a.pick-small{text-decoration:none}
 .cat-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cat-chips .filter-chip{justify-content:center;min-height:36px;padding:0 8px;white-space:normal;line-height:1.15;text-align:center}.cat-chips .filter-chip:first-child{grid-column:span 2}}
 
 /* Series agrupadas (20-10-2026) */
+.ev-group>summary{cursor:pointer;list-style:none}
+.ev-group>summary::-webkit-details-marker{display:none}
+.ev-group>summary .ev-main{cursor:pointer}
+.ev-group .w-words{font-size:15px;line-height:1.2;letter-spacing:0}
+.ev-group-toggle{width:38px;height:38px;display:grid;place-items:center;font-style:normal;font-size:24px;font-weight:300;color:var(--muted)}
+.ev-group[open]>summary .ev-group-toggle{transform:rotate(45deg)}
+.ev-group[open]>summary{border-bottom:1px dashed var(--line)}
+.ev-group>.ev,.ev-group>.ag-subhead{padding-left:12px;border-left:2px solid var(--line2)}
 .ev-more>summary{cursor:pointer;list-style:none;padding:6px 0 10px;font-size:13px;font-weight:600;color:var(--accentText)}
 .ev-more>summary::-webkit-details-marker{display:none}
 .ev-more>summary:before{content:'+ '}.ev-more[open]>summary:before{content:'− '}

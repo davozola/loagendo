@@ -138,6 +138,45 @@
         "kind": "tribe_rest"
       },
       "note": "Conectado solo por el buscador de programas (2026-11-04): The Events Calendar (WordPress)"
+    },
+    {
+      "slug": "fest_audiovisual_jove_reteena",
+      "name": "Reteena 2026 · Festival Audiovisual Jove de Barcelona",
+      "type": "festival",
+      "url": "https://naubostik.com/esdeveniment/reteena-2026/",
+      "site": "https://naubostik.com/esdeveniment/reteena-2026/",
+      "enabled": true,
+      "auto": true,
+      "feed": {
+        "festival": {
+          "slug": "auto-audiovisual-jove-reteena",
+          "name": "Reteena 2026 · Festival Audiovisual Jove de Barcelona"
+        },
+        "desde": "2026-12-12",
+        "hasta": "2026-12-13",
+        "url": "https://naubostik.com/wp-json/tribe/events/v1/events",
+        "kind": "tribe_rest"
+      },
+      "note": "Conectado solo por el buscador de programas (2026-11-10): The Events Calendar (WordPress)"
+    },
+    {
+      "slug": "fest_salsa_fest_ii",
+      "name": "Salsa Fest II",
+      "type": "festival",
+      "url": "https://www.sala-apolo.com/es/evento/salsa-fest-ll-brunella-torpoco-luisito-carri%C3%B3n-20261208-7718",
+      "site": "https://www.sala-apolo.com/es/evento/salsa-fest-ll-brunella-torpoco-luisito-carri%C3%B3n-20261208-7718",
+      "enabled": true,
+      "auto": true,
+      "feed": {
+        "festival": {
+          "slug": "auto-salsa-fest-ii",
+          "name": "Salsa Fest II"
+        },
+        "desde": "2026-12-08",
+        "hasta": "2026-12-08",
+        "url": "https://www.sala-apolo.com/es/evento/salsa-fest-ll-brunella-torpoco-luisito-carri%C3%B3n-20261208-7718"
+      },
+      "note": "Conectado solo por el buscador de programas (2026-11-14): JSON-LD"
     }
   ]
 }

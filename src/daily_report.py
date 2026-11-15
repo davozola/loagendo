@@ -336,6 +336,13 @@ def _safe(fn, *args, default=None):
 RESOLVED_AUDIT = AUDIT_DIR / 'resueltos.json'
 
 
+def _cobertura(conn, today):
+    """Repaso semanal de cobertura (15-11-2026, auditoría del motor): agendas sin activar, páginas que no se leen enteras,
+    salas de las que otra fuente conoce más actos y salas de referencia sin fuente propia. Solo los lunes."""
+    from src import coverage_watch
+    return coverage_watch.lines(coverage_watch.report(conn, today), limit=10)
+
+
 def _radar(today):
     """Último radar de música (src/radar_mood.py) de los últimos 7 días, o None."""
     from src.radar_mood import latest
@@ -466,10 +473,10 @@ def collect(conn, today=None, now=None, first_seen_path=FIRST_SEEN, matomo=None,
             'total_acts': sum(vol_now.values()), 'total_week_ago': sum(vol_week.values()) if vol_week else None,
             'runs': runs, 'failing': failing, 'publication': publication,
             'new': [(d, new_by_day.get(d, 0)) for d in last7], 'traffic': matomo_yesterday(today) if matomo is None else matomo,
-            'festivals': _festivals(conn, today), 'ai': _ai(conn, since, today), 'fest_watch': _festival_watch(conn, today, now, catalog_path),
+            'festivals': _festivals(conn, today), 'fest_gaps': _festival_gaps(conn, today), 'ai': _ai(conn, since, today), 'fest_watch': _festival_watch(conn, today, now, catalog_path),
             'freshness': _safe(_freshness, conn, now, default=[]), 'coverage': _safe(_coverage_by, conn, today, default={}),
             'venues_lost': _safe(_venues_lost, conn, today, default=[]), 'dups': _safe(_dup_suspects, conn, today, default=[]), 'date_text': _mark_new_dates(_safe(date_contradictions, conn, today, default=[]), today),
-            'corrections': _safe(_corrections, conn, (now - dt.timedelta(days=7)).isoformat(timespec='seconds')), 'audit': _audit(today, conn), 'radar': _safe(_radar, today)}
+            'cobertura': _safe(_cobertura, conn, today) if today.weekday() == 0 else None, 'corrections': _safe(_corrections, conn, (now - dt.timedelta(days=7)).isoformat(timespec='seconds')), 'audit': _audit(today, conn), 'radar': _safe(_radar, today)}
 
 
 def _tokens(value, out):
@@ -508,7 +515,31 @@ def _ai(conn, since, today):
         title = lambda key: (conn.execute('SELECT title FROM source_records WHERE source=? AND id=?', tuple(key.split(':', 1))).fetchone() or [key])[0] if ':' in key else key
         for item, reason, conf in conn.execute("SELECT item, reason, confidence FROM ai_suggestion_log WHERE task='duplicado' AND answer='mismo' AND confidence>=? AND created_at>=? ORDER BY random() LIMIT 20", (APPLY_DUPLICATE, week)):
             a, _, b = item.partition('|'); sample.append({'a': title(a), 'b': title(b), 'a_key': a, 'b_key': b, 'reason': reason, 'confidence': conf})
-    return {'tokens': tokens, 'by_task': by_task, 'categories': categories, 'merges': merges, 'dropped': dropped, 'sample': sample}
+    # Gasto estimado de la API (14-11-2026, David): últimos 30 días por tarea y ritmo mensual, del registro reports/ia_uso.jsonl.
+    try:
+        from src.ai_assist import spend as _spend
+        cost = _spend(30)
+    except Exception: cost = None
+    return {'tokens': tokens, 'by_task': by_task, 'categories': categories, 'merges': merges, 'dropped': dropped, 'sample': sample, 'spend': cost}
+
+
+def _festival_gaps(conn, today):
+    """Festivales en marcha o que empiezan esta semana con el programa a medias (14-11-2026, David, a raíz de elPetit): su
+    cobertura (sin sesiones o parcial), cuántas sesiones tenemos y en qué punto está su programa."""
+    try:
+        if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='festival_programs'").fetchone(): return []
+        from src.festival_finder import auto_agenda_slugs, _connected_festivals
+        reading = auto_agenda_slugs() | _connected_festivals()
+        soon = (today + dt.timedelta(days=7)).isoformat()
+        rows = conn.execute("SELECT slug,name,start,end,coverage,sessions,web,program_url FROM festival_programs WHERE start<=? AND COALESCE(end,start)>=? "
+                            "AND coverage IN ('sin_sesiones','parcial') ORDER BY start", (soon, today.isoformat())).fetchall()
+    except Exception:
+        return []
+    out = []
+    for slug, name, start, end, cov, n, web, prog in rows:
+        state = 'su programa ya se lee' if slug in reading else 'programa encontrado, sin leer' if prog else 'web sin programa' if web else 'sin web encontrada'
+        out.append({'name': name, 'start': start, 'end': end, 'coverage': cov, 'sessions': n or 0, 'state': state})
+    return out
 
 
 def _festivals(conn, today):
@@ -650,12 +681,22 @@ def render(data):
     if ai:
         tk = ai['tokens']
         lines.append('IA 24 h: %s tokens · %d categorías y %d fusiones decididas por IA' % (num(tk.get('input_tokens', 0) + tk.get('output_tokens', 0)), ai['categories'], ai['merges']))
+        sp = ai.get('spend')
+        if sp:
+            top = ' · '.join('%s %.2f $' % (k, v) for k, v in list(sp['by_task'].items())[:4] if v >= 0.01)
+            lines.append('Gasto estimado de la API: %.2f $ en %d días · ritmo de %.0f $ al mes (%s)' % (sp['total'], sp['days'], sp['monthly'], top))
     r = data['runs']
     lines.append('Motor 24 h: %d pasadas correctas · %d con problemas%s' % (r.get('completed', 0), sum(v for k, v in r.items() if k not in ('completed', 'skipped', 'running')),
                  (' (%s)' % esc(', '.join('%s: %s' % (f['job'], TRIAGE[f['triage']['class']][0]) for f in data['failing'] if f.get('triage')))) if data['failing'] else ''))
     if fw and fw.get('new'):
         lines.append('Festivales nuevos: %s' % esc(', '.join(n['name'] for n in fw['new'][:5])))
+    gaps = data.get('fest_gaps') or []
+    if gaps:
+        lines.append('Festivales a medias (en marcha o esta semana): %s' % esc(' · '.join('%s (%s–%s): %d sesiones, %s' % (
+            g['name'][:50], g['start'][8:10] + '/' + g['start'][5:7], (g['end'] or g['start'])[8:10] + '/' + (g['end'] or g['start'])[5:7], g['sessions'], g['state']) for g in gaps[:6])))
     parts.append(li(lines))
+    if data.get('cobertura'):
+        parts.append(h2('Lunes · ¿nos dejamos algo? Repaso de cobertura') + li([esc(x) for x in data['cobertura']]))
     if ai and ai['sample']:
         parts.append('<p style="margin:10px 0 4px;color:#555">Lunes · muestra de fusiones por IA para revisar:</p><ol style="margin:0;padding-left:20px;color:#555">%s</ol>'
                      % ''.join('<li>%s = %s <span style="color:#999">· %.2f · %s</span></li>' % (esc(x['a']), esc(x['b']), x['confidence'], esc(x['reason'])) for x in ai['sample'][:10]))

@@ -47,7 +47,12 @@ export async function onRequest({request, env, params}) {
     .on('link[rel="canonical"], link[rel="alternate"]', {element(el) { el.remove(); }})
     .on('#seoLista', {element(el) { el.remove(); }});   // los planes de hoy de la portada: la ficha lleva los suyos
   // Ficha que ya no está en la agenda: la app de siempre, pero fuera del índice de los buscadores.
-  if (!card) return strip.on('head', {element(el) { el.append('<meta name="robots" content="noindex">', {html: true}); }}).transform(page);
+  // 14-11-2026 (SEO): si los datos se han leído bien y la ficha no está, responde 404 (antes 200 con la portada: «404 falso»).
+  // Si los datos no se han podido leer, sigue en 200 y fuera del índice, para no dar por perdida una ficha que existe.
+  if (!card) {
+    const gone = strip.on('head', {element(el) { el.append('<meta name="robots" content="noindex">', {html: true}); }}).transform(page);
+    return cards ? new Response(gone.body, {status: 404, headers: gone.headers}) : gone;
+  }
   const T = TEXT[lang], d = detail || {};
   const tr = (trs || {})[key] || null;   // traducción ya publicada (la misma que enseña la app)
   const when = lang === 'es' ? card.w : whenText(card, lang);
@@ -182,8 +187,11 @@ function madridOffset(date, time) {
 }
 function euros(text) {
   // «Entrada general: 15 € · Reducida: 10,50 €» → [10.5, 15]. Solo importes con €.
-  const found = [...String(text || '').matchAll(/(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:€|euros?\b|EUR\b)/gi)].map(m => Number(m[1].replace(',', '.'))).filter(n => n >= 0);
-  return [...new Set(found)].sort((x, y) => x - y);
+  // 14-11-2026 (SEO): también el extremo bajo de un rango, que va sin «€» («de 20 a 58 €», «12-14 €»): antes solo salía el alto.
+  const s = String(text || ''), num = v => Number(v.replace(',', '.'));
+  const found = [...s.matchAll(/(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:€|euros?\b|EUR\b)/gi)].map(m => num(m[1]));
+  for (const m of s.matchAll(/(?<![\d.,x×])(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:a|i|y|-|–|—)\s*(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:€|euros?\b|EUR\b)/gi)) if (num(m[1]) < num(m[2])) found.push(num(m[1]));
+  return [...new Set(found.filter(n => n >= 0))].sort((x, y) => x - y);
 }
 function eventLd(card, d, canonical, origin, description, translated = '') {
   // Programación larga ya empezada (1-11-2026, «Gran Gala Flamenco» desde 2021): la próxima sesión publicada, con su hora.
@@ -197,7 +205,8 @@ function eventLd(card, d, canonical, origin, description, translated = '') {
   const venue = (d.venues || [])[0] || {};
   const street = venue.address || card.ad || '';
   const postal = (street.match(/\b(0[89]\d{3})\b/) || [])[1] || '';
-  const inBarcelona = /\bbarcelona\b/i.test(street) || /^080[0-4]\d$/.test(postal);
+  // 14-11-2026 (SEO): un distrito de Barcelona también basta (el 43 % de las fichas salía sin addressLocality).
+  const inBarcelona = /\bbarcelona\b/i.test(street) || /^080[0-4]\d$/.test(postal) || Boolean(DISTRICT[d.district]);
   const address = street ? {'@type': 'PostalAddress', streetAddress: street, ...(postal ? {postalCode: postal} : {}),
     ...(inBarcelona ? {addressLocality: 'Barcelona'} : {}), addressRegion: 'Cataluña', addressCountry: 'ES'} : undefined;
   const geo = card.g ? {geo: {'@type': 'GeoCoordinates', latitude: card.g[0], longitude: card.g[1]}} : {};
@@ -211,6 +220,9 @@ function eventLd(card, d, canonical, origin, description, translated = '') {
   if (prices.length === 1) offers = {'@type': 'Offer', price: prices[0], priceCurrency: 'EUR', ...(ticket ? {url: ticket} : {})};
   else if (prices.length > 1) offers = {'@type': 'AggregateOffer', lowPrice: prices[0], highPrice: prices[prices.length - 1], priceCurrency: 'EUR', ...(ticket ? {url: ticket} : {})};
   else if (ticket) offers = {'@type': 'Offer', url: ticket};
+  // Agotado según la fuente (d.sold_out): todas las sesiones, o la del día que se anuncia. Sin dato, no se afirma disponibilidad.
+  const so = d.sold_out, soldOut = Boolean(so) && (!(so.dias || []).length || so.dias.includes(day));
+  if (soldOut) offers = {...(offers || {'@type': 'Offer'}), availability: 'https://schema.org/SoldOut'};
   const lineup = (d.lineup || []).map(x => typeof x === 'string' ? x : (x && x.name) || '').filter(Boolean).slice(0, 10);
   const organizers = (d.organizers || []).map(x => typeof x === 'string' ? x : (x && x.name) || '').filter(Boolean);
   return {'@context': 'https://schema.org', '@type': 'Event', name: card.t, startDate: start,

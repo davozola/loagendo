@@ -132,7 +132,10 @@ def robots_allows(url, user_agent="Ontoca", timeout=10):
 
 def fetch(url, timeout=25):
     """Return (status, final_url, body). Never retries without TLS verification."""
-    request = Request(url, headers={"Accept": "text/html,application/ld+json;q=0.9,*/*;q=0.5", "User-Agent": USER_AGENT})
+    # Dirección con acentos («…/tràd-tardor26/goig», Tradicionàrius, 14-11-2026): urllib no la envía sin codificar y la
+    # página quedaba como «sin conexión». Se codifica como hace un navegador (src.network.ascii_url).
+    from src.network import ascii_url
+    request = Request(ascii_url(url), headers={"Accept": "text/html,application/ld+json;q=0.9,*/*;q=0.5", "User-Agent": USER_AGENT})
     try:
         with urlopen(request, timeout=timeout, context=tls_context()) as response:  # nosec B310: operator-listed public agenda URLs
             return response.status, response.geturl(), response.read(4_000_000).decode("utf-8", "replace")
@@ -143,6 +146,28 @@ def fetch(url, timeout=25):
     except (TimeoutError, OSError, ValueError) as error:
         # A host that accepts the connection and then stalls raises a bare
         # TimeoutError (not URLError); a census must record it, not crash.
+        return 0, url, f"{type(error).__name__}: {error}"[:200]
+
+
+def fetch_full(url, timeout=25):
+    """Como ``fetch``, con las cabeceras de idioma y compresión que envía cualquier cliente HTTP, y siempre identificado como
+    Ontoca (15-11-2026, CaixaForum: su filtro responde 403 a muchas peticiones sin ellas). Solo para las agendas que lo piden
+    («cabeceras_completas» en config/agendas_ia.json): en otras webs, pedir un idioma podría cambiar el texto que devuelven."""
+    import gzip, zlib
+    from src.network import ascii_url
+    request = Request(ascii_url(url), headers={"Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "ca,es;q=0.8,en;q=0.5",
+                                               "Accept-Encoding": "gzip, deflate", "User-Agent": USER_AGENT})
+    try:
+        with urlopen(request, timeout=timeout, context=tls_context()) as response:  # nosec B310: operator-listed public agenda URLs
+            raw = response.read(4_000_000); encoding = (response.headers.get("Content-Encoding") or "").lower()
+            if encoding == "gzip": raw = gzip.decompress(raw)
+            elif encoding == "deflate": raw = zlib.decompress(raw)
+            return response.status, response.geturl(), raw.decode("utf-8", "replace")
+    except HTTPError as error:
+        return error.code, url, ""
+    except URLError as error:
+        return 0, url, str(error.reason)
+    except (TimeoutError, OSError, ValueError, EOFError, zlib.error) as error:
         return 0, url, f"{type(error).__name__}: {error}"[:200]
 
 
@@ -397,7 +422,7 @@ def record_from_jsonld(venue, node, page_url):
     kind, eligibility = event_kind(title, "", delta(start, end), "", "venue_" + venue["slug"])
     status = str(node.get("eventStatus") or "")
     alerts = ["VENUE_SCHEMA_ORG_EVENT", "SCHEDULE_FROM_STRUCTURED_DATA"] + (["THIRD_PARTY_TICKETING_LISTING"] if venue.get("type") in ("ticketing", "aggregator") else [])
-    if "Cancelled" in status or "Postponed" in status:
+    if "Cancelled" in status or "Postponed" in status or "VenueChanged" in status:   # VenueChanged (15-11-2026, Razzmatazz «Cambio de recinto»): ya no es en esta sala
         eligibility = "exclude"; alerts.append("EVENT_STATUS_" + status.split("/")[-1].upper())
     if is_online_event(node):
         eligibility = "exclude"; alerts.append(ONLINE_REASON)

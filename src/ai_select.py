@@ -16,6 +16,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,23 +26,28 @@ CANDIDATES = TOP_POOL + INDIE_POOL
 MAX_PER_CAT = 3
 AHEAD_DAYS = 7          # hoy y los siete días siguientes, en los dos alcances (carrusel «Hoy» y «7 días»)
 FAR_DAYS = 30           # 30-10-2026, David: hasta 30 días vista, solo el alcance «día» (las filas «Selección Ontoca» de cada día)
+NEAR_REFRESH_DAYS = 3   # 14-11-2026, David: hoy y los siete días siguientes se vuelven a elegir cada tres días (las salas pequeñas
+                        # anuncian tarde; la selección de hoy era la de hace una semana). Cada tres días y no cada día por coste.
+MODEL = 'claude-sonnet-5-5'   # 14-11-2026, David: la Selección se elige con Sonnet (prueba con sus 82 fichas marcadas: Haiku recomendaba
+                        # demasiado de lo que él descarta). Se cambia en el trabajo «ia-asistente» con «modelo_seleccion».
 FAR_REFRESH_DAYS = 3    # un día lejano se vuelve a elegir cada 3 días (las salas siguen publicando)
 REFERENCE_TIER = 12     # config/venue_prestige.json: equipamientos de referencia
-PROMPT_VERSION = 4          # 3 (30-10-2026): calidad antes que popularidad, sin relleno, «populares» aparte; 4: «mas» para los tipos del carrusel
+PROMPT_VERSION = 5          # 5 (14-11-2026): estilo, fuentes y agotado en cada candidato; «joya»; la IA puede usar lo que sabe del artista
+# antes: 4          # 3 (30-10-2026): calidad antes que popularidad, sin relleno, «populares» aparte; 4: «mas» para los tipos del carrusel
 MAX_EXTRA = 40
 PER_TYPE = 6
 MIN_SIZE = 3            # 30-10-2026: con menos de 3 elegidas queda la selección de reglas; con 3 o 4 salen esas (mejor menos y mejores)
 MAX_POPULAR = 8
 SCOPES = ('day', 'week')
 
-SYSTEM = """Eres el editor de Ontoca, agenda cultural de Barcelona. Eliges la «Selección Ontoca» entre los candidatos que recibes (lista JSON con n, título, categoría, canales, fecha, hora, sala, barrio, gratis, tipo, cartel, extracto y si la sala es grande o pequeña).
-Responde con la herramienta seleccionar: entre 5 y 10 elegidas (cada una con su n y un motivo de como máximo 12 palabras); aparte, hasta 8 populares (solo su n), según los criterios; y en «mas», hasta 40 n más que también recomendarías con el mismo criterio de las elegidas (para el filtro por tipo del carrusel: hasta 6 por categoría, si las hay buenas; nunca populares ni nada de la lista de «no»).
-Usa solo los datos de cada ficha; no inventes."""
+SYSTEM = """Eres el editor de Ontoca, agenda cultural de Barcelona. Eliges la «Selección Ontoca» entre los candidatos que recibes (lista JSON con n, título, categoría, estilo de música si lo tiene, canales, fecha, hora, sala, barrio, gratis, tipo, cartel, extracto, si la sala es grande o pequeña, cuántas fuentes lo anuncian y si está agotado).
+Responde con la herramienta seleccionar: entre 5 y 10 elegidas (cada una con su n, un motivo de como máximo 12 palabras y «joya»: true si es una joya escondida según los criterios); aparte, hasta 8 populares (solo su n), según los criterios; y en «mas», hasta 40 n más que también recomendarías con el mismo criterio de las elegidas (para el filtro por tipo del carrusel: hasta 6 por categoría, si las hay buenas; nunca populares ni nada de la lista de «no»).
+El motivo se escribe solo con datos de la ficha; no inventes."""
 
 TOOL = {'name': 'seleccionar', 'description': 'La Selección Ontoca (entre 5 y 10) y las grandes citas populares que no se eligen.',
         'input_schema': {'type': 'object', 'required': ['elegidas', 'populares'], 'properties': {
             'elegidas': {'type': 'array', 'items': {'type': 'object', 'required': ['n', 'motivo'],
-                                                    'properties': {'n': {'type': 'integer'}, 'motivo': {'type': 'string'}}}},
+                                                    'properties': {'n': {'type': 'integer'}, 'motivo': {'type': 'string'}, 'joya': {'type': 'boolean'}}}},
             'populares': {'type': 'array', 'items': {'type': 'integer'}},
             'mas': {'type': 'array', 'items': {'type': 'integer'}}}}}
 
@@ -78,6 +84,21 @@ def _work(e):
     return fest or e.get('series') or (e.get('title') or '').strip().lower()
 
 
+# Lo que los criterios piden y la IA no siempre cumple se impone aquí (14-11-2026, revisión con David: un espectáculo familiar
+# elegido dos veces, una sesión de impro como «Popular»). Lo familiar tiene su canal y no es Selección ni Popular; impro, jams
+# y micros abiertos no son «Popular».
+_FAMILY_RX = re.compile(r"\b(?:familiars?|familiares|infantils?|infantiles|per a nadons|para beb[eé]s)\b", re.I)
+_NOT_POPULAR_RX = re.compile(r"\bimpro(?:visaci[oó]n?|visada|show)?\b|\bjam\b|open mic|micro obert|micro abierto", re.I)
+
+
+def family(e):
+    return 'familia' in (e.get('channels') or []) or bool(e.get('family_audience')) or bool(_FAMILY_RX.search(str(e.get('title') or '')))
+
+
+def not_popular(e):
+    return family(e) or bool(_NOT_POPULAR_RX.search(' '.join(str(e.get(k) or '') for k in ('title', 'summary'))))
+
+
 def candidates(conn, day, scope='week'):
     """Los TOP_POOL mejor puntuados y, además, los INDIE_POOL mejores de salas que no son de referencia (con imagen y texto
     propios), para que la selección no sea solo grandes equipamientos y música."""
@@ -85,11 +106,22 @@ def candidates(conn, day, scope='week'):
     kw = {'featured_days': 1} if scope == 'day' else {}
     items = catalog.query_events(conn, day=day, featured=True, public=True, page_size=400, **kw)['items']
     from src.selection_rules import excluded   # salas que nunca son Selección (2-11-2026: City Hall)
-    usable = [e for e in items if (e.get('media') or e.get('has_description')) and not e.get('is_promo') and not excluded(e)]
+    usable = [e for e in items if (e.get('media') or e.get('has_description')) and not e.get('is_promo') and not excluded(e) and not family(e)]
     top = usable[:TOP_POOL]
     seen = {e['key'] for e in top}
-    indie = [e for e in usable if e['key'] not in seen and (e.get('venue_tier') or 0) < REFERENCE_TIER and e.get('media') and e.get('has_description')][:INDIE_POOL]
-    return top + indie
+    # 14-11-2026: un concierto de sala pequeña con imagen y cartel entra aunque la sala no escriba nada (Sala VOL, clubes):
+    # sin eso la música independiente casi no llegaba a la IA (ninguna elegida de Apolo, Razzmatazz, Dice o VOL en una semana).
+    def own(e): return e.get('media') and (e.get('has_description') or (e.get('public_category') == 'musica' and e.get('lineup')))
+    indie = [e for e in usable if e['key'] not in seen and (e.get('venue_tier') or 0) < REFERENCE_TIER and own(e)][:INDIE_POOL]
+    out = top + indie
+    # Estilo de música ya etiquetado (src/ai_style.py), para que la IA pueda repartir estilos.
+    try:
+        from src import ai_assist
+        for e in out:
+            s = ai_assist.style_for(conn, e['key'], e) if e.get('public_category') == 'musica' else None
+            if s and s['style'] not in ('sin_clasificar', 'no_concierto'): e['music_style'] = s['style']
+    except Exception: pass
+    return out
 
 
 def _venue(e):
@@ -102,7 +134,8 @@ def _payload(n, e):
     return {'n': n, 'titulo': e['title'][:160], 'categoria': e.get('public_category'), 'canales': e.get('channels') or [],
             'fecha': e.get('featured_date') or e['start'], 'hora': e.get('time') or '', 'sala': (e.get('venue_names') or [''])[0][:80],
             'sala_grande': (e.get('venue_tier') or 0) >= REFERENCE_TIER, 'barrio': e.get('district') or '', 'gratis': bool(e.get('is_free')),
-            'tipo': e.get('kind'), 'cartel': (e.get('lineup') or [])[:5], 'extracto': (e.get('summary') or '')[:200]}
+            'tipo': e.get('kind'), 'cartel': (e.get('lineup') or [])[:5], 'extracto': (e.get('summary') or '')[:280],
+            **({'estilo': e['music_style']} if e.get('music_style') else {}), 'fuentes': e.get('confirmations') or 1, **({'agotado': True} if e.get('sold_out') else {})}
 
 
 def pick(rows, items, size=SIZE):
@@ -112,6 +145,7 @@ def pick(rows, items, size=SIZE):
     def ok(n):
         if not (isinstance(n, int) and 0 <= n < len(items)) or n in seen: return False
         e = items[n]
+        if family(e): return False   # aunque esté entre los candidatos guardados de una selección anterior
         return per_cat.get(e.get('public_category'), 0) < MAX_PER_CAT and _work(e) not in works and (not _venue(e) or _venue(e) not in venues)
     def add(n, kind, why):
         e = items[n]; out.append((e, kind, why)); seen.add(n); works.add(_work(e)); per_cat[e.get('public_category')] = per_cat.get(e.get('public_category'), 0) + 1
@@ -127,7 +161,7 @@ def populars(ns, items, chosen):
     out, works = [], {_work(e) for e, _, _ in chosen}
     for n in ns:
         if len(out) >= MAX_POPULAR: break
-        if isinstance(n, int) and 0 <= n < len(items) and _work(items[n]) not in works:
+        if isinstance(n, int) and 0 <= n < len(items) and _work(items[n]) not in works and not not_popular(items[n]):
             out.append(items[n]); works.add(_work(items[n]))
     return out
 
@@ -138,6 +172,7 @@ def stale(created_at, day, today):
     try: made = dt.datetime.fromisoformat(created_at).date(); d = dt.date.fromisoformat(day)
     except (TypeError, ValueError): return True
     if (d - today).days > AHEAD_DAYS: return (today - made).days >= FAR_REFRESH_DAYS
+    if (d - today).days >= 0 and (today - made).days >= NEAR_REFRESH_DAYS: return True   # dentro de la semana: cada tres días
     return (d - made).days > AHEAD_DAYS
 
 
@@ -147,12 +182,15 @@ def ensure(conn, key, day=None, scope='week', model=None, requester=None, today=
     from src import ai_assist
     initialize(conn); day = day or catalog.today().isoformat(); model = model or ai_assist.MODEL
     today = today or catalog.today()
-    row = conn.execute('SELECT prompt_version, created_at FROM ai_selection WHERE day=? AND scope=?', (day, scope)).fetchone()
-    if row and row[0] == version() and not stale(row[1], day, today): return {'status': 'already_done', 'day': day, 'scope': scope}
+    row = conn.execute('SELECT prompt_version, created_at, model FROM ai_selection WHERE day=? AND scope=?', (day, scope)).fetchone()
+    # Con otro modelo solo se rehace hacia el bueno: una hecha con Sonnet no se repite con Haiku.
+    upgrade = bool(row) and row[2] != model and model == MODEL
+    if row and row[0] == version() and not stale(row[1], day, today) and not upgrade: return {'status': 'already_done', 'day': day, 'scope': scope}
     items = candidates(conn, day, scope)
     if len(items) < SIZE: return {'status': 'skipped', 'reason': 'pocos candidatos', 'day': day, 'scope': scope}
     with ai_assist.usage_label('seleccion', f'{day} {scope}'):
-        message = (requester or ai_assist._request)('POST', f'{ai_assist.API}/messages', key, request_body(items, day, scope, model), timeout=180)
+        # Sonnet no admite forzar la herramienta (400 desde el 14-11-2026 por la noche): ai_assist.call_tool adapta el cuerpo.
+        message = ai_assist.call_tool(key, request_body(items, day, scope, model), requester, timeout=180)
     chosen, popular, extra = parse(message, items, with_extra=True)
     picks = [{'key': e['key'], 'title': e['title'], 'tipo': kind, 'motivo': why} for e, kind, why in chosen]
     pops = [{'key': e['key'], 'title': e['title']} for e in popular]
@@ -193,7 +231,7 @@ def extras(ns, items, chosen, popular):
     for n in ns:
         if len(out) >= MAX_EXTRA or not (0 <= n < len(items)): continue
         e = items[n]; c = e.get('public_category')
-        if _work(e) in works or per_cat.get(c, 0) >= PER_TYPE: continue
+        if _work(e) in works or per_cat.get(c, 0) >= PER_TYPE or family(e): continue
         out.append(e); works.add(_work(e)); per_cat[c] = per_cat.get(c, 0) + 1
     return out
 
@@ -205,7 +243,7 @@ def parse(message, items, with_extra=False):
         if block.get('type') == 'tool_use':
             data = block.get('input') or {}
             for r in data.get('elegidas') or []:
-                try: rows.append((int(r['n']), 'seleccion', str(r.get('motivo') or '')[:200]))
+                try: rows.append((int(r['n']), 'joya' if r.get('joya') is True else 'seleccion', str(r.get('motivo') or '')[:200]))
                 except (KeyError, TypeError, ValueError): continue
             # A veces llegan como {"n": 3} o "3" en vez de 3 (30-10-2026: cinco días sin populares por eso).
             pops = _ints(data.get('populares')); mas = _ints(data.get('mas'))
@@ -214,7 +252,19 @@ def parse(message, items, with_extra=False):
     return (chosen, popular, extras(mas, items, chosen, popular)) if with_extra else (chosen, popular)
 
 
-def ensure_ahead(conn, key, model=None, requester=None, today=None, ahead=AHEAD_DAYS):
+SONNET_WEEK_DAYS = 1    # el alcance «week» con el modelo bueno solo para hoy y mañana: es el carrusel «7 días» de la portada
+
+
+def model_for(offset, scope, model=None, far_model=None):
+    """Qué modelo elige cada selección (14-11-2026, David, por coste): el bueno (Sonnet) solo donde más se ve —las filas del
+    día de hoy a siete días y el carrusel «7 días» de hoy y mañana—; lo demás (días 8 a 30 y los «7 días» que aún no son
+    portada), con el modelo barato del motor. Al acercarse el día, ``ensure`` lo rehace con el bueno."""
+    from src import ai_assist
+    near = offset <= AHEAD_DAYS if scope == 'day' else offset <= SONNET_WEEK_DAYS
+    return (model or MODEL) if near else (far_model or ai_assist.MODEL)
+
+
+def ensure_ahead(conn, key, model=None, requester=None, today=None, ahead=AHEAD_DAYS, far_model=None):
     """Las selecciones de hoy y de los próximos días, en los dos alcances. Resumen con las llamadas hechas y el uso."""
     from mvp import catalog
     today = today or catalog.today()
@@ -222,7 +272,7 @@ def ensure_ahead(conn, key, model=None, requester=None, today=None, ahead=AHEAD_
     for offset in range(max(ahead, FAR_DAYS) + 1):
         day = (today + dt.timedelta(days=offset)).isoformat()
         for scope in (SCOPES if offset <= ahead else ('day',)):   # más allá de la semana, solo «día»: el carrusel no lo usa
-            r = ensure(conn, key, day=day, scope=scope, model=model, requester=requester, today=today)
+            r = ensure(conn, key, day=day, scope=scope, model=model_for(offset, scope, model, far_model), requester=requester, today=today)
             out.append(r)
             for k, v in (r.get('usage') or {}).items():
                 if isinstance(v, int): usage[k] = usage.get(k, 0) + v

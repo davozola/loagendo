@@ -32,14 +32,14 @@ from src.network import tls_context
 ROOT = Path(__file__).resolve().parents[1]
 API = 'https://api.anthropic.com/v1'
 MODEL = 'claude-haiku-5-5'
-PROMPT_VERSION = {'estructura': 2, 'categoria': 2, 'duplicado': 2, 'datos': 1, 'descripcion': 1, 'familia': 1, 'traduccion': 1, 'traduccion_en': 2, 'traduccion_es': 2}   # 2 (1-11-2026): campo «translation»; las copias del original se repiden
+PROMPT_VERSION = {'estructura': 2, 'categoria': 2, 'duplicado': 2, 'datos': 1, 'descripcion': 1, 'familia': 1, 'traduccion': 1, 'traduccion_en': 2, 'traduccion_es': 2, 'estilo': 1, 'estilo2': 1}   # 2 (1-11-2026): campo «translation»; las copias del original se repiden
 APPLY_CATEGORY = 0.8      # confianza mínima para que la IA decida la categoría
 APPLY_DUPLICATE = 0.85    # confianza mínima para fusionar dos fichas
 ITEMS_PER_REQUEST = 40
 MAX_REQUESTS_PER_BATCH = 150
 # Textos largos (traducciones): grupos pequeños para que la respuesta no se corte, y más peticiones por lote.
 CHUNK = {'traduccion': 8, 'traduccion_en': 8, 'traduccion_es': 8}
-MAX_REQUESTS = {'traduccion_en': 400, 'traduccion_es': 400}
+MAX_REQUESTS = {'traduccion_en': 400, 'traduccion_es': 400, 'estilo2': 5}   # estilo2: segundo paso con Opus, con tope (src/ai_style.MAX_REQUESTS_2)
 
 CATEGORY_KEYS = ['musica', 'escena', 'cine', 'arte', 'charlas', 'talleres', 'fiestas', 'deporte', 'excluida', 'pendiente']
 
@@ -98,8 +98,10 @@ def _conf(row):
 
 
 def _tasks():
-    from src import ai_extract, ai_describe, ai_family, ai_structure, ai_translate
-    return {'familia': (ai_family.SYSTEM, ai_family.TOOL, 'fichas', ai_family.parse),
+    from src import ai_extract, ai_describe, ai_family, ai_structure, ai_style, ai_translate
+    return {'estilo': (ai_style.SYSTEM, ai_style.TOOL, 'fichas', ai_style.parse),     # estilo de música, paso 1 con Haiku (14-11-2026)
+            'estilo2': (ai_style.SYSTEM, ai_style.TOOL, 'fichas', ai_style.parse),    # paso 2 con Opus: lo que el 1 deja sin clasificar
+            'familia': (ai_family.SYSTEM, ai_family.TOOL, 'fichas', ai_family.parse),
             'estructura': (ai_structure.SYSTEM, ai_structure.TOOL, 'fichas', ai_structure.parse),   # fichas largas: formato, categoría y sesiones (2-11-2026)
             'categoria': (SYSTEM_CATEGORY, TOOL_CATEGORY, 'fichas', _parse_category),
             'duplicado': (SYSTEM_DUPLICATE, TOOL_DUPLICATE, 'pares', _parse_duplicate),
@@ -355,6 +357,53 @@ def family_for(conn, key, ev):
     return {'es': d['es'], 'ca': d['ca'], 'confidence': s['confidence'], 'model': s['model']}
 
 
+def _style_answer(conn, task, key, data):
+    """Respuesta vigente de una tarea de estilo para esa ficha ({estilo, base, cita} + confianza y modelo) o None."""
+    s = suggestions(conn).get((task, key))
+    if not s or s['prompt_version'] != prompt_version(task) or s['input_hash'] != _hash(data): return None
+    try: d = json.loads(s['answer'])
+    except ValueError: return None
+    return {**d, 'confidence': s['confidence'], 'model': s['model'], 'reason': s['reason']} if isinstance(d, dict) else None
+
+
+def style_candidates(conn, events, today):
+    """Paso 1 (Haiku): fichas de música vigentes sin respuesta válida."""
+    from src import ai_style, taxonomy
+    out = []
+    for e in events:
+        if not ai_style.needs(e) or not taxonomy.eligible(e, today): continue
+        data = ai_style.payload(e)
+        if _style_answer(conn, 'estilo', e['key'], data) is None: out.append((e['key'], data))
+    return out
+
+
+def style2_candidates(conn, events, today):
+    """Paso 2 (Opus): las que el paso 1 ha dejado sin clasificar (o sin confianza) y aún no han pasado por el 2."""
+    from src import ai_style, taxonomy
+    out = []
+    for e in events:
+        if not ai_style.needs(e) or not taxonomy.eligible(e, today): continue
+        data = ai_style.payload(e); first = _style_answer(conn, 'estilo', e['key'], data)
+        if first is None or ai_style.accepted(first, first['confidence']) or first.get('estilo') == 'no_concierto': continue
+        if _style_answer(conn, 'estilo2', e['key'], data) is None: out.append((e['key'], data))
+    return out
+
+
+def style_for(conn, key, ev):
+    """Estilo vigente de una ficha de música: {style, base, quote, confidence, model, step} o None si no hay respuesta.
+    Manda el paso 1 si es aceptable; si no, el paso 2; si ninguno, «sin_clasificar»."""
+    from src import ai_style
+    if not ai_style.needs(ev): return None
+    data = ai_style.payload(ev); found = None
+    for step, task in ((1, 'estilo'), (2, 'estilo2')):
+        a = _style_answer(conn, task, key, data)
+        if a is None: continue
+        found = found or {'style': ai_style.NONE, 'base': 'ninguna', 'quote': '', 'confidence': a['confidence'], 'model': a['model'], 'step': step}
+        if ai_style.accepted(a, a['confidence']) or (a.get('estilo') == 'no_concierto' and a['confidence'] >= ai_style.APPLY):
+            return {'style': a['estilo'], 'base': a.get('base') or '', 'quote': a.get('cita') or '', 'confidence': a['confidence'], 'model': a['model'], 'step': step}
+    return found
+
+
 def duplicate_candidates(conn, events, today):
     from src import dedupe
     by_key = {e['key']: e for e in events}; current = suggestions(conn); out = []
@@ -389,6 +438,47 @@ def usage_label(task, detail=''):
     finally: _LABEL.reset(token)
 
 
+# Precios por millón de tokens (entrada, salida), comprobados el 14-11-2026 en platform.claude.com/docs/en/about-claude/pricing.
+# Lotes: mitad de precio. Caché: escribir cuesta 1,25 veces la entrada y leer 0,1. Búsqueda web: 10 $ por 1.000 búsquedas.
+# Es una estimación para el parte (src/daily_report.py), no la factura: si los precios cambian, se cambian aquí.
+PRICES = {'haiku': (0.10, 0.50), 'sonnet': (2.0, 10.0), 'opus': (4.0, 20.0)}
+WEB_SEARCH_PRICE = 0.01
+
+
+def call_cost(row):
+    """Coste estimado en dólares de una línea del registro de uso."""
+    model = str(row.get('modelo') or '')
+    pin, pout = next((p for name, p in PRICES.items() if name in model), PRICES['haiku'])
+    n = lambda k: int(row.get(k) or 0)
+    tokens = (n('input_tokens') * pin + n('cache_creation_input_tokens') * pin * 1.25 + n('cache_read_input_tokens') * pin * 0.1 + n('output_tokens') * pout) / 1e6
+    if str(row.get('tarea') or '').startswith('lote_'): tokens *= 0.5
+    return tokens + int((row.get('server_tool_use') or {}).get('web_search_requests') or 0) * WEB_SEARCH_PRICE
+
+
+def spend(days=30, path=None, now=None):
+    """Gasto estimado de la API en los últimos ``days`` días, por tarea: {total, by_task, days, monthly} o None sin registro.
+    ``days`` es lo que cubre de verdad el registro (puede ser menos); ``monthly`` es el ritmo de los últimos 7 días llevado a 30."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    since = (now - dt.timedelta(days=days)).isoformat(); week = (now - dt.timedelta(days=7)).isoformat()
+    by_task, total, last7, first = {}, 0.0, 0.0, None
+    try:
+        with open(path or USAGE_LOG, encoding='utf-8') as f:
+            for line in f:
+                try: row = json.loads(line)
+                except ValueError: continue
+                at = str(row.get('at') or '')
+                if at < since: continue
+                cost = call_cost(row); total += cost; first = min(first or at, at)
+                task = str(row.get('tarea') or '?'); task = task[5:] if task.startswith('lote_') else task
+                by_task[task] = by_task.get(task, 0.0) + cost
+                if at >= week: last7 += cost
+    except OSError: return None
+    if first is None: return None
+    covered = max(1, (now - dt.datetime.fromisoformat(first)).days + 1)
+    return {'total': round(total, 2), 'by_task': {k: round(v, 2) for k, v in sorted(by_task.items(), key=lambda x: -x[1])}, 'days': min(days, covered),
+            'monthly': round(last7 * 30 / min(7, covered), 2)}
+
+
 def log_usage(task, detail, model, usage, path=None):
     if not usage: return
     try:
@@ -396,6 +486,33 @@ def log_usage(task, detail, model, usage, path=None):
                 **{k: v for k, v in usage.items() if isinstance(v, (int, float, dict))}}
         with open(path or USAGE_LOG, 'a', encoding='utf-8') as f: f.write(json.dumps(line, ensure_ascii=False) + '\n')
     except OSError: pass   # el registro nunca para el motor
+
+
+def for_model(body):
+    """Cuerpo de una llamada con herramienta adaptado al modelo (15-11-2026). Haiku admite forzar la herramienta
+    («tool_choice» de tipo «tool»); Sonnet 5.5 y Opus 5.5 razonan por defecto y entonces la API rechaza forzarla con
+    un 400 (ya visto en src/ai_structure.py y src/weekly_audit.py). Para ellos: herramienta en «auto», sin razonar
+    antes de responder («between_tools») y esfuerzo bajo. Las respuestas se leen igual: se busca el bloque tool_use."""
+    if 'haiku' in str(body.get('model') or '') or (body.get('tool_choice') or {}).get('type') != 'tool': return body
+    return {**body, 'tool_choice': {'type': 'auto'}, 'thinking': {'type': 'between_tools'}, 'output_config': {'effort': 'low'}}
+
+
+def call_tool(key, body, requester=None, timeout=180):
+    """Llamada directa con herramienta que no se cae por el modo de razonamiento: primero el cuerpo adaptado al modelo;
+    si la API lo rechaza (400), razonamiento adaptativo con esfuerzo bajo y más margen de salida (como ai_structure.call)."""
+    requester = requester or _request
+    first = for_model(body)
+    tries = [first] if first is body else [first, {**body, 'tool_choice': {'type': 'auto'}, 'output_config': {'effort': 'low'}, 'max_tokens': max(body.get('max_tokens') or 0, 16000)}]
+    errors = []
+    for attempt in tries:
+        try: return requester('POST', f'{API}/messages', key, attempt, timeout=timeout)
+        except urllib.error.HTTPError as err:
+            detail = ''
+            try: detail = err.read().decode('utf-8', 'replace')[:300]
+            except Exception: pass
+            errors.append(f'HTTP {err.code}: {detail}')
+            if err.code != 400 or attempt is tries[-1]: raise urllib.error.HTTPError(err.url, err.code, '; '.join(errors), err.headers, None) from err
+    raise RuntimeError('; '.join(errors))
 
 
 def _request(method, url, key, body=None, timeout=60, raw=False):
@@ -433,10 +550,10 @@ def _params(task, chunk, model):
     if task == 'categoria' and guide(): system = system + '\n\n' + guide()  # en caché: apenas cuesta
     listing = [{'n': n, **payload} for n, (_, payload) in enumerate(chunk)]
     per_item = {'datos': 400, 'descripcion': 260, 'familia': 220}.get(task, 1100 if task.startswith('traduccion') else 150)  # tope de salida, no se cobra si no se usa
-    return {'model': model, 'max_tokens': min(32000, 200 + per_item * len(chunk)),
+    return for_model({'model': model, 'max_tokens': min(32000, 200 + per_item * len(chunk)),
             'system': [{'type': 'text', 'text': system, 'cache_control': {'type': 'ephemeral', 'ttl': '1h'}}],
             'tools': [tool], 'tool_choice': {'type': 'tool', 'name': tool['name']},
-            'messages': [{'role': 'user', 'content': json.dumps(listing, ensure_ascii=False)}]}
+            'messages': [{'role': 'user', 'content': json.dumps(listing, ensure_ascii=False)}]})   # estilo2 va con Opus (15-11-2026: 400 en cada petición)
 
 
 def _answers(task, message, chunk):
@@ -540,27 +657,42 @@ def run(conn, job=None, requester=_request, today=None):
     initialize(conn); model = job.get('model') or MODEL
     from mvp import catalog
     today = today or catalog.today().isoformat()
-    try:
-        stored, usage = collect(conn, key, requester)
-        if stored: catalog.invalidate_cache()
-        events = catalog.all_events(conn)
-        sent = {}
-        for task, finder in (('categoria', category_candidates), ('datos', data_candidates), ('descripcion', description_candidates), ('familia', family_candidates), ('duplicado', duplicate_candidates)):
-            if job.get(task, True): sent[task] = submit(conn, key, task, finder(conn, events, today), model, requester)
-        if job.get('estructura', True):
-            # Fichas largas con Sonnet, en directo (pocas al día): formato, categoría y sesiones (src/ai_structure.py).
-            from src import ai_structure
-            try: sent['estructura'] = ai_structure.run(conn, key, events, today, requester, model=job.get('modelo_estructura') or ai_structure.MODEL,
-                                                       limit=int(job.get('estructura_max') or ai_structure.MAX_PER_RUN))
-            except Exception as err: sent['estructura'] = {'status': 'failed', 'error': repr(err)[:300]}   # no para las demás tareas
-        from src import ai_translate
-        for lang in ai_translate.TARGETS:  # descripciones de la última exportación (24-10-2026)
-            task = f'traduccion_{lang}'
-            if job.get(task, True): sent[task] = submit(conn, key, task, translation_candidates(conn, lang), model, requester)
-        selection = None
-        if job.get('seleccion', True):
-            from src import ai_select
-            selection = ai_select.ensure_ahead(conn, key, model=model, requester=requester if requester is not _request else None)   # hoy y 7 días más, «Hoy» y «7 días» (28-10-2026)
-        return {'status': 'completed', 'stored': stored, 'usage': usage, 'submitted': sent, 'selection': selection}
-    except urllib.error.HTTPError as err:
-        return {'status': 'failed', 'error': f'API de Claude: HTTP {err.code}'}
+    # Cada tarea por separado (15-11-2026, auditoría del motor): un error en una ya no deja sin hacer las demás. El trabajo queda
+    # «partial», con qué tarea falló y el motivo que da la API, y la vigilancia avisa desde la primera pasada.
+    errors = {}
+
+    def attempt(name, fn, default=None):
+        try: return fn()
+        except urllib.error.HTTPError as err:
+            try: detail = err.read().decode('utf-8', 'replace')[:300]
+            except Exception: detail = str(getattr(err, 'msg', ''))[:300]
+            errors[name] = f'API de Claude: HTTP {err.code} {detail}'.strip()
+        except Exception as err: errors[name] = repr(err)[:300]
+        return default
+
+    stored, usage = attempt('recoger', lambda: collect(conn, key, requester), (0, {}))
+    if stored: catalog.invalidate_cache()
+    events = catalog.all_events(conn)
+    sent = {}
+    for task, finder in (('categoria', category_candidates), ('datos', data_candidates), ('descripcion', description_candidates), ('familia', family_candidates), ('duplicado', duplicate_candidates)):
+        if job.get(task, True): sent[task] = attempt(task, lambda: submit(conn, key, task, finder(conn, events, today), model, requester))
+    # Estilo de música en dos pasos (14-11-2026): Haiku para todo; Opus solo para lo que Haiku deja sin clasificar.
+    from src import ai_style
+    if job.get('estilo', True): sent['estilo'] = attempt('estilo', lambda: submit(conn, key, 'estilo', style_candidates(conn, events, today), model, requester))
+    if job.get('estilo2', True): sent['estilo2'] = attempt('estilo2', lambda: submit(conn, key, 'estilo2', style2_candidates(conn, events, today), job.get('modelo_estilo2') or ai_style.MODEL_2, requester))
+    if job.get('estructura', True):
+        # Fichas largas con Sonnet, en directo (pocas al día): formato, categoría y sesiones (src/ai_structure.py).
+        from src import ai_structure
+        sent['estructura'] = attempt('estructura', lambda: ai_structure.run(conn, key, events, today, requester, model=job.get('modelo_estructura') or ai_structure.MODEL,
+                                                                           limit=int(job.get('estructura_max') or ai_structure.MAX_PER_RUN)))
+    from src import ai_translate
+    for lang in ai_translate.TARGETS:  # descripciones de la última exportación (24-10-2026)
+        task = f'traduccion_{lang}'
+        if job.get(task, True): sent[task] = attempt(task, lambda: submit(conn, key, task, translation_candidates(conn, lang), model, requester))
+    selection = None
+    if job.get('seleccion', True):
+        from src import ai_select
+        selection = attempt('seleccion', lambda: ai_select.ensure_ahead(conn, key, model=job.get('modelo_seleccion') or ai_select.MODEL, requester=requester if requester is not _request else None))   # hoy y 7 días más
+    out = {'status': 'partial' if errors else 'completed', 'stored': stored, 'usage': usage, 'submitted': sent, 'selection': selection}
+    if errors: out['errors'] = errors; out['error'] = ' · '.join(f'{k}: {v}' for k, v in errors.items())[:500]
+    return out

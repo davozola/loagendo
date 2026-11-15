@@ -1,0 +1,62 @@
+Candidatas con enlace: 1425 en 47 fuentes. Muestra: 200 (tope de 30 por fuente). Leyendo páginas…
+
+Páginas leídas: 184 de 200 (92 %)
+Texto recuperado: 85 de 171 (50 %)
+Imagen recuperada: 35 de 84 (42 %)
+  estado:http_0                             5
+  estado:http_401                           2
+  estado:http_403                           8
+  estado:ok                               184
+  estado:robots                             1
+  peldaño:cuerpo                           40
+  peldaño:og:description                    8
+  peldaño:regla de sala                    11
+  peldaño:schema.org                       26
+  sin texto:no_es_del_acto                  3
+  sin texto:no_mejora                       1
+  sin texto:sin_texto                      26
+  sin texto:tambien_cortado                 6
+  sin texto:texto_corto                    17
+  sin texto:texto_del_sitio                18
+
+Fuente                              n  leídas       texto      imagen
+venue_sala_apolo                   14      14       14/14         0/0
+guiabcn                            13      13         1/5        9/12
+web_conciertos_club                11      11       11/11       11/11
+web_graf                           10      10         2/9         0/4
+diba_bibliotecas                   10      10        5/10         1/4
+venue_ia_espai_texas               10      10        0/10        2/10
+venue_palau_musica                 10      10         6/6         4/4
+venue_dice                          9       9         7/9         0/0
+venue_liceu                         9       9         9/9         0/0
+venue_ticketmaster_es               8       6         0/8         0/0
+venue_poblenou_urban_district       8       1         0/8         0/8
+web_cccb                            7       7         5/7         0/0
+venue_sala_vol                      7       7         6/7         6/6
+venue_eventbrite                    7       7         6/7         0/0
+venue_ia_documenta                  7       7         0/7         0/0
+venue_dart_festival                 6       6         0/6         0/0
+venue_ia_upload                     6       6         0/0         0/6
+venue_ia_tradicionarius             6       1         0/5         0/5
+venue_ia_disseny_hub                5       5         0/0         0/5
+venue_ia_teatre_muntaner            5       5         5/5         0/0
+opendatabcn_agenda                  4       4         0/2         0/2
+venue_ia_marula                     3       3         3/3         0/0
+venue_ia_razzmatazz                 3       3         0/3         0/0
+venue_jamboree                      3       3         0/3         0/0
+venue_ia_ateneu                     2       2         0/2         0/0
+web_centres_civics                  2       2         2/2         0/0
+venue_ia_balana                     2       2         0/1         1/2
+venue_ia_laut                       2       1         0/2         0/1
+diba_turismo                        2       2         1/1         1/2
+venue_fest_dones_films_mifdb        1       1         1/1         0/0
+venue_ia_filmoteca                  1       1         0/1         0/0
+venue_ia_caixaforum                 1       0         0/1         0/1
+venue_ia_parallel_62                1       1         0/1         0/1
+venue_ia_mnac                       1       1         0/1         0/0
+venue_ia_fundacio_brossa            1       1         0/1         0/0
+venue_ia_deskomunal                 1       1         0/1         0/0
+venue_ia_luz_de_gas                 1       1         0/1         0/0
+venue_ia_city_hall                  1       1         1/1         0/0
+
+Detalle ficha a ficha: reports/completitud/prueba-completar-2026-11-14.json

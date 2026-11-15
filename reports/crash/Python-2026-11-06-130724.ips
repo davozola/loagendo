@@ -1,0 +1,427 @@
+{"app_name":"Python","timestamp":"2026-11-06 13:07:24.00 +0100","app_version":"3.14.6","slice_uuid":"f2e8d3b3-21bd-3918-b78d-c7e823116c0c","build_version":"3.14.6","platform":1,"bundleID":"org.python.python","share_with_app_devs":0,"is_first_party":0,"bug_type":"309","os_version":"macOS 27.0.1 (26A434)","roots_installed":0,"name":"Python","incident_id":"A6F22A1B-50DE-44E6-96B8-0127B7FBF5A8"}
+{
+  "uptime" : 830000,
+  "procRole" : "Default",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "Mac16,11",
+  "coalitionID" : 15311,
+  "osVersion" : {
+    "train" : "macOS 27.0.1",
+    "build" : "26A434",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-11-06 13:07:23.7604 +0100",
+  "codeSigningMonitor" : 2,
+  "incident" : "A6F22A1B-50DE-44E6-96B8-0127B7FBF5A8",
+  "pid" : 65143,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "procLaunch" : "2026-11-06 12:20:27.4180 +0100",
+  "procStartAbsTime" : 19965610880200,
+  "procExitAbsTime" : 20033201276806,
+  "procName" : "Python",
+  "procPath" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/Resources\/Python.app\/Contents\/MacOS\/Python",
+  "bundleInfo" : {"CFBundleShortVersionString":"3.14.6","CFBundleVersion":"3.14.6","CFBundleIdentifier":"org.python.python"},
+  "storeInfo" : {"deviceIdentifierForVendor":"D99F6E85-25D0-57E1-BC44-911125872392","thirdParty":true},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.brollant.engine",
+  "crashReporterKey" : "9D766D31-EB6A-4A75-EE2B-323DDE75BD03",
+  "chargingStatus" : {"externalSourceConnected":true},
+  "developerMode" : 1,
+  "codeSigningID" : "org.python.python",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570425857,
+  "codeSigningValidationCategory" : 10,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"NgAAFOgvgFKIfggbGjEAEuJjAJHgAxWq4QMWqjkAAJTABgA16Q9A+Q==","atPC":"Lll6eA4DADQIAIBS6itAuQsAhBLsE0D57QMaqk8BDgv\/ARhrKAEAVA=="},
+  "bootSessionUUID" : "1CDC52A9-E835-4B92-9809-12699AB97529",
+  "wakeTime" : 534458,
+  "sleepWakeUUID" : "E7FD08E0-21F8-4AF6-ADE1-E3BCDFDC2F49",
+  "sip" : "enabled",
+  "vmRegionInfo" : "0x102a13b4e is in 0x102a0c000-0x102a14000;  bytes after start: 31566  bytes before end: 1201\n      REGION TYPE                    START - END         [ VSIZE] PRT\/MAX SHRMOD  REGION DETAIL\n      Untagged                    10290c000-102a0c000    [ 1024K] rw-\/rwx SM=PRV  \n--->  mapped file                 102a0c000-102a14000    [   32K] rw-\/rwx SM=PRV  Object_id=5a4defaa\n      Untagged                    102a14000-102a18000    [   16K] rw-\/rwx SM=PRV  ",
+  "exception" : {"codes":"0x000000000000000a, 0x0000000102a13b4e","rawCodes":[10,4339088206],"type":"EXC_BAD_ACCESS","signal":"SIGBUS","subtype":"KERN_MEMORY_ERROR at 0x0000000102a13b4e"},
+  "termination" : {"flags":0,"code":10,"namespace":"SIGNAL","indicator":"Bus error: 10","byProc":"exc handler","byPid":65143},
+  "ktriageinfo" : "VM - (arg = 0x0) Page has error bit set\n",
+  "vmregioninfo" : "0x102a13b4e is in 0x102a0c000-0x102a14000;  bytes after start: 31566  bytes before end: 1201\n      REGION TYPE                    START - END         [ VSIZE] PRT\/MAX SHRMOD  REGION DETAIL\n      Untagged                    10290c000-102a0c000    [ 1024K] rw-\/rwx SM=PRV  \n--->  mapped file                 102a0c000-102a14000    [   32K] rw-\/rwx SM=PRV  Object_id=5a4defaa\n      Untagged                    102a14000-102a18000    [   16K] rw-\/rwx SM=PRV  ",
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 0,
+  "threads" : [{"triggered":true,"id":9854304,"name":"loagendo-listing-refresh","threadState":{"x":[{"value":0},{"value":4294967296},{"value":6147938552},{"value":0},{"value":8352},{"value":0},{"value":514432172032},{"value":1},{"value":4339056776},{"value":4339073024},{"value":18110472740222096128},{"value":18110472740222096130},{"value":18110471640710468098},{"value":18110471640710468354},{"value":16184233096116466717},{"value":0},{"value":6613207580,"symbolLocation":0,"symbol":"pthread_mutex_unlock"},{"value":8349037792},{"value":0},{"value":6147938668},{"value":2009},{"value":514805613504},{"value":4294967296},{"value":514432196664},{"value":378},{"value":4294967296},{"value":7591},{"value":18446744073709551615},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":4425339548},"cpsr":{"value":536870912},"fp":{"value":6147938640},"sp":{"value":6147938528},"esr":{"value":2449473543,"description":"(Data Abort) byte read Translation fault"},"pc":{"value":4425339556,"matchesCrashFrame":1},"far":{"value":4339088206}},"frames":[{"imageOffset":168612,"symbol":"walFindFrame","symbolLocation":172,"imageIndex":4},{"imageOffset":169500,"symbol":"readDbPage","symbolLocation":48,"imageIndex":4},{"imageOffset":168172,"symbol":"getPageNormal","symbolLocation":420,"imageIndex":4},{"imageOffset":281780,"symbol":"getAndInitPage","symbolLocation":124,"imageIndex":4},{"imageOffset":281500,"symbol":"moveToChild","symbolLocation":164,"imageIndex":4},{"imageOffset":289900,"symbol":"moveToLeftmost","symbolLocation":80,"imageIndex":4},{"imageOffset":219364,"symbol":"sqlite3VdbeExec","symbolLocation":4664,"imageIndex":4},{"imageOffset":28316,"symbol":"sqlite3_step","symbolLocation":388,"imageIndex":4},{"imageOffset":29476,"symbol":"_pysqlite_query_execute","symbolLocation":796,"imageIndex":3},{"imageOffset":14436,"symbol":"pysqlite_connection_execute","symbolLocation":108,"imageIndex":3},{"imageOffset":1702560,"symbol":"_PyEval_EvalFrameDefault","symbolLocation":21564,"imageIndex":1},{"imageOffset":1680164,"symbol":"_PyEval_Vector","symbolLocation":264,"imageIndex":1},{"imageOffset":453936,"symbol":"_PyObject_VectorcallPrepend","symbolLocation":300,"imageIndex":1},{"imageOffset":1873196,"symbol":"context_run","symbolLocation":136,"imageIndex":1},{"imageOffset":448820,"symbol":"PyObject_Vectorcall","symbolLocation":88,"imageIndex":1},{"imageOffset":1691484,"symbol":"_PyEval_EvalFrameDefault","symbolLocation":10488,"imageIndex":1},{"imageOffset":1680164,"symbol":"_PyEval_Vector","symbolLocation":264,"imageIndex":1},{"imageOffset":453936,"symbol":"_PyObject_VectorcallPrepend","symbolLocation":300,"imageIndex":1},{"imageOffset":2802940,"symbol":"thread_run","symbolLocation":152,"imageIndex":1},{"imageOffset":2286028,"symbol":"pythread_wrapper","symbolLocation":48,"imageIndex":1},{"imageOffset":27904,"symbol":"_pthread_start","symbolLocation":136,"imageIndex":35},{"imageOffset":7404,"symbol":"thread_start","symbolLocation":8,"imageIndex":35}]}],
+  "usedImages" : [
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4335747072,
+    "CFBundleShortVersionString" : "3.14.6",
+    "CFBundleIdentifier" : "org.python.python",
+    "size" : 16384,
+    "uuid" : "f2e8d3b3-21bd-3918-b78d-c7e823116c0c",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/Resources\/Python.app\/Contents\/MacOS\/Python",
+    "name" : "Python",
+    "CFBundleVersion" : "3.14.6"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4345561088,
+    "CFBundleShortVersionString" : "3.14.6",
+    "CFBundleIdentifier" : "org.python.python",
+    "size" : 3981312,
+    "uuid" : "6f5a69fe-f91e-38b9-bf85-bddf794b7b62",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/Python",
+    "name" : "Python",
+    "CFBundleVersion" : "3.14.6"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4339154944,
+    "size" : 32768,
+    "uuid" : "66c6b121-d283-3ded-928c-3128cae313a3",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_json.cpython-314-darwin.so",
+    "name" : "_json.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4339433472,
+    "size" : 81920,
+    "uuid" : "a054180c-e9e9-3440-ada8-e3224bec46aa",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_sqlite3.cpython-314-darwin.so",
+    "name" : "_sqlite3.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4425170944,
+    "size" : 1097728,
+    "uuid" : "ac540ca5-8053-39d8-8bd1-8fe7b743371c",
+    "path" : "\/opt\/homebrew\/*\/libsqlite3.3.53.3.dylib",
+    "name" : "libsqlite3.3.53.3.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4339253248,
+    "size" : 16384,
+    "uuid" : "086dd9a3-a8f3-3036-99bf-2acf7d753f03",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/grp.cpython-314-darwin.so",
+    "name" : "grp.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4339335168,
+    "size" : 16384,
+    "uuid" : "0987bc87-afa2-3eac-a07b-3b35b1ba6e86",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/fcntl.cpython-314-darwin.so",
+    "name" : "fcntl.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4345135104,
+    "size" : 49152,
+    "uuid" : "3fed6836-2af0-3049-8973-9e52f93e6c6d",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/math.cpython-314-darwin.so",
+    "name" : "math.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4342546432,
+    "size" : 16384,
+    "uuid" : "8bb8c2d7-2209-387a-844b-7df7e755a80b",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/binascii.cpython-314-darwin.so",
+    "name" : "binascii.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4345249792,
+    "size" : 32768,
+    "uuid" : "ebc5c458-05b1-316d-aef5-cf10354a9b5b",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_struct.cpython-314-darwin.so",
+    "name" : "_struct.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4424925184,
+    "size" : 65536,
+    "uuid" : "5b1c2311-bc06-3ba2-8594-a2508bf44980",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_socket.cpython-314-darwin.so",
+    "name" : "_socket.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4426694656,
+    "size" : 114688,
+    "uuid" : "838c32fe-58e7-3274-a710-049f92177922",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_ssl.cpython-314-darwin.so",
+    "name" : "_ssl.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4427825152,
+    "size" : 589824,
+    "uuid" : "7860c2a2-633c-31bf-baca-bcc36ca7b5d4",
+    "path" : "\/opt\/homebrew\/*\/libssl.3.dylib",
+    "name" : "libssl.3.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4433575936,
+    "size" : 3407872,
+    "uuid" : "536fff50-1802-319a-af00-2b227b1855de",
+    "path" : "\/opt\/homebrew\/*\/libcrypto.3.dylib",
+    "name" : "libcrypto.3.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4345348096,
+    "size" : 32768,
+    "uuid" : "7c0ae643-b5c0-3593-b8eb-cdc1dc9f97e6",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/select.cpython-314-darwin.so",
+    "name" : "select.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4345446400,
+    "size" : 32768,
+    "uuid" : "0fc0be54-1481-3cb8-ac4e-8e63e8a6052d",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/zlib.cpython-314-darwin.so",
+    "name" : "zlib.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4425072640,
+    "size" : 16384,
+    "uuid" : "c304325f-1294-3f1c-9426-c70dfdabcdfb",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_bz2.cpython-314-darwin.so",
+    "name" : "_bz2.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4426465280,
+    "size" : 32768,
+    "uuid" : "586bbd6a-0d2f-3e93-9cf8-cc5a1570ef0a",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_lzma.cpython-314-darwin.so",
+    "name" : "_lzma.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4427120640,
+    "size" : 131072,
+    "uuid" : "43c01aff-c040-33ff-bb38-5e1ec42d9e75",
+    "path" : "\/opt\/homebrew\/*\/liblzma.5.dylib",
+    "name" : "liblzma.5.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4426924032,
+    "size" : 49152,
+    "uuid" : "01031fcd-c00a-364a-9627-ca1868a7aa06",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_zstd.cpython-314-darwin.so",
+    "name" : "_zstd.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4430430208,
+    "size" : 557056,
+    "uuid" : "1ce1197a-4a2b-3036-984e-95599210332b",
+    "path" : "\/opt\/homebrew\/*\/libzstd.1.5.7.dylib",
+    "name" : "libzstd.1.5.7.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4438425600,
+    "size" : 737280,
+    "uuid" : "8417ef4e-edcc-3b61-a1a2-b38a213c3e92",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/unicodedata.cpython-314-darwin.so",
+    "name" : "unicodedata.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4426563584,
+    "size" : 32768,
+    "uuid" : "1e05061f-890c-3d8f-801d-bf16fcbd8d3e",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_hashlib.cpython-314-darwin.so",
+    "name" : "_hashlib.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4427317248,
+    "size" : 32768,
+    "uuid" : "bb44edd5-3e53-322b-9247-636bda05a3fe",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_blake2.cpython-314-darwin.so",
+    "name" : "_blake2.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4427038720,
+    "size" : 16384,
+    "uuid" : "d02397e6-e6de-34e5-9e4d-23faafb59b8c",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_bisect.cpython-314-darwin.so",
+    "name" : "_bisect.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4427415552,
+    "size" : 16384,
+    "uuid" : "1256d87b-e688-3ef0-9f0a-f4ec29c89b89",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_random.cpython-314-darwin.so",
+    "name" : "_random.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4427497472,
+    "size" : 16384,
+    "uuid" : "81dbd3a0-16b9-34f2-befe-af8f4f196416",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_scproxy.cpython-314-darwin.so",
+    "name" : "_scproxy.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4427661312,
+    "size" : 16384,
+    "uuid" : "867d4aea-ec8e-3068-a0ff-b8c04ae2ab01",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_heapq.cpython-314-darwin.so",
+    "name" : "_heapq.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4427743232,
+    "size" : 16384,
+    "uuid" : "2e33d7ec-a4fd-33b4-bc3e-12f3b29923ea",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_posixsubprocess.cpython-314-darwin.so",
+    "name" : "_posixsubprocess.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4429873152,
+    "size" : 32768,
+    "uuid" : "e4ba473b-caa2-38b6-b344-2b2acd0a53e0",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_interpreters.cpython-314-darwin.so",
+    "name" : "_interpreters.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4429774848,
+    "size" : 16384,
+    "uuid" : "202d3e93-f5b1-3265-9b56-1d87a1b3c967",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_queue.cpython-314-darwin.so",
+    "name" : "_queue.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4430184448,
+    "size" : 131072,
+    "uuid" : "4dcf5a21-2ea1-3b0f-a091-b61012b03df5",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_decimal.cpython-314-darwin.so",
+    "name" : "_decimal.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4433199104,
+    "size" : 114688,
+    "uuid" : "a90fd8ec-2e82-33de-9d8b-1a1eb800c02a",
+    "path" : "\/opt\/homebrew\/*\/libmpdec.4.0.1.dylib",
+    "name" : "libmpdec.4.0.1.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4429971456,
+    "size" : 16384,
+    "uuid" : "e9d5c85e-64dc-3449-a901-25015e832522",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_statistics.cpython-314-darwin.so",
+    "name" : "_statistics.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4433395712,
+    "size" : 32768,
+    "uuid" : "2cb0139a-a0ca-31af-b934-da3a68cad567",
+    "path" : "\/opt\/homebrew\/*\/Python.framework\/Versions\/3.14\/lib\/python3.14\/lib-dynload\/_zoneinfo.cpython-314-darwin.so",
+    "name" : "_zoneinfo.cpython-314-darwin.so"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6613200896,
+    "size" : 51484,
+    "uuid" : "5a1828c3-cbc2-3b85-bd07-c8ed10021a41",
+    "path" : "\/usr\/lib\/system\/libsystem_pthread.dylib",
+    "name" : "libsystem_pthread.dylib"
+  },
+  {
+    "size" : 0,
+    "source" : "A",
+    "base" : 0,
+    "uuid" : "00000000-0000-0000-0000-000000000000"
+  }
+],
+  "sharedCache" : {
+  "base" : 6604259328,
+  "size" : 7410368512,
+  "uuid" : "c284a291-b68b-3d0d-a1a0-3f866f87efdc"
+},
+  "vmSummary" : "ReadOnly portion of Libraries: Total=1.9G resident=0K(0%) swapped_out_or_unallocated=1.9G(100%)\nWritable regions: Total=1.2G written=913K(0%) resident=913K(0%) swapped_out=0K(0%) unallocated=1.2G(100%)\n\n                                VIRTUAL   REGION \nREGION TYPE                        SIZE    COUNT (non-coalesced) \n===========                     =======  ======= \nDeferred Reclaim                  64.0M        1 \nGuard                            385.0G        1 \nMalloc                           603.5M      160 \nMalloc Guard Page                 3408K        4 \nOS Alloc Once                       32K        1 \nStack                             32.0M        2 \nStack Guard                         32K        2 \nUntagged                         518.0M      520 \n__AUTH                            1497K      168 \n__AUTH_CONST                      18.7M      327 \n__CTF                               824        1 \n__DATA                            6285K      368 \n__DATA_CONST                      18.9M      359 \n__DATA_DIRTY                      1301K      286 \n__FONT_DATA                        2352        1 \n__LINKEDIT                         1.6G       36 \n__OBJC_RO                        118.0M        1 \n__OBJC_RW                         2735K        1 \n__TEXT                           312.6M      424 \n__TPRO_CONST                       132K        4 \nmapped file                         32K        1 \npage table in kernel               913K        1 \nshared memory                       48K        2 \n===========                     =======  ======= \nTOTAL                            388.2G     2671 \n",
+  "legacyInfo" : {
+  "threadTriggered" : {
+    "name" : "loagendo-listing-refresh"
+  }
+},
+  "logWritingSignature" : "af2e8a3d3f479789b950664895dc26a9afece090",
+  "bug_type" : "309",
+  "roots_installed" : 0,
+  "trmStatus" : 8192,
+  "trialInfo" : {
+  "rollouts" : [
+    {
+      "rolloutId" : "61675b89201f677a9a4cbd65",
+      "factorPackIds" : [
+        "65a855f5f087695cfac03d1f"
+      ],
+      "deploymentId" : 240000289
+    },
+    {
+      "rolloutId" : "67fd77fe1f9da9148f70d6ed",
+      "factorPackIds" : [
+
+      ],
+      "deploymentId" : 240000020
+    }
+  ],
+  "experiments" : [
+
+  ]
+}
+}

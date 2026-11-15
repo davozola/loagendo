@@ -1,0 +1,636 @@
+{
+ "fecha": "2026-11-14",
+ "total": {
+  "n": 6413,
+  "sin": 1314,
+  "imgsala": 1610,
+  "enlace": 1507,
+  "normal": 3341,
+  "corta": 1367,
+  "noimg": 957,
+  "cortada": 291,
+  "minima": 391
+ },
+ "fuentes": {
+  "guiabcn": {
+   "n": 1802,
+   "sin": 360,
+   "imgsala": 805,
+   "enlace": 447,
+   "normal": 966,
+   "corta": 385,
+   "noimg": 243,
+   "minima": 91,
+   "cortada": 7
+  },
+  "opendatabcn_agenda": {
+   "n": 1635,
+   "normal": 985,
+   "imgsala": 799,
+   "sin": 102,
+   "noimg": 161,
+   "enlace": 236,
+   "corta": 412,
+   "minima": 136,
+   "cortada": 4
+  },
+  "venue_songkick": {
+   "n": 84,
+   "sin": 84,
+   "noimg": 84,
+   "enlace": 75
+  },
+  "venue_sala_vol": {
+   "n": 35,
+   "sin": 33,
+   "noimg": 33,
+   "enlace": 32,
+   "corta": 2,
+   "cortada": 2
+  },
+  "web_graf": {
+   "n": 133,
+   "normal": 101,
+   "sin": 29,
+   "noimg": 21,
+   "enlace": 28,
+   "corta": 3
+  },
+  "venue_palau_musica": {
+   "n": 238,
+   "normal": 148,
+   "minima": 52,
+   "enlace": 54,
+   "noimg": 5,
+   "corta": 36,
+   "sin": 2
+  },
+  "venue_eventbrite": {
+   "n": 168,
+   "sin": 64,
+   "enlace": 91,
+   "corta": 75,
+   "minima": 28,
+   "cortada": 3,
+   "noimg": 1,
+   "normal": 1
+  },
+  "venue_ia_marula": {
+   "n": 43,
+   "normal": 19,
+   "sin": 20,
+   "noimg": 3,
+   "corta": 3,
+   "enlace": 7,
+   "minima": 1
+  },
+  "venue_ia_tradicionarius": {
+   "n": 17,
+   "sin": 16,
+   "noimg": 15,
+   "enlace": 16,
+   "corta": 1
+  },
+  "venue_ia_espai_texas": {
+   "n": 164,
+   "corta": 4,
+   "sin": 134,
+   "noimg": 136,
+   "enlace": 134,
+   "normal": 26
+  },
+  "generalitat": {
+   "n": 157,
+   "normal": 155,
+   "corta": 2
+  },
+  "web_auditori": {
+   "n": 128,
+   "normal": 123,
+   "corta": 5
+  },
+  "venue_ia_filmoteca": {
+   "n": 61,
+   "normal": 51,
+   "sin": 3,
+   "enlace": 3,
+   "corta": 7
+  },
+  "venue_ia_casino_alianca": {
+   "n": 12,
+   "normal": 12
+  },
+  "venue_ia_disseny_hub": {
+   "n": 18,
+   "corta": 11,
+   "noimg": 13,
+   "normal": 7
+  },
+  "venue_jamboree": {
+   "n": 102,
+   "normal": 88,
+   "minima": 12,
+   "enlace": 10,
+   "corta": 2
+  },
+  "venue_ia_teatreneu": {
+   "n": 21,
+   "normal": 21
+  },
+  "venue_ia_phenomena": {
+   "n": 122,
+   "sin": 122,
+   "noimg": 57
+  },
+  "web_conciertos_club": {
+   "n": 85,
+   "sin": 85,
+   "noimg": 85,
+   "enlace": 78
+  },
+  "venue_ia_razzmatazz": {
+   "n": 50,
+   "normal": 35,
+   "sin": 9,
+   "corta": 5,
+   "enlace": 8,
+   "minima": 1
+  },
+  "venue_ia_fest_fotoperiodisme_photo_press_world": {
+   "n": 16,
+   "corta": 5,
+   "normal": 9,
+   "sin": 2
+  },
+  "venue_ia_poliorama": {
+   "n": 13,
+   "normal": 13,
+   "cortada": 1
+  },
+  "venue_xceed": {
+   "n": 17,
+   "normal": 13,
+   "corta": 4
+  },
+  "venue_dice": {
+   "n": 232,
+   "sin": 27,
+   "enlace": 39,
+   "corta": 193,
+   "cortada": 182,
+   "minima": 12
+  },
+  "venue_ia_sesiones": {
+   "n": 31,
+   "minima": 23,
+   "noimg": 28,
+   "enlace": 27,
+   "corta": 4,
+   "sin": 4
+  },
+  "venue_sala_apolo": {
+   "n": 128,
+   "sin": 38,
+   "enlace": 50,
+   "corta": 58,
+   "cortada": 42,
+   "normal": 20,
+   "minima": 12
+  },
+  "venue_ia_luz_de_gas": {
+   "n": 23,
+   "normal": 9,
+   "sin": 8,
+   "enlace": 7,
+   "corta": 5,
+   "minima": 1,
+   "noimg": 1
+  },
+  "venue_ia_balana": {
+   "n": 63,
+   "normal": 52,
+   "sin": 11,
+   "noimg": 5,
+   "enlace": 3
+  },
+  "venue_ia_parallel_62": {
+   "n": 71,
+   "normal": 61,
+   "corta": 8,
+   "sin": 2,
+   "noimg": 1,
+   "enlace": 2
+  },
+  "venue_ia_mnac": {
+   "n": 32,
+   "normal": 21,
+   "noimg": 3,
+   "corta": 9,
+   "cortada": 2,
+   "minima": 1,
+   "enlace": 2,
+   "sin": 1
+  },
+  "venue_ia_teatre_sarria": {
+   "n": 12,
+   "normal": 10,
+   "sin": 2
+  },
+  "venue_fest_dones_films_mifdb": {
+   "n": 5,
+   "sin": 4,
+   "enlace": 5,
+   "minima": 1
+  },
+  "venue_ia_ateneu": {
+   "n": 24,
+   "corta": 6,
+   "normal": 9,
+   "sin": 9,
+   "enlace": 9
+  },
+  "venue_ia_moog": {
+   "n": 12,
+   "normal": 12
+  },
+  "venue_poblenou_urban_district": {
+   "n": 19,
+   "sin": 18,
+   "noimg": 16,
+   "enlace": 18,
+   "normal": 1
+  },
+  "venue_mercat_flors": {
+   "n": 15,
+   "normal": 15
+  },
+  "venue_ia_la_caldera": {
+   "n": 18,
+   "sin": 1,
+   "noimg": 1,
+   "normal": 16,
+   "corta": 1
+  },
+  "venue_ia_teatre_muntaner": {
+   "n": 19,
+   "corta": 19,
+   "cortada": 19
+  },
+  "venue_ticketmaster_es": {
+   "n": 33,
+   "normal": 13,
+   "sin": 19,
+   "enlace": 19,
+   "corta": 1
+  },
+  "venue_ia_upload": {
+   "n": 33,
+   "normal": 25,
+   "noimg": 11,
+   "corta": 8
+  },
+  "venue_ia_city_hall": {
+   "n": 20,
+   "normal": 18,
+   "sin": 1,
+   "enlace": 1,
+   "corta": 1
+  },
+  "venue_ia_zumzeig": {
+   "n": 36,
+   "normal": 23,
+   "corta": 11,
+   "sin": 2,
+   "enlace": 2
+  },
+  "venue_liceu": {
+   "n": 27,
+   "corta": 4,
+   "minima": 15,
+   "enlace": 15,
+   "normal": 8
+  },
+  "venue_ia_fundacio_brossa": {
+   "n": 10,
+   "corta": 8,
+   "normal": 1,
+   "minima": 1,
+   "enlace": 1
+  },
+  "venue_ia_deskomunal": {
+   "n": 30,
+   "normal": 30,
+   "cortada": 2
+  },
+  "web_macba": {
+   "n": 12,
+   "normal": 12
+  },
+  "venue_ia_teatre_apolo": {
+   "n": 15,
+   "normal": 15
+  },
+  "venue_ia_institut_francais": {
+   "n": 14,
+   "normal": 11,
+   "corta": 3,
+   "cortada": 3,
+   "noimg": 1
+  },
+  "venue_ia_fundacio_miro": {
+   "n": 11,
+   "normal": 9,
+   "corta": 1,
+   "sin": 1,
+   "enlace": 1
+  },
+  "venue_dart_festival": {
+   "n": 21,
+   "sin": 20,
+   "enlace": 20,
+   "normal": 1
+  },
+  "venue_ia_lleialtat": {
+   "n": 3,
+   "sin": 3
+  },
+  "web_teatre_lliure": {
+   "n": 17,
+   "normal": 17
+  },
+  "venue_ia_beckett": {
+   "n": 12,
+   "normal": 12
+  },
+  "venue_ia_documenta": {
+   "n": 19,
+   "normal": 3,
+   "sin": 4,
+   "enlace": 4,
+   "corta": 12,
+   "cortada": 11
+  },
+  "venue_ia_sala_fenix": {
+   "n": 3,
+   "normal": 3
+  },
+  "diba_bibliotecas": {
+   "n": 48,
+   "sin": 35,
+   "noimg": 8,
+   "enlace": 36,
+   "corta": 4,
+   "normal": 8,
+   "minima": 1,
+   "imgsala": 6
+  },
+  "venue_ia_hangar": {
+   "n": 1,
+   "corta": 1
+  },
+  "venue_ia_la_pedrera": {
+   "n": 6,
+   "corta": 2,
+   "normal": 4
+  },
+  "venue_sidecar": {
+   "n": 19,
+   "normal": 17,
+   "corta": 2
+  },
+  "web_centres_civics": {
+   "n": 9,
+   "sin": 4,
+   "enlace": 4,
+   "normal": 5
+  },
+  "web_cccb": {
+   "n": 39,
+   "normal": 14,
+   "corta": 10,
+   "sin": 15,
+   "enlace": 15
+  },
+  "venue_ia_laut": {
+   "n": 27,
+   "corta": 7,
+   "cortada": 7,
+   "sin": 17,
+   "noimg": 16,
+   "normal": 2,
+   "enlace": 4,
+   "minima": 1
+  },
+  "venue_ia_santa_monica": {
+   "n": 13,
+   "normal": 12,
+   "corta": 1
+  },
+  "venue_fest_drap_sostenible": {
+   "n": 3,
+   "corta": 1,
+   "normal": 2
+  },
+  "venue_ia_fest_reteena": {
+   "n": 3,
+   "normal": 3
+  },
+  "venue_ia_la_violeta": {
+   "n": 5,
+   "normal": 5
+  },
+  "venue_heliogabal": {
+   "n": 6,
+   "corta": 5,
+   "cortada": 6,
+   "normal": 1
+  },
+  "venue_ia_tantarantana": {
+   "n": 16,
+   "normal": 10,
+   "corta": 5,
+   "minima": 1,
+   "enlace": 1
+  },
+  "venue_ia_casa_america": {
+   "n": 9,
+   "normal": 9
+  },
+  "venue_ia_fest_festival_hilaria": {
+   "n": 4,
+   "normal": 4
+  },
+  "venue_ia_loop_festival": {
+   "n": 9,
+   "normal": 9
+  },
+  "diba_turismo": {
+   "n": 5,
+   "minima": 1,
+   "noimg": 4,
+   "enlace": 1,
+   "corta": 4
+  },
+  "venue_ia_fotofest_carulla": {
+   "n": 1,
+   "sin": 1
+  },
+  "venue_fest_panoramic": {
+   "n": 5,
+   "normal": 5
+  },
+  "venue_ia_teatre_gaudi": {
+   "n": 9,
+   "normal": 9
+  },
+  "venue_ia_art_llobet": {
+   "n": 3,
+   "normal": 3,
+   "noimg": 2
+  },
+  "venue_ia_caixaforum": {
+   "n": 7,
+   "sin": 2,
+   "enlace": 2,
+   "corta": 1,
+   "noimg": 2,
+   "normal": 4
+  },
+  "venue_ia_casa_seat": {
+   "n": 3,
+   "normal": 3,
+   "noimg": 1
+  },
+  "venue_ia_mhc": {
+   "n": 2,
+   "normal": 1,
+   "corta": 1
+  },
+  "venue_la_nau_bostik": {
+   "n": 5,
+   "corta": 5
+  },
+  "venue_fest_audiovisual_jove_reteena": {
+   "n": 1,
+   "corta": 1
+  },
+  "venue_ia_fest_cultura_raval": {
+   "n": 2,
+   "normal": 2
+  },
+  "venue_ia_fest_loop_festival": {
+   "n": 1,
+   "normal": 1
+  },
+  "venue_ia_zoo": {
+   "n": 1,
+   "normal": 1
+  },
+  "venue_ia_ateneu_9barris": {
+   "n": 3,
+   "corta": 2,
+   "normal": 1
+  },
+  "venue_ia_antic_teatre": {
+   "n": 2,
+   "normal": 2
+  },
+  "venue_ia_el_malda": {
+   "n": 3,
+   "normal": 3
+  },
+  "venue_ia_teatre_victoria": {
+   "n": 2,
+   "normal": 1,
+   "corta": 1
+  }
+ },
+ "categorias": {
+  "talleres": {
+   "n": 1259,
+   "sin": 325,
+   "imgsala": 773,
+   "enlace": 440,
+   "normal": 460,
+   "corta": 356,
+   "noimg": 148,
+   "minima": 118
+  },
+  "visitas": {
+   "n": 280,
+   "normal": 199,
+   "corta": 60,
+   "noimg": 32,
+   "imgsala": 80,
+   "minima": 8,
+   "enlace": 21,
+   "sin": 13,
+   "cortada": 3
+  },
+  "charlas": {
+   "n": 601,
+   "corta": 148,
+   "imgsala": 199,
+   "normal": 369,
+   "noimg": 53,
+   "cortada": 16,
+   "sin": 68,
+   "enlace": 83,
+   "minima": 16
+  },
+  "musica": {
+   "n": 1988,
+   "normal": 935,
+   "corta": 454,
+   "imgsala": 133,
+   "sin": 431,
+   "noimg": 317,
+   "enlace": 546,
+   "cortada": 224,
+   "minima": 168
+  },
+  "escena": {
+   "n": 1074,
+   "corta": 168,
+   "normal": 678,
+   "sin": 201,
+   "noimg": 172,
+   "enlace": 214,
+   "imgsala": 158,
+   "minima": 27,
+   "cortada": 27
+  },
+  "fiestas": {
+   "n": 195,
+   "normal": 71,
+   "sin": 29,
+   "noimg": 64,
+   "enlace": 65,
+   "corta": 59,
+   "minima": 36,
+   "imgsala": 49,
+   "cortada": 3
+  },
+  "cine": {
+   "n": 475,
+   "normal": 220,
+   "imgsala": 85,
+   "sin": 184,
+   "noimg": 92,
+   "enlace": 64,
+   "minima": 5,
+   "corta": 66,
+   "cortada": 18
+  },
+  "arte": {
+   "n": 541,
+   "sin": 63,
+   "imgsala": 133,
+   "enlace": 74,
+   "normal": 409,
+   "corta": 56,
+   "noimg": 79,
+   "minima": 13
+  }
+ }
+}

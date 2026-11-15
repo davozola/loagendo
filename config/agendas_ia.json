@@ -51,10 +51,14 @@
       "address": "Carrer Nou de la Rambla 82, 08001 Barcelona",
       "type": "music",
       "urls": [
+        "https://www.conservatoriliceu.es/agenda/"
+      ],
+      "activa": true,
+      "urls_antes_2026_11_15": [
         "https://www.conservatoriliceu.es/auditori/programacio/"
       ],
-      "activa": false,
-      "descartada": "La página de programación no da actos con fecha legibles sin JavaScript; 20-10-2026"
+      "descartada_hasta_2026_11_15": "La página de programación no da actos con fecha legibles sin JavaScript; 20-10-2026",
+      "nota": "Activada el 15-11-2026 (David: activar salvo error flagrante) tras revisar la muestra en vivo. 15-11-2026 (David, repaso de descartadas): la página de programación solo describe los ciclos; «/agenda/» lista cada acto con día y hora («16/11/2026 - 19:45 h»). "
     },
     {
       "slug": "almo2bar",
@@ -98,7 +102,9 @@
       "urls": [
         "https://phenomena-experience.com/index?pag=cartelera"
       ],
-      "activa": true
+      "activa": true,
+      "enlace_del_cartel": true,
+      "nota_enlace_del_cartel": "14-11-2026 (David): cada película enlaza a su ficha (index?pag=ficha&evento=N, con sinopsis y cartel) solo desde el cartel, que va justo delante del título; se toma ese enlace (src/ai_agenda.py block_link) y textos-sala lee la sinopsis comprobando el título de la página."
     },
     {
       "slug": "beckett",
@@ -170,10 +176,15 @@
       "address": "C Buenos Aires 47-49, Barcelona",
       "type": "theatre",
       "urls": [
+        "https://teatreakademia.cat/temporada-2026-27/",
+        "https://teatreakademia.cat/activitats-26-27/"
+      ],
+      "activa": true,
+      "urls_antes_2026_11_15": [
         "https://www.teatreakademia.cat/"
       ],
-      "activa": false,
-      "descartada": "La portada no da actos con fecha; falta encontrar su página de agenda; 20-10-2026"
+      "descartada_hasta_2026_11_15": "La portada no da actos con fecha; falta encontrar su página de agenda; 20-10-2026",
+      "nota": "Activada el 15-11-2026 (David: activar salvo error flagrante) tras revisar la muestra en vivo. 15-11-2026 (David, repaso de descartadas): la portada no daba fechas; la temporada y las actividades tienen su propia página, con obra, periodo y enlace. "
     },
     {
       "slug": "grup_focus",
@@ -220,8 +231,8 @@
         "max": 20,
         "ficha": true
       },
-      "activa": false,
-      "nota": "1-11-2026 (David): teatro del Grup Focus por su propia web (la cartelera común no dice en qué teatro es cada obra). El listado da «hasta el 24 de noviembre»; cada obra publica sus funciones («lunes, 02/11/2026 - 19:30»), que se leen siguiendo «Más información». Pendiente de revisar la muestra para activarla."
+      "activa": true,
+      "nota": "Activada el 15-11-2026 (David: activar salvo error flagrante) tras revisar la muestra en vivo. 1-11-2026 (David): teatro del Grup Focus por su propia web (la cartelera común no dice en qué teatro es cada obra). El listado da «hasta el 24 de noviembre»; cada obra publica sus funciones («lunes, 02/11/2026 - 19:30»), que se leen siguiendo «Más información»."
     },
     {
       "slug": "la_villarroel",
@@ -236,8 +247,8 @@
         "max": 20,
         "ficha": true
       },
-      "activa": false,
-      "nota": "1-11-2026 (David): teatro del Grup Focus por su propia web (la cartelera común no dice en qué teatro es cada obra). El listado da «hasta el 24 de noviembre»; cada obra publica sus funciones («lunes, 02/11/2026 - 19:30»), que se leen siguiendo «Más información». Pendiente de revisar la muestra para activarla."
+      "activa": true,
+      "nota": "Activada el 15-11-2026 (David: activar salvo error flagrante) tras revisar la muestra en vivo. 1-11-2026 (David): teatro del Grup Focus por su propia web (la cartelera común no dice en qué teatro es cada obra). El listado da «hasta el 24 de noviembre»; cada obra publica sus funciones («lunes, 02/11/2026 - 19:30»), que se leen siguiendo «Más información»."
     },
     {
       "slug": "teatre_romea",
@@ -252,8 +263,8 @@
         "max": 20,
         "ficha": true
       },
-      "activa": false,
-      "nota": "1-11-2026 (David): teatro del Grup Focus por su propia web (la cartelera común no dice en qué teatro es cada obra). El listado da «hasta el 24 de noviembre»; cada obra publica sus funciones («lunes, 02/11/2026 - 19:30»), que se leen siguiendo «Más información». Pendiente de revisar la muestra para activarla."
+      "activa": true,
+      "nota": "Activada el 15-11-2026 (David: activar salvo error flagrante) tras revisar la muestra en vivo. 1-11-2026 (David): teatro del Grup Focus por su propia web (la cartelera común no dice en qué teatro es cada obra). El listado da «hasta el 24 de noviembre»; cada obra publica sus funciones («lunes, 02/11/2026 - 19:30»), que se leen siguiendo «Más información»."
     },
     {
       "slug": "teatre_condal",
@@ -268,8 +279,8 @@
         "max": 20,
         "ficha": true
       },
-      "activa": false,
-      "nota": "1-11-2026 (David): teatro del Grup Focus por su propia web (la cartelera común no dice en qué teatro es cada obra). El listado da «hasta el 24 de noviembre»; cada obra publica sus funciones («lunes, 02/11/2026 - 19:30»), que se leen siguiendo «Más información». Pendiente de revisar la muestra para activarla."
+      "activa": true,
+      "nota": "Activada el 15-11-2026 (David: activar salvo error flagrante) tras revisar la muestra en vivo. 1-11-2026 (David): teatro del Grup Focus por su propia web (la cartelera común no dice en qué teatro es cada obra). El listado da «hasta el 24 de noviembre»; cada obra publica sus funciones («lunes, 02/11/2026 - 19:30»), que se leen siguiendo «Más información»."
     },
     {
       "slug": "fundacio_miro",
@@ -308,10 +319,15 @@
       "address": "Avinguda de Francesc Ferrer i Guàrdia 6-8, 08004 Barcelona",
       "type": "culture",
       "urls": [
-        "https://caixaforum.org/ca/barcelona/activitats",
+        "https://caixaforum.org/ca/barcelona/familia?p=30",
+        "https://caixaforum.org/ca/barcelona/activitats?p=30",
         "https://caixaforum.org/ca/barcelona/exposiciones"
       ],
-      "activa": true
+      "activa": true,
+      "nota": "15-11-2026 (David): las tarjetas del listado se leen con reglas, sin IA (título, fecha o periodo, texto, imagen, precio, enlace y, si el botón de entrada la trae, la hora); la sección de familia va primero y marca público familiar. Una tarjeta sin fecha («Activitat permanent») no da acto. Si la web responde HTTP 403, se reintenta cada 4 horas (hasta 5 veces). 15-11-2026 (David): solo se leía la primera página de «activitats» (8 de 62 actos) y nada de «familia» (49). La web pagina con «Carregar més resultats» (?p=N, acumulativo): con ?p=30 devuelve la lista entera. Si algún día la lista pasa de 30 páginas, src/ai_agenda.py avisa («más resultados sin leer»).",
+      "reglas": "tarjetas",
+      "cabeceras_completas": true,
+      "familia_en": "/familia"
     },
     {
       "slug": "institut_francais",
@@ -336,7 +352,8 @@
       ],
       "otros_lugares": true,
       "activa": false,
-      "descartada": "La web responde 403 a nuestro lector; 20-10-2026"
+      "descartada": "La web responde 403 a nuestro lector; 20-10-2026",
+      "nota": "15-11-2026: sigue respondiendo 403 también con las cabeceras de idioma y compresión; se queda fuera."
     },
     {
       "slug": "casa_asia",
@@ -359,7 +376,9 @@
         "https://www.americat.barcelona/ca/agenda"
       ],
       "otros_lugares": true,
-      "activa": true
+      "activa": true,
+      "reglas": "resum_agenda",
+      "nota_reglas": "14-11-2026: su «Resum agenda» da cada acto con día, día de la semana y hora («13 · DIVENDRES / 19:00 H · título»); se lee con reglas (src/ai_agenda.py resum_nodes), sin IA. La IA reescribía las fechas y se descartaban todas."
     },
     {
       "slug": "hangar",
@@ -527,10 +546,12 @@
       "type": "culture",
       "urls": [
         "https://www.mhcat.cat/exposicions/exposicions_en_curs",
-        "https://www.mhcat.cat/activitats"
+        "https://www.mhcat.cat/activitats",
+        "https://www.mhcat.cat/activitats/educatives_esplais/activitats_culturals",
+        "https://www.mhcat.cat/activitats/rutes_visites_cursos/visites_guiades_individuals_i_per_a_grups"
       ],
       "activa": true,
-      "nota": "Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA."
+      "nota": "15-11-2026 (David): «activitats» es solo un índice sin actos; los actos con fecha están en «activitats culturals» y «visites guiades», que se añaden. Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA."
     },
     {
       "slug": "teatre_muntaner",
@@ -565,11 +586,20 @@
       "address": "Carrer de Balmes 137, 08008 Barcelona",
       "type": "theatre",
       "urls": [
+        "https://teatrebalmes.com/ca/p/cartelera"
+      ],
+      "activa": true,
+      "nota": "Activada el 15-11-2026 (David: activar salvo error flagrante) tras revisar la muestra en vivo. 15-11-2026 (David, repaso de descartadas): la portada no daba fechas; la cartelera lista cada obra con sus tres primeras funciones («+4 més») y la página de cada obra las da todas, así que los actos salen de las fichas. Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA.",
+      "urls_antes_2026_11_15": [
         "https://teatrebalmes.com/ca/"
       ],
-      "activa": false,
-      "nota": "Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA.",
-      "descartada": "La portada no da actos con fecha legibles (0 en la primera lectura); se cubre con la página oficial de cada acto; 21-10-2026"
+      "descartada_hasta_2026_11_15": "La portada no da actos con fecha legibles (0 en la primera lectura); se cubre con la página oficial de cada acto; 21-10-2026",
+      "seguir": {
+        "patron": "teatrebalmes\\.com/ca/[a-z-]+/barcelona/[^/?#]+/?$",
+        "max": 40,
+        "ficha": true,
+        "solo_fichas": true
+      }
     },
     {
       "slug": "santa_monica",
@@ -588,11 +618,22 @@
       "address": "Carrer d'Isaac Newton 26, 08022 Barcelona",
       "type": "culture",
       "urls": [
+        "https://cosmocaixa.org/ca/familia?p=30",
+        "https://cosmocaixa.org/ca/activitats-cosmocaixa-ciencia?p=30",
+        "https://cosmocaixa.org/ca/conferencies?p=30",
+        "https://cosmocaixa.org/ca/planetari?p=30",
+        "https://cosmocaixa.org/ca/exposicions-ciencia-barcelona?p=30"
+      ],
+      "reglas": "tarjetas",
+      "cabeceras_completas": true,
+      "familia_en": "/familia",
+      "exposiciones_en": "/exposicions",
+      "activa": true,
+      "urls_antes_2026_11_15": [
         "https://cosmocaixa.org/ca/activitats"
       ],
-      "activa": false,
-      "nota": "Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA.",
-      "descartada": "La URL de actividades no da contenido legible (0 en la primera lectura); falta encontrar su agenda; 21-10-2026"
+      "descartada_hasta_2026_11_15": "La URL de actividades no da contenido legible (0 en la primera lectura); falta encontrar su agenda; 21-10-2026",
+      "nota": "15-11-2026 (David): misma web que CaixaForum (tarjetas), leída con reglas y sin IA. «/ca/activitats» no existe en esta web: las listas son familia, activitats-cosmocaixa-ciencia, conferencies, planetari y exposicions-ciencia-barcelona. Añadida el 21-10-2026."
     },
     {
       "slug": "city_hall",
@@ -645,10 +686,10 @@
       "address": "Carrer dels Almogàvers 122, 08018 Barcelona",
       "type": "music",
       "urls": [
-        "https://www.salarazzmatazz.com/agenda/"
+        "https://www.salarazzmatazz.com/agenda/_payload.json"
       ],
       "activa": true,
-      "nota": "Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA.",
+      "nota": "15-11-2026 (David): la página enseña 12 días; la agenda entera está en su _payload.json (el que carga «Load more»), que se lee con reglas, sin IA: fecha, hora, sala, precios, estado, imagen y texto. Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA.",
       "salas": [
         {
           "name": "Razzmatazz 1",
@@ -674,7 +715,16 @@
           "name": "Razzmatazz",
           "address": "Carrer dels Almogàvers 122, 08018 Barcelona"
         }
-      ]
+      ],
+      "urls_antes_2026_11_15": [
+        "https://www.salarazzmatazz.com/agenda/"
+      ],
+      "reglas": "agenda_nuxt",
+      "salas_reglas": {
+        "Sala 1": "Razzmatazz 1",
+        "Sala 2": "Razzmatazz 2",
+        "Sala 3": "Razzmatazz 3"
+      }
     },
     {
       "slug": "moog",
@@ -705,10 +755,15 @@
       "address": "Carrer d'Olzinelles 31, 08014 Barcelona",
       "type": "culture",
       "urls": [
-        "https://lleialtat.cat/"
+        "https://agenda2.lleialtat.cat/feed?callback=x&start={año}-01-01&end={año+1}-12-31"
       ],
       "activa": true,
-      "nota": "Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA."
+      "nota": "15-11-2026 (David): la portada solo enseñaba 4 actos; se lee el calendario de su agenda (lista JSONP que pide su propia web), sin IA. Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA.",
+      "urls_antes_2026_11_15": [
+        "https://lleialtat.cat/"
+      ],
+      "reglas": "calendario_json",
+      "enlace": "https://lleialtat.cat/agenda/"
     },
     {
       "slug": "espai_texas",
@@ -732,8 +787,9 @@
       "urls": [
         "https://www.salapangoli.com/horaris/"
       ],
-      "activa": false,
-      "nota": "Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA. 1-11-2026: la página «Horaris» es un calendario del mes con cada función y su hora; se lee esa en lugar de la portada. Pendiente de revisar la muestra para activarla."
+      "activa": true,
+      "nota": "Activada el 15-11-2026 (David: activar salvo error flagrante) tras revisar la muestra en vivo. Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA. 1-11-2026: la página «Horaris» es un calendario del mes con cada función y su hora; se lee esa en lugar de la portada. El calendario (plugin Simple Calendar) se lee con reglas: la IA no lo veía. Solo trae el mes en curso.",
+      "reglas": "calendario_simcal"
     },
     {
       "slug": "casino_alianca",
@@ -781,7 +837,7 @@
         "https://23robadors.com/"
       ],
       "activa": false,
-      "nota": "27-10-2026: flamenco y jazz cada día; la página publica sus actos en schema.org (hora y precio): se leen con reglas, sin IA.",
+      "nota": "27-10-2026: flamenco y jazz cada día; la página publica sus actos en schema.org (hora y precio): se leen con reglas, sin IA. 15-11-2026: sigue respondiendo 403 también con las cabeceras de idioma y compresión; se queda fuera.",
       "descartada": "Su web responde 403 a nuestro lector desde el primer día (28-10-2026): no se lee ni avisa."
     },
     {
@@ -986,6 +1042,115 @@
       "hasta": "2026-11-21",
       "activa": true,
       "nota": "2-11-2026 (David, regla de festivales): el programa lista ~20 actividades con sede y fechas; cada ficha (/es/activity/…) da «Sede» y «Fechas y horarios» («miércoles 18 noviembre 2026, 8 pm» para los actos; periodo para las exposiciones). Se leen las fichas. Exposiciones en museos (MNAC, Picasso, Música…) pueden duplicar lo que traen otras fuentes: lo resuelve la deduplicación. Deja de leerse el 22-11."
+    },
+    {
+      "slug": "fest_elpetit",
+      "name": "Festival elPetit",
+      "address": "",
+      "type": "culture",
+      "urls": [
+        "https://www.elpetit.cat/ca/programacio.html?cf%5B2%5D%5B%5D=5"
+      ],
+      "seguir": {
+        "patron": "^https://www\\.elpetit\\.cat/ca/programacio/c/\\d+-[^/?#]+$",
+        "max": 40,
+        "ficha": true,
+        "solo_fichas": true,
+        "solo_reglas": true
+      },
+      "otros_lugares": true,
+      "sin_escolares": true,
+      "festival": {
+        "slug": "elpetit",
+        "name": "Festival elPetit"
+      },
+      "hasta": "2026-11-29",
+      "activa": true,
+      "nota": "14-11-2026 (David): programa con el filtro de Barcelona; cada actividad tiene su página con schema.org Event por sesión (sala y ciudad). Se lee por reglas, sin IA: solo sesiones en Barcelona, sin funciones escolares (laborables antes de las 14:00) ni lugares no abiertos al público (centro penitenciario, escuela infantil)."
+    },
+    {
+      "slug": "fantastix",
+      "name": "Fantàstix del Super3",
+      "address": "Carrer del Rosselló 485, 08025 Barcelona",
+      "type": "theatre",
+      "urls": [
+        "https://fantastixsuper3.com/es/events",
+        "https://fantastixsuper3.com/es/events/el-secret-lluminos-del-super3-noviembre-diciembre-2026",
+        "https://fantastixsuper3.com/es/events/el-secret-lluminos-del-super3-28-30-diciembre-2026"
+      ],
+      "seguir": {
+        "patron": "^https://fantastixsuper3\\.com/es/events/[^/?#]+$",
+        "max": 10,
+        "ficha": true
+      },
+      "activa": true,
+      "nota": "14-11-2026 (David): teatro familiar del Super3 (Rosselló 485). Solo llegaba por GuiaBCN como temporada del 8-11 al 17-1 sin horas; su web da cada función: fines de semana a las 12 y 17 h, 7-8 y 22-24 dic. a las 17 h, 28-30 dic. a las 17 y 19 h. El listado /es/events solo enlaza la ficha en curso (el resto, por calendario con JavaScript): las fichas conocidas van en urls."
+    },
+    {
+      "slug": "lautentica",
+      "name": "L'Autèntica Teatre",
+      "address": "Carrer de Martí 18, 08012 Barcelona",
+      "type": "theatre",
+      "urls": [
+        "https://www.lautenticateatro.com/ca/cartellera/c/teatre-infantil-i-familiar-32.html",
+        "https://www.lautenticateatro.com/ca/cartellera/c/experiencies-esceniques-immersives-i-a-49.html",
+        "https://www.lautenticateatro.com/ca/cartellera/c/teatre-48.html",
+        "https://www.lautenticateatro.com/ca/cartellera/c/cicle-escena-viatgera-50.html"
+      ],
+      "seguir": {
+        "patron": "^https://www\\.lautenticateatro\\.com/ca/cartellera/c/(?!\\d+-abonament)\\d+-[^/?#]+\\.html$",
+        "max": 12,
+        "ficha": true
+      },
+      "activa": true,
+      "nota": "14-11-2026 (David, radar familiar del 12-11): teatro familiar y para bebés en Gràcia (Martí 18) que no era fuente; faltaban AIRE (0-2 años, hasta el 22-11) y El sol i la lluna (0-3, 27-29 nov.). Sus listados por sección solo dan el periodo («Del dv. 27.11.26 al dg. 29.11.26»); cada ficha da las funciones con hora («Divendres 27 nov 18:00 h») y la edad. Se siguen las fichas (\\d+-nombre.html), no las de la Escola. «ABONAMENT X10» es un abono, no un acto: el patrón lo deja fuera."
+    },
+    {
+      "slug": "tnc",
+      "name": "Teatre Nacional de Catalunya",
+      "address": "Plaça de les Arts 1, 08013 Barcelona",
+      "type": "theatre",
+      "urls": [
+        "https://www.tnc.cat/ca/temporada-2026-2027"
+      ],
+      "activa": false,
+      "nota": "Añadida el 15-11-2026 (auditoría del motor): sala de referencia que solo llegaba por la agenda municipal. Pendiente de revisar la muestra para activarla. La página de temporada da cada obra con su sala y su periodo («19/11/2026 al 06/12/2026»). Cambiar la dirección cada temporada."
+    },
+    {
+      "slug": "museu_picasso",
+      "name": "Museu Picasso",
+      "address": "Carrer de Montcada 15-23, 08003 Barcelona",
+      "type": "culture",
+      "urls": [
+        "https://museupicassobcn.cat/index.php/actualitat/activitats",
+        "https://museupicassobcn.cat/index.php/actualitat/exposicions"
+      ],
+      "activa": false,
+      "nota": "Añadida el 15-11-2026 (auditoría del motor): sala de referencia que solo llegaba por la agenda municipal. Pendiente de revisar la muestra para activarla. "
+    },
+    {
+      "slug": "museu_ciencies",
+      "name": "Museu de Ciències Naturals de Barcelona",
+      "address": "Plaça de Leonardo da Vinci 4-5, 08019 Barcelona",
+      "type": "culture",
+      "urls": [
+        "https://museuciencies.cat/agenda/"
+      ],
+      "otros_lugares": true,
+      "activa": false,
+      "nota": "Añadida el 15-11-2026 (auditoría del motor): sala de referencia que solo llegaba por la agenda municipal. Pendiente de revisar la muestra para activarla. Su agenda incluye actos en el Jardí Botànic y otras sedes («otros_lugares»)."
+    },
+    {
+      "slug": "museu_tapies",
+      "name": "Museu Tàpies",
+      "address": "Carrer d'Aragó 255, 08007 Barcelona",
+      "type": "culture",
+      "urls": [
+        "https://museutapies.org/agenda/"
+      ],
+      "otros_lugares": true,
+      "activa": false,
+      "nota": "Añadida el 15-11-2026 (auditoría del motor): sala de referencia que solo llegaba por la agenda municipal. Pendiente de revisar la muestra para activarla. El museo está cerrado por obras desde el 13-10-2026 y programa en otros espacios («otros_lugares»)."
     }
   ]
 }

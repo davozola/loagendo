@@ -1,0 +1,116 @@
+{
+ "day": "2026-11-03",
+ "file": "2026-11-03",
+ "model": "claude-sonnet-5-5",
+ "sample_size": 87,
+ "composition": {
+  "repetida": 8,
+  "azar": 40,
+  "reciente": 20,
+  "sospechosa": 19
+ },
+ "patterns": [
+  {
+   "title": "Pases multi-día, con hora o sin ella, no llegan a `sesiones` ni a `horario_por_dia`"
+  },
+  {
+   "title": "Clasificación errónea de categoría y canal por la categoría de la fuente (tipo de recinto o evento)"
+  },
+  {
+   "title": "Descripción basura: código de maquetador, plantilla genérica o vacía"
+  },
+  {
+   "title": "`url_fuente` genérica (portada/cartelera de la sala) que no identifica el acto y puede arrastrar datos de otro"
+  },
+  {
+   "title": "Lugar/organizador/distrito mal atribuidos"
+  },
+  {
+   "title": "Productos o servicios sin contenido cultural que entran como acto"
+  },
+  {
+   "title": "Hora cero o 23:59 y tipos de ficha inconsistentes"
+  },
+  {
+   "title": "Precio ausente cuando la fuente lo publica, o texto largo"
+  },
+  {
+   "title": "Canal «familia» incoherente con `publico_familiar`"
+  }
+ ],
+ "serious": [
+  {
+   "url": "https://ontoca.com/e/generalitat/2026103000018",
+   "key": "generalitat:2026103000018",
+   "type": "FUERA",
+   "problem": "feria de orientación académica de la UB, servicio no cultural",
+   "proposal": "Excluir de la agenda (evidencia: \"Fira d'orientació acadèmica… adreçada a estudiants de 4t d'ESO, batxillerat\"; certeza: confirmado)",
+   "title": "1a Fira de Graus UB",
+   "certainty": "confirmado"
+  },
+  {
+   "url": "https://ontoca.com/e/venue_eventbrite/0e283bcfca2e37746891c085",
+   "key": "venue_eventbrite:0e283bcfca2e37746891c085",
+   "type": "FUERA",
+   "problem": "taller comercial de una marca (LUSH)",
+   "proposal": "Excluir (evidencia: \"llévate una tarjeta regalo de 5 € y un pack de muestras\"; certeza: confirmado)",
+   "title": "NUEVO Taller de mascarilla facial en LUSH Arenas - ¡Varias fechas!",
+   "certainty": "confirmado"
+  },
+  {
+   "url": "https://ontoca.com/e/venue_ia_espai_texas/758baa7e5a054b06b6f39cc8",
+   "key": "venue_ia_espai_texas:758baa7e5a054b06b6f39cc8",
+   "type": "FECHAS",
+   "problem": "`url_fuente` indica 2026-11-06 19:00 pero la ficha dice 2026-12-23 20:00",
+   "proposal": "Revisar la fecha en la fuente (evidencia: \"espaitexas.koobin.cat/ca/rita-20261106-1900\"; certeza: sospecha)",
+   "title": "Rita",
+   "certainty": "sospecha"
+  },
+  {
+   "url": "https://ontoca.com/e/venue_ia_marula/fbe5cfba48da7f3af6bf7c17",
+   "key": "venue_ia_marula:fbe5cfba48da7f3af6bf7c17",
+   "type": "OTRO",
+   "problem": "título «Anderson Paak» no coincide con la URL «outkast-jam» y no hay hora",
+   "proposal": "Verificar título y hora en la página (evidencia: \"evento/offbeat-jam-outkast-jam/\"; certeza: confirmado el desajuste)",
+   "title": "Offbeat Jam -Anderson Paak + Jam",
+   "certainty": "confirmado"
+  },
+  {
+   "url": "https://ontoca.com/e/venue_ia_luz_de_gas/15ca31ae47662367dafdb6d6",
+   "key": "venue_ia_luz_de_gas:15ca31ae47662367dafdb6d6",
+   "type": "LUGAR",
+   "problem": "23:59 y organizador «Sala B» a partir del nombre de la fiesta «SALAB»",
+   "proposal": "Quitar organizador y hora (evidencia: \"texto_horario_fuente\": \"23:59\"; certeza: sospecha)",
+   "title": "Sabado @ SALAB",
+   "certainty": "sospecha"
+  },
+  {
+   "url": "https://ontoca.com/e/venue_ia_festival_42/09b448c42a798a21e9ee2f1e",
+   "key": "venue_ia_festival_42:09b448c42a798a21e9ee2f1e",
+   "type": "CATEGORIA",
+   "problem": "charla sobre «Carrie» a las 10:00 clasificada como Cine",
+   "proposal": "Revisar en la fuente si es proyección o charla (evidencia: título «Visions i influència de Stephen King»; certeza: sospecha)",
+   "title": "50 anys de 'Carrie', la pel·lícula. Visions i influència de Stephen King",
+   "certainty": "sospecha"
+  },
+  {
+   "url": "https://ontoca.com/e/venue_ticketmaster_es/a1154ec00f01757c9abe8407",
+   "key": "venue_ticketmaster_es:a1154ec00f01757c9abe8407",
+   "type": "OTRO",
+   "problem": "`url_fuente` de universe.com, no de Ticketmaster, organiza «Ticketmaster España»",
+   "proposal": "Atribuir al organizador real o dejar vacío (evidencia: \"universe.com/events/jacopo-mezzanotti-trio\"; certeza: confirmado)",
+   "title": "Jacopo Mezzanotti Trio",
+   "certainty": "confirmado"
+  }
+ ],
+ "usage": {
+  "input_tokens": 50909,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 9381
+ },
+ "stop_reason": "end_turn",
+ "previous": "2026-10-27",
+ "comparison": "**Resuelto**\n- Exposición como «Programa / ciclo»: https://ontoca.com/e/venue_ia_mhc/c727b69ddd438d3ad48ab34c ahora es «Exposición» con horario por día.\n- Mocedades y Los Panchos como Teatro: …/a5c3306d… ahora «Conciertos y música».\n- Victor Küppers como Teatro: …/3abaa14b… ahora «Charlas y libros».\n- Festival Sâlmon como Cine: …/generalitat/2026100900024 ahora «Teatro, danza y circo».\n- Renaldo & Clara (clasificada como Música en la auditoría anterior): hoy sigue «Conciertos y música»; su fuente es Sala Apolo/DICE y la descripción habla de un grupo musical, por lo que parece correcta; se retira el aviso anterior.\n- Love Actually en Concierto: ahora «Conciertos y música».\n\n**Sigue**\n- Descripción vacía o de plantilla (P3), con shortcodes persistentes en MIFDB: …/d88923cf…, …/ae18f392….\n- Horario perdido en fichas multi-día (P1): …/99400781328, …/9928855….\n- Categoría heredada del recinto (P2): MIFDB, Teatre Apolo, bibliotecas.\n- Organizador como sala/artista/vacío (P5): Balaná, Laut, GuiaBCN.\n- Canal «familia» incoherente (P9): …/1064d665…, …/830fc639…, …/ef8c2c76….\n- Hora 23:59 (P7): …/15ca31ae… sin cambios.\n- Precio como texto largo (P8): …/99400769970, CCCB, Disseny Hub.\n- Lugar «Sala B» en Luz de Gas: …/15ca31ae… sigue «Luz de Gas · Sala B».\n- Título que no coincide con la URL en Marula: …/fbe5cfba… sigue igual.\n- Ruido de formato: shortcodes en MIFDB y descripciones truncadas con «…» o «Entradas a la venta aquí».\n\n**Nuevo**\n- URL de origen genérica o de lista (P4).\n- Cursos y servicios sin contenido cultural: Fira de Graus UB y taller LUSH (P6).\n- Sesiones incompletas frente al texto de horario en Teatre Apolo (…/07b5ebc6…) y `horario_por_dia` truncado a 4 días.\n- Fecha de la ficha que no coincide con la URL en Espai Texas (…/758baa7e…), sospecha.\n- Ticketeras de terceros con `url_fuente` y organizador sin relación (…/a1154ec0…).\n- Ticketeras con filtro de contenido y geografía: sin datos (todas las fichas de DICE, Songkick, Ticketmaster y Eventbrite de la muestra son de Barcelona y de contenido cultural, salvo el taller LUSH y la Fira).\n- Tipo de ficha engañoso: sin datos suficientes más allá del caso resuelto de MHC.\n\nRevisadas: 87 fichas · patrones: 9 · mejoras propuestas: 3 · incidencias individuales: 7",
+ "top": "**M1. Derivar horarios por día de `sesiones` y de patrones de `texto_horario_fuente` (P1 + parte de P7).**\nQué cambiar: generar `horario_por_dia` sin tope desde `sesiones`; cuando estén vacías, expandir patrones de día/hora con excepciones sobre el rango de fechas. Alcance: ~18 fichas (21%), todas en fuentes con más peso editorial. Beneficio: la tarjeta de cada día muestra la hora real. Riesgo: medio, mitigado con fallback a la etiqueta actual. Frente a la alternativa de arreglar conector a conector: un solo punto de lógica. Pruebas: deben cambiar `99400781328`, `99400766609`, `318f03c9…`, `9928855…`, `07b5ebc6…`, `aa2c1628…`; no deben cambiar `3209be1d…`, `c727b69d…` ni los actos puntuales con una sola hora.\n\n**M2. Higiene de descripciones y de URL de origen (P3 + P4).**\nQué cambiar: filtrar shortcodes y descripciones-plantilla; no enriquecer desde URLs de lista. Alcance: ~12 fichas con basura o plantilla y ~8 URLs genéricas. Beneficio: elimina el síntoma más visible (código crudo en la ficha) sin inventar texto. Riesgo bajo. Frente a la alternativa obvia (reescribir con IA): respeta la regla de solo texto auténtico. Pruebas: deben cambiar las dos de MIFDB, `ed4ec6e7…`, `bceafce6…`, `1b58c991…`; no deben cambiar las descripciones con `origen_descripcion` «la web de la sala» y «fuente» ya correctas.\n\n**M3. Categoría por naturaleza del acto con conflicto contra la heredada, y coherencia canal/familiar (P2 + P9).**\nQué cambiar: cuando el título o la descripción contradicen la categoría heredada del recinto, mandan; sincronizar `publico_familiar` con el canal. Alcance: ~7 + 5 fichas. Beneficio: filtros por categoría y por familia fiables. Riesgo medio. Pruebas: deben cambiar las dos de MIFDB (de Música a Charlas/Cine), `07b5ebc6…` (a Música), `462224866` (a Charlas o familia); no deben cambiar los conciertos de Apolo, Jamboree, Sidecar ni el cine de Filmoteca."
+}

@@ -53,6 +53,7 @@ PLATFORMS = [  # (nombre, patrón en el HTML o en la dirección, cómo se leerí
     ('iCal', re.compile(r"\.ics\b|webcal://", re.I), 'ical'),
     ('Codetickets', re.compile(r"codetickets\.com/(?:portal/|entradas/id/\d+/)[a-z0-9-]+", re.I), 'api'),
 ]
+MIN_KIDS = 2           # festival sin ficha general: desde 2 actividades con su prefijo (14-11-2026)
 SEASON_DAYS = 31        # más largo es una temporada o un ciclo: no se busca su programa como festival
 AHEAD_DAYS = 75         # festivales que empiezan en los próximos 75 días (o ya en marcha)
 ALERT_DAYS = 7          # cobertura insuficiente a una semana de empezar: aviso
@@ -101,7 +102,7 @@ def candidates(conn, today=None):
     """Festivales vigentes sin actividades: [{slug, name, record, start, end, texts}]."""
     from src.festivals import for_conn
     today = (today or dt.date.today()).isoformat()
-    fest = for_conn(conn)
+    fest = for_conn(conn, today)
     rows = conn.execute("""SELECT source, id, title, substr(start_date,1,10), substr(COALESCE(NULLIF(end_date,''),start_date),1,10), raw_json FROM source_records
         WHERE eligibility<>'exclude' AND COALESCE(NULLIF(end_date,''),start_date)>=? AND (lower(title) LIKE '%fest%' OR lower(title) LIKE '%mostra%'
         OR lower(title) LIKE '%biennal%' OR lower(title) LIKE '%open house%' OR raw_json LIKE '%"x_festival"%')""", (today,)).fetchall()
@@ -113,21 +114,29 @@ def candidates(conn, today=None):
             except ValueError: pass
         f = fest.of(title, raw_fest, start=start, end=end)
         if not f: continue
-        g = groups.setdefault(f['slug'], {'slug': f['slug'], 'name': f['name'], 'kind': f.get('kind', 'festival'), 'children': 0, 'days': set(), 'umbrellas': []})
+        g = groups.setdefault(f['slug'], {'slug': f['slug'], 'name': f['name'], 'kind': f.get('kind', 'festival'), 'children': 0, 'days': set(), 'umbrellas': [], 'kids': []})
         if f['umbrella']: g['umbrellas'].append({'record': f'{source}:{rid}', 'title': title, 'start': start, 'end': end, 'raw': raw})
-        else: g['children'] += 1; g['days'].add(start)
+        else: g['children'] += 1; g['days'].add(start); g['kids'].append({'record': f'{source}:{rid}', 'title': title, 'start': start, 'end': end, 'raw': raw})
     out = []
     horizon = (dt.date.fromisoformat(today) + dt.timedelta(days=AHEAD_DAYS)).isoformat()
     connected = _connected_festivals()
     for g in groups.values():
         # Festivales con ficha general (aunque solo la publique una fuente y sea independiente: 28-10-2026, David), de hasta un
         # mes y que empiezan pronto o ya están en marcha. Las fiestas mayores llegan acto a acto por la agenda municipal.
-        if not g['umbrellas'] or g['kind'] == 'fiesta': continue
+        if g['kind'] == 'fiesta': continue
+        # Sin ficha general (14-11-2026, elPetit): el festival solo se conoce por el prefijo de sus actividades («Festival elPetit:
+        # Espectacle…», tres fichas de la agenda municipal) y el buscador no lo miraba; su programa tenía talleres que no teníamos.
+        # Con dos actividades o más se busca igual, con las fechas y los enlaces de sus actividades.
+        if not g['umbrellas']:
+            if len(g['kids']) < MIN_KIDS: continue
+            g['umbrellas'] = [dict(k, kid=True) for k in g['kids'][:6]]
         s0, e0 = min(x['start'] for x in g['umbrellas']), max(x['end'] for x in g['umbrellas'])
         try: span = (dt.date.fromisoformat(e0) - dt.date.fromisoformat(s0)).days + 1
         except ValueError: continue
         if s0 > horizon: continue
         g['coverage'] = coverage(s0, e0, g['days'], g['children'], g['slug'] in connected)
+        # Sin ficha general, sus fechas salen de las mismas actividades: que las cubran no dice nada del programa entero.
+        if g['umbrellas'][0].get('kid') and g['coverage'] == 'completa' and g['slug'] not in connected: g['coverage'] = 'parcial'
         # Festival de más de un mes (Panoràmic, Jazz): sus sesiones llegan una a una; solo se busca su programa si no tiene ninguna.
         if g['coverage'] == 'completa' or (span > SEASON_DAYS and g['children']): continue
         u = sorted(g['umbrellas'], key=lambda x: x['start'])[0]
@@ -272,9 +281,40 @@ def _read_web(res, url, final, body, how, ok, fetcher, robots):
         if s2 == 200:
             res['program_url'] = f2 or program
             platform, reading = reading_of(b2, f2 or program)
+            if reading == 'ia':
+                fichas = act_pages_with_jsonld(b2, f2 or program, fetcher, robots)
+                if fichas: platform, reading = 'JSON-LD (fichas)', 'jsonld'; res['fichas'] = fichas
     elif platform:
         res['program_url'] = final or url
     res.update(platform=platform, reading=reading if (res['program_url'] or platform) else '')
+
+
+def act_pages_with_jsonld(body, base, fetcher, robots, sample=2):
+    """El programa no trae datos estructurados, pero cada acto tiene su página con ellos (14-11-2026, elPetit: schema.org Event
+    por sesión, con sala y ciudad). Busca las páginas de acto del mismo sitio (el grupo de enlaces más numeroso bajo la ruta del
+    programa), prueba un par y, si traen actos, devuelve {patron, paginas}: el patrón de sus direcciones y las páginas siguientes
+    del programa («?p=1»). None si no."""
+    from src.venue_feeds import jsonld_events
+    b = urlsplit(base); root = re.sub(r'\.html?$', '', b.path.rstrip('/'))
+    links = [urljoin(base, html.unescape(h)) for h in re.findall(r"<a\b[^>]*href=[\"']([^\"'#]+)[\"']", body or '', re.I)]
+    acts, pages = {}, []
+    for u in dict.fromkeys(links):
+        x = urlsplit(u)
+        if _host(u) != _host(base): continue
+        if x.path.rstrip('/') == b.path.rstrip('/') and re.search(r'(?:^|&)(?:p|page|pag|pagina)=\d+', x.query):
+            if u not in pages: pages.append(u)
+            continue
+        if x.query or not x.path.startswith(root + '/') or x.path.rstrip('/') == root: continue
+        acts.setdefault(x.path.rsplit('/', 1)[0] + '/', []).append(u)
+    if not acts: return None
+    parent, urls = max(acts.items(), key=lambda kv: len(kv[1]))
+    if len(urls) < 3: return None
+    for u in urls[:sample]:
+        if not robots(u): continue
+        status, _, page = fetcher(u, 25)
+        if status == 200 and any(n.get('startDate') for n in jsonld_events(page or '')):
+            return {'patron': '^' + re.escape(f'{b.scheme}://{b.netloc}{parent}') + r'[^/?#]+$', 'paginas': pages[:5]}
+    return None
 
 
 def run(conn, job=None, today=None, fetcher=None, robots=None, key=None, ai=None, now=None, out=REPORT):
@@ -314,9 +354,9 @@ def run(conn, job=None, today=None, fetcher=None, robots=None, key=None, ai=None
             res['detail'] = ('Probado: su programa no da actos en las fechas del festival · ' + res['detail']).rstrip(' ·'); auto = None
         if auto:
             new_auto.append(auto); res['detail'] = ('Conectado solo · ' + res['detail']).rstrip(' ·')
-        elif job.get('conectar', False) and len(new_agendas) < job.get('max_programas_ia', MAX_IA_PROGRAMS):
+        elif job.get('conectar', False) and (res.get('fichas') or len(new_agendas) < job.get('max_programas_ia', MAX_IA_PROGRAMS)):
             agenda = auto_agenda(cand, res)
-            if agenda: new_agendas.append(agenda); res['detail'] = ('Programa a leer con IA · ' + res['detail']).rstrip(' ·')
+            if agenda: new_agendas.append(agenda); res['detail'] = (('Programa a leer por reglas · ' if res.get('fichas') else 'Programa a leer con IA · ') + res['detail']).rstrip(' ·')
         with conn:
             conn.execute("""INSERT INTO festival_programs(slug,name,record,start,end,web,web_how,web_ok,program_url,reading,platform,detail,checked_at)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET name=excluded.name,record=excluded.record,start=excluded.start,end=excluded.end,
@@ -385,8 +425,15 @@ def auto_agenda(cand, res):
     de las agendas de sala (src/ai_agenda.py), con su comprobación sin IA (título, fecha y hora citados en la página, cerca del
     acto) y siguiendo la página propia de los actos que el listado da sin hora. Solo si la web nombra el festival."""
     url = res.get('program_url') or ''
-    if res.get('reading') != 'ia' or not url or not res.get('web_ok'): return None
     slug = 'fest_' + re.sub(r'[^a-z0-9]+', '_', cand['slug'].removeprefix('auto-')).strip('_')[:50]
+    # Programa con una página por acto con datos estructurados (14-11-2026, elPetit): se leen esas páginas con reglas, sin IA;
+    # solo las sesiones en Barcelona y abiertas al público (src/ai_agenda.schema_nodes).
+    if res.get('fichas') and url and res.get('web_ok'):
+        return {'slug': slug, 'name': cand['name'], 'address': '', 'type': 'culture', 'urls': [url] + res['fichas'].get('paginas', []), 'otros_lugares': True,
+                'seguir': {'patron': res['fichas']['patron'], 'max': 60, 'ficha': True, 'solo_fichas': True, 'solo_reglas': True},
+                'festival': {'slug': cand['slug'], 'name': cand['name']}, 'hasta': cand['end'], 'activa': True, 'auto': True,
+                'nota': 'Programa oficial leído por reglas desde la página de cada acto (schema.org), puesto solo por el buscador de programas (%s)' % dt.date.today().isoformat()}
+    if res.get('reading') != 'ia' or not url or not res.get('web_ok'): return None
     return {'slug': slug, 'name': cand['name'], 'address': '', 'type': 'culture', 'urls': [url], 'otros_lugares': True, 'seguir_actos': 40,
             'festival': {'slug': cand['slug'], 'name': cand['name']}, 'hasta': cand['end'], 'activa': True, 'auto': True,
             'nota': 'Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (%s)' % dt.date.today().isoformat()}
@@ -404,8 +451,13 @@ def save_auto_agendas(entries, path=None):
 
 
 def auto_agenda_slugs(path=None):
-    try: return {(a.get('festival') or {}).get('slug') for a in json.loads(Path(path or AUTO_AGENDAS_PATH).read_text(encoding='utf-8')).get('agendas', []) if a.get('activa')}
-    except (OSError, ValueError): return set()
+    """Festivales cuyo programa ya se lee como agenda: los puestos solos y los de config/agendas_ia.json (14-11-2026: sin estos, el
+    buscador podía poner una segunda lectura del mismo festival)."""
+    out = set()
+    for p in (Path(path or AUTO_AGENDAS_PATH), ROOT / 'config' / 'agendas_ia.json'):
+        try: out |= {(a.get('festival') or {}).get('slug') for a in json.loads(p.read_text(encoding='utf-8')).get('agendas', []) if a.get('activa')}
+        except (OSError, ValueError): pass
+    return out - {None}
 
 
 def save_auto(entries, path=None):

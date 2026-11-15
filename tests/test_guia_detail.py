@@ -24,6 +24,18 @@ class DescriptionTests(unittest.TestCase):
         b = 'Segundo párrafo con las sesiones, los espacios y cómo conseguir las entradas del ciclo.'
         self.assertEqual(self.parse(f'<div class="cos"><p>{a}</p><p>{b}</p></div>', meta='Resumen corto de la ficha que no es la descripción completa'), a + '\n\n' + b)
 
+    def test_short_paragraphs_inside_the_content_block_are_kept(self):
+        # 14-11-2026: Turó amunt! perdía «Espai de 0 a 3 anys amb Rodamons.» (33 caracteres, el mínimo era 40)
+        # y no salía como plan en familia.
+        a = "Amb cursa d'orientació i zona esportiva."
+        b = 'Espai de 0 a 3 anys amb Rodamons.'
+        self.assertEqual(self.parse(f'<div class="cos"><p>{a}</p><p>{b}</p><p>Sí</p></div>'), a + '\n\n' + b)
+        from src import ai_extract
+        self.assertEqual(ai_extract.ages_by_rule('Turó amunt!', a + '\n\n' + b)[:2], (0, 3))
+
+    def test_short_paragraphs_outside_the_content_block_stay_out(self):
+        self.assertEqual(self.parse('<p>Espai de 0 a 3 anys.</p>', meta=''), '')
+
     def test_archived_menu_text_is_ignored_when_read_but_not_deleted(self):
         from mvp import catalog
         from src.guia_detail import initialize, usable_description

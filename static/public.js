@@ -21,6 +21,12 @@ const catMatch = (e, cats) => !cats || !cats.length || cats.includes(e.public_ca
 const chanMatch = (e, chans) => !chans || !chans.length || chans.some(c => (e.channels || []).includes(c));
 // Idioma en que se hace la actividad (23-10-2026): solo lo declaran algunas fuentes (Open Data BCN).
 const ACT_LANGS = {en: ['En inglés', 'En anglès', 'In English'], es: ['En castellano', 'En castellà', 'In Spanish'], ca: ['En catalán', 'En català', 'In Catalan'], other: ['Más idiomas', 'Més idiomes', 'Other languages']};
+// Estilo de música (14-11-2026): lo etiqueta el motor con lista cerrada (src/ai_style.py, las mismas claves) y solo en
+// «Conciertos y música». El filtro solo afecta a los conciertos; un concierto sin estilo no sale cuando se elige alguno.
+const STYLES = {clasica: ['Clásica y coral', 'Clàssica i coral', 'Classical and choral'], indie: ['Indie y rock', 'Indie i rock', 'Indie and rock'], electronica: ['Electrónica', 'Electrònica', 'Electronic'],
+  pop: ['Pop y cantautor', 'Pop i cançó d’autor', 'Pop and singer-songwriter'], urbana: ['Urbana', 'Urbana', 'Hip hop and urban'], jazz: ['Jazz y soul', 'Jazz i soul', 'Jazz and soul'], flamenco: ['Flamenco', 'Flamenc', 'Flamenco'],
+  mundo: ['Músicas del mundo y latina', 'Músiques del món i llatina', 'World and Latin'], tradicional: ['Tradicional', 'Tradicional', 'Traditional'], tributos: ['Tributos y bandas sonoras', 'Tributs i bandes sonores', 'Tributes and soundtracks']};
+const styleMatch = (e, styles) => !styles || !styles.length || (e.public_category || e.category) !== 'musica' || styles.includes(e.style);
 const langMatch = (e, langs) => !langs || !langs.length || langs.some(l => l === 'other' ? (e.languages || []).some(x => ['fr', 'it', 'other'].includes(x)) : (e.languages || []).includes(l));
 // Franjas de edad del canal «En familia» (20-10-2026). La edad sale de la fuente (título o texto) o
 // del texto leído por IA con cita comprobada; si nadie la dice, la ficha es «Edad no indicada».
@@ -177,7 +183,7 @@ let state = {
   range: params.get('range') || LANDING.range || '',
   // Pestaña de la agenda (25-10-2026): Agenda (por defecto), Exposiciones o Festivales; /exposiciones abre en la suya.
   tab: ['agenda', 'expo'].includes(params.get('vista')) ? params.get('vista') : LANDING.path === '/exposiciones' ? 'expo' : 'agenda',
-  fest: params.get('fest') || '', festName: params.get('festname') || '', started: params.get('started') === '1', langs: params.getAll('idioma').filter(l => ACT_LANGS[l]),
+  fest: params.get('fest') || '', festName: params.get('festname') || '', started: params.get('started') === '1', langs: params.getAll('idioma').filter(l => ACT_LANGS[l]), styles: params.getAll('estilo').filter(s => STYLES[s]),
   savedOnly: false, saved: [], detail: null, page: 1, items: [], total: 0,
   news: parseNews(params.get('nuevos')),   // planes nuevos de un aviso por correo (2-11-2026)
 };
@@ -200,11 +206,11 @@ function expand(c) {
   return {source: c.s, id: c.i, key: `${c.s}:${c.i}`, title: c.t, source_label: c.sl || '', start: c.a, end: c.b, kind: c.kd, format: c.f, format_label: FORMATS[c.f] || c.f, category: c.c || '', public_category: c.pc,
     district: c.d || null, family_audience: Boolean(c.fa), has_description: Boolean(c.hd), summary: c.su || '', venue_names: c.v || [],
     coordinates: c.g ? {lat: c.g[0], lon: c.g[1]} : null, occurrences: (c.o || []).map(([date, time]) => ({date, time: time || null})), has_candidate: (c.o || []).length > 0,
-    is_free: Boolean(c.fr), price_label: c.pl || null, channels: c.ch || [], age_min: c.ag ? c.ag[0] : null, age_max: c.ag ? (c.ag[1] === 99 ? null : c.ag[1]) : null, time: c.tm || null, time_label: c.tl, time_conflicts: c.tc || null, open_days: c.od || null, by_appointment: Boolean(c.oc), schedule_hint: c.tx || '', hours_by_day: c.hb || null, notes_by_day: c.nd || null, lineup: c.lu || [], languages: c.lg || [], featured_date: c.fd || null, series: c.se || '', image: c.mi || '', relevant: Boolean(c.rv), venue_tier: c.vt || 0, promo: Boolean(c.pm), price_short: c.pp || null, open_enrollment: Boolean(c.oe), registration_required: Boolean(c.rr), drop_in: Boolean(c.di), program_titles: c.pg || [], program_first: c.pf || null, program_days: c.pn || null, manual_hours: c.mh || null, sold_out: c.so ? (c.so === 1 ? [] : c.so) : null, confirmations: c.cf || 1, festival: c.fs ? {slug: c.fs[0], name: c.fs[1], umbrella: Boolean(c.fs[2]), fiesta: Boolean(c.fs[3])} : null, milestone: c.ms === 'op' ? {kind: 'opening'} : c.ms === 'cl' ? {kind: 'closing'} : null, media: (c.m || []).map(m => ({url: m.u, alt: m.alt, credit: m.cr, fallback: Boolean(m.fb)})), url: c.u || '', pinned: Boolean(c.sp), covered_days: c.xd || [], part_of: c.po ? {key: c.po[0], title: c.po[1]} : null};
+    is_free: Boolean(c.fr), price_label: c.pl || null, channels: c.ch || [], age_min: c.ag ? c.ag[0] : null, age_max: c.ag ? (c.ag[1] === 99 ? null : c.ag[1]) : null, time: c.tm || null, time_label: c.tl, time_conflicts: c.tc || null, open_days: c.od || null, by_appointment: Boolean(c.oc), schedule_hint: c.tx || '', hours_by_day: c.hb || null, notes_by_day: c.nd || null, lineup: c.lu || [], languages: c.lg || [], style: c.st || '', featured_date: c.fd || null, series: c.se || '', image: c.mi || '', relevant: Boolean(c.rv), venue_tier: c.vt || 0, promo: Boolean(c.pm), price_short: c.pp || null, open_enrollment: Boolean(c.oe), registration_required: Boolean(c.rr), drop_in: Boolean(c.di), program_titles: c.pg || [], program_first: c.pf || null, program_days: c.pn || null, manual_hours: c.mh || null, sold_out: c.so ? (c.so === 1 ? [] : c.so) : null, confirmations: c.cf || 1, festival: c.fs ? {slug: c.fs[0], name: c.fs[1], umbrella: Boolean(c.fs[2]), fiesta: Boolean(c.fs[3])} : null, milestone: c.ms === 'op' ? {kind: 'opening'} : c.ms === 'cl' ? {kind: 'closing'} : null, media: (c.m || []).map(m => ({url: m.u, alt: m.alt, credit: m.cr, fallback: Boolean(m.fb)})), url: c.u || '', pinned: Boolean(c.sp), covered_days: c.xd || [], part_of: c.po ? {key: c.po[0], title: c.po[1]} : null};
 }
 async function loadCatalog() {
   if (store.catalog) return store.catalog;
-  store.loading ||= fetchJson('/data/catalog.json').then(d => { store.catalog = d.items.map(expand); return store.catalog }).catch(err => { store.loading = null; throw err });
+  store.loading ||= fetchJson('/data/catalog.json').then(d => { store.catalog = d.items.map(expand); styleChips(); return store.catalog }).catch(err => { store.loading = null; throw err });
   return store.loading;
 }
 // Selección por tipo (28-10-2026): fichero aparte por día, {w: {categoría: fichas}, t: …}; solo lo pide la Selección.
@@ -361,6 +367,15 @@ function goFest(d) {
   if (state.day < from || state.day > to) state.day = from > today ? from : today;
   track('filtro', 'festival', state.fest); refresh({scroll: true});
 }
+// Desde la ficha de una escuela (14-11-2026): vuelve a la agenda de ese día con la serie desplegada.
+function goSeries(series, day) {
+  track('filtro', 'series', series);
+  hideSheet(); state.detail = null; state.query = ''; $('searchInput').value = ''; state.range = ''; state.day = day || state.day; state.seriesOpen = series;
+  refresh({scroll: true});
+  setTimeout(() => document.querySelector(`.ev-series-day[data-series="${series}"]`)?.scrollIntoView({block: 'start'}), 400);
+}
+// La serie desplegada se recuerda mientras se repinta la agenda (si se pliega a mano, se olvida).
+document.addEventListener('toggle', ev => { const d = ev.target; if (d.matches?.('.ev-group')) state.seriesOpen = d.open ? d.closest('[data-series]')?.dataset.series || '' : '' }, true);
 function goVenue(site) {
   track('filtro', 'venue', site);
   hideSheet(); state.detail = null; state.query = site; $('searchInput').value = site; state.day = today; state.range = '183'; refresh({scroll: true});
@@ -389,7 +404,7 @@ const listOnly = () => state.savedOnly || Boolean(state.news);
 function stateQuery() {
   const p = new URLSearchParams();
   if (state.day !== today) p.set('day', state.day);
-  state.cats.forEach(c => p.append('cat', c)); state.chans.forEach(c => p.append('ch', c)); state.ages.forEach(a => p.append('edad', a)); state.langs.forEach(l => p.append('idioma', l)); if (state.format) p.set('format', state.format); if (state.district) p.set('district', state.district);
+  state.cats.forEach(c => p.append('cat', c)); state.chans.forEach(c => p.append('ch', c)); state.ages.forEach(a => p.append('edad', a)); state.langs.forEach(l => p.append('idioma', l)); state.styles.forEach(s => p.append('estilo', s)); if (state.format) p.set('format', state.format); if (state.district) p.set('district', state.district);
   if (state.free) p.set('free', '1'); if (state.query) p.set('q', state.query); state.marks.forEach(m => p.append('marca', m));
   if (state.hourFrom !== null) p.set('from', state.hourFrom); if (state.hourTo !== null) p.set('to', state.hourTo);
   if (state.view !== 'list') p.set('view', state.view); if (state.range) p.set('range', state.range); if (state.started) p.set('started', '1');
@@ -516,6 +531,7 @@ function activeFilterList() {
   if (state.query) out.push({k: 'query', label: `“${state.query}”`});
   if (state.cats.length) out.push({k: 'cat', label: state.cats.map(catName).join(' + ')});
   if (state.chans.length) out.push({k: 'ch', label: state.chans.map(chanName).join(' + ')});
+  if (state.styles.length) out.push({k: 'estilo', label: state.styles.map(s => byLang(STYLES[s])).join(' + ')});
   if (state.langs.length) out.push({k: 'idioma', label: state.langs.map(l => byLang(ACT_LANGS[l])).join(' + ')});
   if (state.ages.length) out.push({k: 'edad', label: state.ages.map(a => byLang(AGE_LABEL[a])).join(' + ')});
   if (state.format) out.push({k: 'format', label: t(FORMATS[state.format] || state.format)});
@@ -531,14 +547,14 @@ function activeFilterList() {
 function clearFilter(k) {
   if (k === 'range') state.range = '';
   if (k === 'query') { state.query = ''; $('searchInput').value = '' }
-  if (k === 'cat') state.cats = []; if (k === 'ch') { state.chans = []; state.ages = [] } if (k === 'edad') state.ages = []; if (k === 'idioma') state.langs = []; if (k === 'format') state.format = ''; if (k === 'free') state.free = false; if (k === 'marca') state.marks = [];
+  if (k === 'cat') { state.cats = []; state.styles = [] } if (k === 'estilo') state.styles = []; if (k === 'ch') { state.chans = []; state.ages = [] } if (k === 'edad') state.ages = []; if (k === 'idioma') state.langs = []; if (k === 'format') state.format = ''; if (k === 'free') state.free = false; if (k === 'marca') state.marks = [];
   if (k === 'hours') { state.hourFrom = null; state.hourTo = null } if (k === 'district') state.district = '';
   if (k === 'started') state.started = false
   if (k === 'fest') { state.fest = ''; state.festName = ''; state.festFiesta = false }
   if (k === 'near') { state.near = null; state.nearKm = 0; state.nearWait = false; state.nearMsg = '' }
 }
 // Todo lo que «Limpiar» borra (31-10-2026, David): cualquier botón de limpiar deja la agenda sin ningún filtro, «Cerca de mí» incluido.
-const ALL_FILTERS = ['query', 'cat', 'ch', 'edad', 'idioma', 'format', 'free', 'marca', 'hours', 'district', 'started', 'fest', 'near'];
+const ALL_FILTERS = ['query', 'cat', 'estilo', 'ch', 'edad', 'idioma', 'format', 'free', 'marca', 'hours', 'district', 'started', 'fest', 'near'];
 function renderActive() {
   const list = activeFilterList(), shown = list.filter(f => f.k !== 'range' && f.k !== 'cat');   // el periodo ya se ve en «Cuándo»; la categoría, en la barra de categorías (29-10-2026)
   $('activeFilters').innerHTML = '';   // 29-10-2026: lo activo se resume en la franja de filtros (alertBand)
@@ -550,7 +566,17 @@ function renderActive() {
   $('openFilters').classList.toggle('has-filters', n > 0);
   const hint = $('filtersHint'); if (hint) { const own = list.filter(f => !outside.includes(f.k)); hint.textContent = own.length ? '· ' + own.map(f => f.label).join(' · ') : L('· categoría, barrio, gratis…', '· categoria, barri, gratis…', '· category, area, free…') }
 }
+// Estilos de música: solo con «Conciertos y música» elegida y solo los estilos que tienen algún concierto en el catálogo.
+function styleChips() {
+  const box = $('styles'), group = $('styleGroup'); if (!box || !group) return;
+  const music = state.cats.includes('musica'); if (!music) state.styles = [];
+  const have = music && store.catalog ? Object.keys(STYLES).filter(s => store.catalog.some(e => e.style === s)) : [];
+  if (music && !store.catalog) loadCatalog().catch(() => {});
+  group.hidden = !have.length; $('styleTitle').textContent = byLang(['Estilo', 'Estil', 'Style']); box.setAttribute('aria-label', byLang(['Estilo de música', 'Estil de música', 'Music style']));
+  box.innerHTML = have.map(s => `<button class="filter-chip ${state.styles.includes(s) ? 'active' : ''}" type="button" data-style="${s}" aria-pressed="${state.styles.includes(s)}">${esc(byLang(STYLES[s]))}</button>`).join('');
+}
 function chips() {
+  styleChips();
   // La categoría se elige en la barra rápida de encima de la lista (23-10-2026): fuera de la columna de filtros.
   // Móvil (31-10-2026, 21:24, David, opción D2): las categorías van dentro de «Filtros» (arriba del panel); en escritorio
   // siguen en la fila de pestañas sobre la agenda y el CSS oculta este grupo.
@@ -699,10 +725,13 @@ function whenSummary() {
   const win = rangeWindow(), d = new Date(state.day + 'T12:00:00');
   const dateText = win ? `${win.label} · ${labelDate(win.from)} – ${labelDate(win.to)}` : state.day === today ? `${t('Hoy')}, ${weekdaysLong[d.getDay()]} ${d.getDate()} ${L('de', 'de', '')} ${months[d.getMonth()]}`.replace(/\s+/g, ' ') : `${weekdaysLong[d.getDay()]} ${d.getDate()} ${L('de', 'de', '')} ${months[d.getMonth()]}`.replace(/\s+/g, ' ').replace(/^./, c => c.toUpperCase());
   const hourText = state.hourFrom !== null || state.hourTo !== null ? `${hourLabel(state.hourFrom ?? 0)} — ${hourLabel(state.hourTo ?? 23)}` : t('Cualquier hora');
-  bar.innerHTML = `${esc(dateText)}<span>· ${esc(hourText.toLowerCase())}</span>`;
+  // v5 (14-11-2026, David): sin tira de días; la franja amarilla es el único control de fecha y lleva la flecha de desplegar
+  // a la vista y, en escritorio, «Cambiar el día» a la derecha.
+  bar.innerHTML = `${esc(dateText)}<span>· ${esc(hourText.toLowerCase())}</span><svg class="when-chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg><em class="when-change">${esc(L('Cambiar el día', 'Canvia el dia', 'Change day'))}</em>`;
   // Móvil (31-10-2026, David, opción B1): la franja amarilla dice la fecha entera (y el horario, si hay); toda ella abre «Cuándo».
   const wl = $('whenOpenLabel'); if (wl) wl.textContent = dateText + (state.hourFrom !== null || state.hourTo !== null ? ` · ${hourText}` : '');
   mobView();
+  dayStrip();
   const n = planCount();
   if ($('whenSheetTitle')) { $('whenSheetTitle').textContent = dateText; $('whenSheetSub').textContent = `${hourText} · ${n.toLocaleString('es-ES')} ${t('planes')}`; $('whenApply').textContent = `${L('Ver', 'Mostra', 'See')} ${n.toLocaleString('es-ES')} ${t('planes')}` }
 }
@@ -735,6 +764,18 @@ function mobView() {
     btn.innerHTML = `${viewIcon(to)}<span>${esc(byLang(VIEW_NAMES[to]))}</span>`;
     btn.setAttribute('aria-label', to === 'map' ? L('Ver en el mapa', 'Veure al mapa', 'See on the map') : L('Ver en lista', 'Veure en llista', 'See as a list'));
   }
+}
+// Tira de días (v3, 14-11-2026, David): hoy y los seis días siguientes, y el fin de semana, a un clic. En escritorio va dentro
+// de la franja de la fecha (#dayStrip); en el móvil, bajo Filtros/Mapa (#dayStripMob). Usa los mismos data-day y data-period
+// que el calendario de «Cuándo», así que no necesita manejador propio.
+function dayStrip() {
+  const strips = document.querySelectorAll('.day-strip'); if (!strips.length) return;
+  const single = !rangeWindow() && !state.query;
+  const html = Array.from({length: 7}, (_, i) => {
+    const v = addDays(today, i), d = new Date(v + 'T12:00:00'), on = single && v === state.day;
+    return `<button type="button"${i ? '' : ' class="today"'} data-day="${v}" aria-pressed="${on}" aria-label="${esc(labelDay(v))}"><small>${esc(i ? weekdays[d.getDay()] : t('Hoy'))}</small>${d.getDate()}</button>`;
+  }).join('') + `<button type="button" class="ds-finde" data-period="finde" aria-pressed="${state.range === 'finde'}">${esc(byLang(PERIOD_SHORT.finde))}</button>`;
+  for (const s of strips) { s.innerHTML = html; s.setAttribute('aria-label', L('Día', 'Dia', 'Day')) }
 }
 function openWhen(open) {
   const ov = $('whenOverlay'); if (!ov) return;
@@ -1144,7 +1185,7 @@ function channelViewOld() {
   // Guardados (22-10-2026): también los cuatro tipos; lo que guardaste se ve siempre, sea del tipo que sea.
   // Con cualquier filtro (categoría, plan, edad, idioma, distrito, formato, gratis u horario) también los cuatro
   // tipos (23-10-2026, David): quien filtra «Teatro en Gràcia» quiere verlo todo, tenga hora fija o no.
-  const filtered = state.marks.length || state.cats.length || state.chans.length || state.ages.length || state.langs.length || state.district || state.format || state.free || state.hourFrom !== null || state.hourTo !== null;
+  const filtered = state.marks.length || state.cats.length || state.chans.length || state.ages.length || state.langs.length || state.styles.length || state.district || state.format || state.free || state.hourFrom !== null || state.hourTo !== null;
   const key = state.savedOnly ? 'saved' : String(state.query || '').trim() ? 'search' : state.chans.length === 1 && CHANNEL_VIEW[state.chans[0]] ? state.chans[0] : filtered ? 'filter' : '';
   if (key === viewKey) return;
   if (!key) { if (savedShow) { state.show = savedShow; savedShow = null } }
@@ -1330,7 +1371,8 @@ function row(e) {
 
 /* ---------- render ---------- */
 const hourKey = e => String(Math.floor(e._st.sort / 60)).padStart(2, '0');
-function groupHead(label, cls = '') { return `<div class="ag-stick${cls}"><span>${esc(label)}</span></div>` }
+// v3 (14-11-2026): la hora de la franja («16 h») va en grande una vez, en la cabecera del grupo.
+function groupHead(label, cls = '') { return `<div class="ag-stick${cls}"><span>${esc(label).replace(/^(\d{2} h)/, '<b class="ag-h">$1</b>')}</span></div>` }
 // Series de fichas casi iguales (p. ej. un patio escolar abierto por escuela): una fila y el resto plegado.
 // Destacados (21-10-2026): pocas filas, con motivo visible. «Selección Ontoca» (la de la portada) y
 // «Últimos días» (exposiciones y obras que cierran en una semana). Como mucho una de cada diez filas del
@@ -1551,7 +1593,7 @@ function rankDiverse(list, n, group, score = relevance, penalty = 1, minLocal = 
 // Validación en la web publicada (28-10-2026): no se pliega por 1 a 3 actividades («Ver 3 más» no ayuda) y con filtros
 // se deja entero hasta 60 planes del día (con «Música», un jueves: 59).
 const HOUR_CAP = 10, HOUR_SLACK = 3, FILTERED_NO_FOLD = 60;
-const narrowed = () => Boolean(state.marks.length || state.cats.length || state.chans.length || state.district || state.free || state.ages.length || state.langs.length || state.hourFrom !== null || state.hourTo !== null);
+const narrowed = () => Boolean(state.marks.length || state.cats.length || state.chans.length || state.district || state.free || state.ages.length || state.langs.length || state.styles.length || state.hourFrom !== null || state.hourTo !== null);
 const byMinuteThenRelevance = (a, b) => (a._st.sort - b._st.sort) || (relevance(b) - relevance(a)) || byTitle(a, b);
 function hourRows(list, id, fold) {
   if (state.near) return seriesFold(nearSort(list));
@@ -1579,6 +1621,30 @@ function gatherSeries(lists) {
   for (const e of Object.values(first)) e._more.sort((a, b) => where(a).localeCompare(where(b), 'es') || String(a._a?.times?.[0] || '').localeCompare(String(b._a?.times?.[0] || '')));
   return out;
 }
+// Cabecera de una serie del día (14-11-2026, David): los patios abiertos de un día salían bajo la ficha de una escuela
+// cualquiera («11:00 · … – Escola Àgora · Nou Barris»), con una hora y un sitio que no valen para el resto. Ahora una fila
+// del programa, sin escuela: nombre oficial, «Matí i tarda» si las hay de las dos franjas, cuántas escuelas y distritos
+// (contados de las fichas del día) y, con «Cerca de mí», la más cercana. Al pulsar se despliegan todas, por distrito
+// (o por distancia), cada una con su hora y su ficha. Con una sola escuela (un distrito filtrado), su fila normal.
+const seriesName = title => (String(title || '').match(/^\s*(patis? escolars? oberts?(?: al barri)?)/i) || [])[1] || seriesShort(title);
+function seriesHead(items) {
+  const place = e => [t(e.district || ''), e.venue_names?.[0] || ''].join('|'), hour = e => String(e._a?.times?.[0] || '');
+  items = state.near ? [...items].sort((a, b) => (a._km ?? 1e9) - (b._km ?? 1e9)) : [...items].sort((a, b) => place(a).localeCompare(place(b), 'es') || hour(a).localeCompare(hour(b)));
+  const first = items[0], times = items.map(e => e._a?.kind === 'timed' ? String(e._a.times?.[0] || '') : '').filter(Boolean);
+  const am = times.some(x => x < '14:00'), pm = times.some(x => x >= '14:00'), same = times.length === items.length && new Set(times).size === 1;
+  const when = same ? `<time class="w-big">${esc(times[0])}</time>` : am && pm ? `<span class="w-big w-words">${esc(L('Mañana y tarde', 'Matí i tarda', 'Morning and afternoon'))}</span>`
+    : times.length ? `<span class="w-big w-words">${esc(am ? L('Por la mañana', 'Al matí', 'Morning') : L('Por la tarde', 'A la tarda', 'Afternoon'))}</span>` : `<span class="w-big w-words">${esc(t('Hora no indicada'))}</span>`;
+  const n = items.length, districts = [...new Set(items.map(e => e.district).filter(Boolean))];
+  const where = `${n} ${L('escuelas', 'escoles', 'schools')} · ${districts.length === 1 ? t(districts[0]) : `${districts.length} ${L('distritos', 'districtes', 'districts')}`}`;
+  const near = state.near && first._km != null ? `<span class="ev-hit">${esc(L('La más cercana', 'La més propera', 'Nearest'))}: ${esc(seriesShort(first.title))} · ${esc(kmText(first._km))}</span>` : '';
+  const chans = [...new Set(items.flatMap(e => e.channels || []))].filter(c => items.every(e => (e.channels || []).includes(c)));
+  const tags = `<span class="ev-cat"><span class="ev-catname">${esc(catLabel(first))}</span>${chans.includes('familia') ? `<span class="ev-age">${esc(chanName('familia'))}</span>` : ''}${items.every(e => e.is_free) ? `<span class="ev-free">${t('Gratis')}</span>` : ''}</span>`;
+  items.forEach(e => { e._seriesShort = true });
+  let lastD = null;
+  const inner = state.near ? items.map(row).join('') : items.map(e => { const d = t(e.district || ''); const h = d && d !== lastD ? `<div class="ag-subhead">${esc(d)}</div>` : ''; lastD = d; return h + row(e) }).join('');
+  const open = state.seriesOpen === first.series;
+  return `<div class="ev-series ev-series-day" data-series="${esc(first.series)}"><details class="ev-group"${open ? ' open' : ''}><summary class="ev ev-group-head" data-cat="${esc(first.public_category || first.category || '')}"><span class="ev-main"><div class="when w-timed"><span class="w-line">${when}</span></div><span class="ev-body"><h3 class="ev-title">${esc(seriesName(first.title))}</h3>${near}${tags}<span class="ev-meta"><span>${esc(where)}</span></span></span></span><i class="ev-group-toggle" aria-hidden="true">+</i></summary>${inner}</details></div>`;
+}
 function seriesFold(list) {
   const out = [], seen = {};
   for (const e of list) {
@@ -1592,11 +1658,9 @@ function seriesFold(list) {
     if (!x.more.length) return row(x.first);
     // Actividades de un festival: filas normales, sin desplegable (26-10-2026).
     if (String(x.first.series).startsWith('festival:')) return [x.first, ...x.more].map(row).join('');
-    const label = x.day ? L(`Ver ${x.more.length} más hoy, por distrito`, `Mostra'n ${x.more.length} més avui, per districte`, `See ${x.more.length} more today, by district`) : `${L('Ver', 'Mostra', 'See')} ${x.more.length} ${L('más de esta serie', 'més d’aquesta sèrie', 'more in this series')}`;
-    // Dentro de una serie del día (patios), el nombre de la escuela y un subtítulo por distrito (28-10-2026).
-    let lastD = null;
-    const inner = x.day ? x.more.map(e => { const d = t(e.district || ''); const head = d && d !== lastD ? `<div class="ag-subhead">${esc(d)}</div>` : ''; lastD = d; return head + row(e) }).join('') : x.more.map(row).join('');
-    return `<div class="ev-series">${row(x.first)}<details class="ev-more"><summary>${label}</summary>${inner}</details></div>`;
+    if (x.day) return seriesHead([x.first, ...x.more]);
+    const label = `${L('Ver', 'Mostra', 'See')} ${x.more.length} ${L('más de esta serie', 'més d’aquesta sèrie', 'more in this series')}`;
+    return `<div class="ev-series">${row(x.first)}<details class="ev-more"><summary>${label}</summary>${x.more.map(row).join('')}</details></div>`;
   }).join('');
 }
 function rows(list, id) {
@@ -1942,7 +2006,7 @@ setInterval(() => {
 }, 20000);
 
 function collectStatic(all, win, p) {
-  const filters = {cat: p.cats, chans: p.chans, ages: p.ages, langs: p.langs, format: p.format, district: p.district, free: p.free, query: fold(p.query || ''), hourFrom: p.hourFrom, hourTo: p.hourTo};
+  const filters = {cat: p.cats, chans: p.chans, ages: p.ages, langs: p.langs, styles: p.styles, format: p.format, district: p.district, free: p.free, query: fold(p.query || ''), hourFrom: p.hourFrom, hourTo: p.hourTo};
   const from = win ? win.from : state.day, to = win ? win.to : state.day, ahead = addDays(from, COURSE_AHEAD);
   const out = [];
   for (const base of all) {
@@ -1953,7 +2017,7 @@ function collectStatic(all, win, p) {
     if (!win && (base.covered_days || []).includes(state.day)) continue;
     if (filters.query && !queryMatches(searchText(base), filters.query)) continue;
     if (p.fest && base.festival?.slug !== p.fest) continue;   // etiqueta de festival o fiesta pulsada (28-10-2026)
-    if (!catMatch(base, filters.cat) || !chanMatch(base, filters.chans) || !ageMatch(base, filters.ages) || !langMatch(base, filters.langs)) continue;
+    if (!catMatch(base, filters.cat) || !chanMatch(base, filters.chans) || !ageMatch(base, filters.ages) || !langMatch(base, filters.langs) || !styleMatch(base, filters.styles)) continue;
     if (filters.format && base.format !== filters.format) continue;
     if (filters.free && !base.is_free) continue;
     if (filters.district && base.district !== filters.district) continue;
@@ -1998,7 +2062,7 @@ async function agenda(append = false) {
           && words.every(w => fold([i.t, i.v, ...(i.lu || [])].join(' ')).includes(w));
       }).map(i => i.k));
       state.items = collectStatic(all.filter(e => keys.has(e.key)), {from: today, to: addDays(today, MAX_DAYS)},
-        {...state, cats: [], chans: [], ages: [], langs: [], format: '', district: '', free: false, query: '', fest: ''});
+        {...state, cats: [], chans: [], ages: [], langs: [], styles: [], format: '', district: '', free: false, query: '', fest: ''});
       state.total = state.items.length;
     } else {
       const win = rangeWindow();
@@ -2014,7 +2078,7 @@ async function agenda(append = false) {
         const p = new URLSearchParams({...(win ? {date_from: win.from, date_to: win.to} : {day: state.day}), public_category: state.cats.length === 1 ? state.cats[0] : '', channel: state.chans.length === 1 ? state.chans[0] : '', format: state.format, district: state.district, free: state.free ? '1' : '', query: state.query, hour_from: state.hourFrom ?? '', hour_to: state.hourTo ?? '', started: '1', page: '1', page_size: '5000', public: '1'});
         const d = await get('/api/events?' + p);
         if (request !== agendaRequest) return;
-        state.items = d.items.filter(e => catMatch(e, state.cats) && chanMatch(e, state.chans) && ageMatch(e, state.ages) && langMatch(e, state.langs) && (!state.fest || e.festival?.slug === state.fest)).map(e => ({...e, base_time: e.time}));
+        state.items = d.items.filter(e => catMatch(e, state.cats) && chanMatch(e, state.chans) && ageMatch(e, state.ages) && langMatch(e, state.langs) && styleMatch(e, state.styles) && (!state.fest || e.festival?.slug === state.fest)).map(e => ({...e, base_time: e.time}));
       }
       state.total = state.items.length;
     }
@@ -2199,7 +2263,9 @@ async function openDetail(k, focus, opts = {}) {
     // antes de los botones de entradas). Sin coordenadas, solo el nombre del sitio.
     const map = e.coordinates && !manyPlaces ? `<section class="sheet-place sheet-place-folded"><div class="sheet-place-caption"><div><b>${esc(e.venue_names?.[0] || e.venues?.[0]?.name || t('Ubicación'))}</b><small>${esc(e.venues?.[0]?.address || t(e.district) || 'Barcelona')}</small></div><span><button type="button" class="linklike" data-showmap>${esc(L('Ver mapa', 'Veure mapa', 'Show map'))}</button> · <a target="_blank" rel="noopener noreferrer" href="${esc(osm)}">${t('Cómo llegar')} ↗</a></span></div><div id="sheetMap" class="sheet-map" role="img" aria-label="${t('Mapa de')} ${esc(e.venues?.[0]?.name || t('la ubicación'))}" hidden></div></section>` : '';
     // Más planes del mismo espacio: un enlace que abre la agenda filtrada por la sala (30 días), no una lista en la ficha.
-    const upcoming = realSite ? `<p class="sheet-venue-link"><button class="linklike" type="button" data-venueq="${esc(site)}">${esc(L(`Todos los planes en ${site} (6 meses)`, `Tots els plans a ${site} (6 mesos)`, `All plans at ${site} (6 months)`))} ›</button></p>` : '';
+    // Patios abiertos (14-11-2026, David): desde la ficha de una escuela, todos los de ese día.
+    const seriesLink = DAY_SERIES.has(e.series) ? `<p class="sheet-venue-link"><button class="linklike" type="button" data-series="${esc(e.series)}" data-seriesday="${esc(state.day)}">${esc(L('Todos los patios abiertos de este día', "Tots els patis oberts d'aquest dia", 'All open school playgrounds on this day'))} ›</button></p>` : '';
+    const upcoming = seriesLink + (realSite ? `<p class="sheet-venue-link"><button class="linklike" type="button" data-venueq="${esc(site)}">${esc(L(`Todos los planes en ${site} (6 meses)`, `Tots els plans a ${site} (6 mesos)`, `All plans at ${site} (6 months)`))} ›</button></p>` : '');
     const all = sheetLinks(e), main = all[0] || null;
     // Botones junto a los datos (28-10-2026, David): entradas o web oficial y guardar, sin pasar el mapa ni la descripción
     // («Entradas» estaba a 1.859 px en la ficha de Jungle).
@@ -2210,7 +2276,7 @@ async function openDetail(k, focus, opts = {}) {
     // (Nombres propios: «source» y «rest» ya son el origen y el id del acto, arriba; repetirlos aquí rompía la ficha.)
     const others = all.slice(1), useful = others.filter(x => x.kind !== 'fuente' && x.kind !== 'social').slice(0, 3), social = others.filter(x => x.kind === 'social').slice(0, 1), sourceLink = hasEventPage ? [] : others.filter(x => x.kind === 'fuente').slice(0, 1);
     const links = [...useful, ...social, ...sourceLink].map(x => `<a class="sheet-link${x.kind === 'fuente' ? ' sheet-link-source' : ''}" data-lk="${esc(x.kind)}" target="_blank" rel="noopener noreferrer" href="${esc(x.url)}">${esc(x.kind === 'sala' || x.kind === 'fuente' || x.kind === 'social' ? x.label : x.label + ' · ' + urlHost(x.url))} ↗</a>`).join('');
-    $('sheet').innerHTML = `<div class="sheet-top"><span data-cat="${esc(e.public_category || e.category || '')}">${esc(catName(e.public_category || e.category))}${(e.channels || []).map(c => ' · ' + esc(chanName(c))).join('')}${e.is_free ? ' · ' + t('Gratis') : ''}${soldOn(e, e.occurrence_date || state.day) ? ' · ' + L('Entradas agotadas', 'Entrades esgotades', 'Sold out') : ''}</span><button class="close" type="button" aria-label="${t('Cerrar ficha')}">✕</button></div><h2 id="detailTitle">${esc(e.title)}</h2>${msLine(e)}${partLine(e)}${festLine(e)}${cover}<div class="facts"><div><small>${t('Cuándo')}</small><b>${esc(detailWhen(e))}</b></div><div><small>${t('Dónde')}</small><b>${esc(e.venue_names?.[0] || e.venues?.[0]?.name || 'Barcelona')}</b>${e.district ? `<small>${esc(t(e.district))}</small>` : ''}</div>${organizerBox(e)}${priceFact(e)}${hasAge(e) ? `<div><small>${esc(L('Edad', 'Edat', 'Age'))}</small><b>${esc(ageText(e))}</b></div>` : ''}</div>${actions}${schedule}${lineup}${program}${activitiesBlock(e)}${clampDesc(description)}${map}${gallery}${upcoming}${links ? `<div class="sheet-links">${links}</div>` : ''}<div class="sheet-actions"><button class="save-link" type="button" data-save="${esc(k)}">${state.saved.includes(k) ? '♥ ' + t('Guardado') : '♡ ' + t('Guardar')}</button><button class="save-link share-link" type="button" data-share="${esc(k)}">⇪ ${t('Compartir')}</button>${calendarMenu(k, e)}</div><p class="sheet-note">${e.presentation === 'venue_link_only' ? L('El detalle, en la web de la sala. Confírmalo antes de ir.', "El detall, al web de la sala. Confirma-ho abans d'anar-hi.", 'Details on the venue’s website. Check before you go.') : L('Confirma en la web oficial antes de ir.', "Confirma-ho al web oficial abans d'anar-hi.", 'Check the official website before you go.')}</p>`;
+    $('sheet').innerHTML = `<div class="sheet-top"><span data-cat="${esc(e.public_category || e.category || '')}">${esc(catName(e.public_category || e.category))}${STYLES[e.style] ? ' · ' + esc(byLang(STYLES[e.style])) : ''}${(e.channels || []).map(c => ' · ' + esc(chanName(c))).join('')}${e.is_free ? ' · ' + t('Gratis') : ''}${soldOn(e, e.occurrence_date || state.day) ? ' · ' + L('Entradas agotadas', 'Entrades esgotades', 'Sold out') : ''}</span><button class="close" type="button" aria-label="${t('Cerrar ficha')}">✕</button></div><h2 id="detailTitle">${esc(e.title)}</h2>${msLine(e)}${partLine(e)}${festLine(e)}${cover}<div class="facts"><div><small>${t('Cuándo')}</small><b>${esc(detailWhen(e))}</b></div><div><small>${t('Dónde')}</small><b>${esc(e.venue_names?.[0] || e.venues?.[0]?.name || 'Barcelona')}</b>${e.district ? `<small>${esc(t(e.district))}</small>` : ''}</div>${organizerBox(e)}${priceFact(e)}${hasAge(e) ? `<div><small>${esc(L('Edad', 'Edat', 'Age'))}</small><b>${esc(ageText(e))}</b></div>` : ''}</div>${actions}${schedule}${lineup}${program}${activitiesBlock(e)}${clampDesc(description)}${map}${gallery}${upcoming}${links ? `<div class="sheet-links">${links}</div>` : ''}<div class="sheet-actions"><button class="save-link" type="button" data-save="${esc(k)}">${state.saved.includes(k) ? '♥ ' + t('Guardado') : '♡ ' + t('Guardar')}</button><button class="save-link share-link" type="button" data-share="${esc(k)}">⇪ ${t('Compartir')}</button>${calendarMenu(k, e)}</div><p class="sheet-note">${e.presentation === 'venue_link_only' ? L('El detalle, en la web de la sala. Confírmalo antes de ir.', "El detall, al web de la sala. Confirma-ho abans d'anar-hi.", 'Details on the venue’s website. Check before you go.') : L('Confirma en la web oficial antes de ir.', "Confirma-ho al web oficial abans d'anar-hi.", 'Check the official website before you go.')}</p>`;
     $('overlay').hidden = false; document.body.style.overflow = 'hidden'; document.querySelector('.sheet .close').focus();
     $('sheet').scrollTop = 0; state.sheetEvent = e;
     // Algún dato muy largo (horario de varios días, lugar u organizador con nombre largo): dos cajas por fila, no cuatro estrechas.
@@ -2353,6 +2419,7 @@ document.addEventListener('click', e => {
   if (button.dataset.venueq) {
     goVenue(button.dataset.venueq); return
   }
+  if (button.dataset.series) { goSeries(button.dataset.series, button.dataset.seriesday); return }
   if (button.dataset.fest) { goFest(button.dataset); return }
   if (button.dataset.pickcat !== undefined) { if (button.dataset.pickcat !== state.pickCat) { state.pickCat = button.dataset.pickcat; track('seleccion', 'type_filter', state.pickCat || 'todo'); selection() } return }
   if (button.id === 'pickPrev' || button.id === 'pickNext') { pickScroll(button.id === 'pickNext' ? 1 : -1); return }
@@ -2396,6 +2463,7 @@ document.addEventListener('click', e => {
     refresh(); return
   }
   if (button.dataset.age) { const a = button.dataset.age; track('filtro', 'filter_age', a, state.ages.includes(a) ? 0 : 1); state.ages = state.ages.includes(a) ? state.ages.filter(x => x !== a) : [...state.ages, a]; refresh(); return }
+  if (button.dataset.style) { const s = button.dataset.style; track('filtro', 'filter_style', s, state.styles.includes(s) ? 0 : 1); state.styles = state.styles.includes(s) ? state.styles.filter(x => x !== s) : [...state.styles, s]; refresh(); return }
   if (button.dataset.actlang) { const l = button.dataset.actlang; track('filtro', 'filter_language', l, state.langs.includes(l) ? 0 : 1); state.langs = state.langs.includes(l) ? state.langs.filter(x => x !== l) : [...state.langs, l]; refresh(); return }
   if (button.dataset.freechip) { track('filtro', 'filter_free', 'gratis', state.free ? 0 : 1); state.free = !state.free; refresh(); return }
   if (button.dataset.mark) { const m = button.dataset.mark; track('filtro', 'filter_mark', m, state.marks.includes(m) ? 0 : 1); state.marks = state.marks.includes(m) ? state.marks.filter(x => x !== m) : [...state.marks, m]; refresh(); return }

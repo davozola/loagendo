@@ -423,10 +423,19 @@ def venue_pages(today, catalog_items, details_dir=None):
     return out
 
 
+DAY_MIN = 5     # 14-11-2026 (SEO): una página /dia/<fecha> con menos actos (días lejanos aún sin programar) no va al índice
+
+
+def _enough(page, rows):
+    """¿Tiene la página actos suficientes para ir al índice y al sitemap? Las de un día concreto, DAY_MIN; el resto, uno
+    (son direcciones fijas —hoy, fin de semana, tema, distrito, mes— y no conviene que entren y salgan del índice)."""
+    return rows.count('<li>') >= (DAY_MIN if str(page.get('base', '')).startswith('/dia/') else 1)
+
+
 def indexable_paths(today, days_data, catalog_items=None):
     """Las páginas de entrada que van al sitemap: las que son su propia canónica y tienen al menos un acto."""
     data = with_catalog(days_data, catalog_items) if catalog_items else days_data
-    entries = [p['path'] for p in all_pages(today) if p.get('canonical', p['path']) == p['path'] and '<li>' in listing(p, data)]
+    entries = [p['path'] for p in all_pages(today) if p.get('canonical', p['path']) == p['path'] and _enough(p, listing(p, data))]
     return entries + [p['path'] for p in venue_pages(today, catalog_items or []) if p['count'] >= VENUE_MIN]
 
 
@@ -652,7 +661,7 @@ def render(index, page, days_data, site_url):
     doc = _lang_attrs(doc, lang, f" data-landing='{html.escape(landing, quote=False).replace(chr(39), '&#39;')}'")
     rows = page['rows_html'] if 'rows_html' in page else listing(page, days_data)
     # Sin ningún acto (1-11-2026): fuera del índice, pero se siguen sus enlaces. Una sala, con menos de VENUE_MIN.
-    thin = page.get('count', 99) < VENUE_MIN if 'rows_html' in page else '<li>' not in rows
+    thin = page.get('count', 99) < VENUE_MIN if 'rows_html' in page else not _enough(page, rows)
     if thin: doc = doc.replace('</head>', '<meta name="robots" content="noindex,follow"></head>', 1)
     if page.get('jsonld'): doc = doc.replace('</head>', '<script type="application/ld+json">' + json.dumps(page['jsonld'], ensure_ascii=False).replace('<', '\\u003c') + '</script></head>', 1)
     block = (f'<section id="seoLista" class="seo-lista" lang="{lang}"><h1>{html.escape(page["h1"])}</h1><p>{html.escape(page["lead"])}</p>'

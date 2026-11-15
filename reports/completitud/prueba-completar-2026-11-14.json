@@ -1,0 +1,3056 @@
+{
+ "fecha": "2026-11-14",
+ "candidatas": {
+  "guiabcn": 400,
+  "venue_sala_vol": 34,
+  "venue_sala_apolo": 91,
+  "venue_palau_musica": 59,
+  "venue_dice": 221,
+  "web_centres_civics": 4,
+  "venue_ia_espai_texas": 139,
+  "web_conciertos_club": 37,
+  "venue_dart_festival": 20,
+  "venue_poblenou_urban_district": 18,
+  "venue_liceu": 15,
+  "opendatabcn_agenda": 17,
+  "venue_eventbrite": 95,
+  "web_graf": 34,
+  "venue_ticketmaster_es": 19,
+  "diba_bibliotecas": 36,
+  "web_cccb": 15,
+  "venue_ia_disseny_hub": 13,
+  "venue_ia_documenta": 15,
+  "venue_ia_marula": 7,
+  "venue_ia_tradicionarius": 15,
+  "venue_heliogabal": 6,
+  "venue_fest_dones_films_mifdb": 5,
+  "venue_ia_filmoteca": 3,
+  "venue_ia_luz_de_gas": 7,
+  "venue_jamboree": 10,
+  "venue_ia_ateneu": 9,
+  "venue_ia_institut_francais": 4,
+  "venue_ia_upload": 11,
+  "venue_ia_teatre_muntaner": 19,
+  "venue_ia_parallel_62": 2,
+  "diba_turismo": 4,
+  "venue_ia_fundacio_brossa": 1,
+  "venue_ia_city_hall": 1,
+  "venue_ia_balana": 6,
+  "venue_ia_laut": 4,
+  "venue_ia_deskomunal": 2,
+  "venue_ia_mnac": 6,
+  "venue_ia_caixaforum": 3,
+  "venue_ia_razzmatazz": 8,
+  "venue_ia_casa_seat": 1,
+  "venue_ia_tantarantana": 1,
+  "venue_ia_fundacio_miro": 1,
+  "venue_ia_art_llobet": 2,
+  "venue_ia_sesiones": 2,
+  "venue_ia_zumzeig": 2,
+  "venue_ia_poliorama": 1
+ },
+ "total": {
+  "n": 200,
+  "leidas": 184,
+  "pide_texto": 171,
+  "texto": 85,
+  "pide_imagen": 84,
+  "imagen": 35,
+  "estado:ok": 184,
+  "sin texto:texto_del_sitio": 18,
+  "peldaño:schema.org": 26,
+  "peldaño:cuerpo": 40,
+  "sin texto:texto_corto": 17,
+  "peldaño:og:description": 8,
+  "estado:http_401": 2,
+  "sin texto:sin_texto": 26,
+  "peldaño:regla de sala": 11,
+  "sin texto:no_es_del_acto": 3,
+  "estado:http_403": 8,
+  "estado:http_0": 5,
+  "sin texto:tambien_cortado": 6,
+  "sin texto:no_mejora": 1,
+  "estado:robots": 1
+ },
+ "fuentes": {
+  "guiabcn": {
+   "n": 13,
+   "leidas": 13,
+   "pide_texto": 5,
+   "texto": 1,
+   "pide_imagen": 12,
+   "imagen": 9
+  },
+  "venue_fest_dones_films_mifdb": {
+   "n": 1,
+   "leidas": 1,
+   "pide_texto": 1,
+   "texto": 1,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "web_cccb": {
+   "n": 7,
+   "leidas": 7,
+   "pide_texto": 7,
+   "texto": 5,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "venue_dart_festival": {
+   "n": 6,
+   "leidas": 6,
+   "pide_texto": 6,
+   "texto": 0,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "venue_sala_apolo": {
+   "n": 14,
+   "leidas": 14,
+   "pide_texto": 14,
+   "texto": 14,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "venue_dice": {
+   "n": 9,
+   "leidas": 9,
+   "pide_texto": 9,
+   "texto": 7,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "web_conciertos_club": {
+   "n": 11,
+   "leidas": 11,
+   "pide_texto": 11,
+   "texto": 11,
+   "pide_imagen": 11,
+   "imagen": 11
+  },
+  "venue_ticketmaster_es": {
+   "n": 8,
+   "leidas": 6,
+   "pide_texto": 8,
+   "texto": 0,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "web_graf": {
+   "n": 10,
+   "leidas": 10,
+   "pide_texto": 9,
+   "texto": 2,
+   "pide_imagen": 4,
+   "imagen": 0
+  },
+  "venue_ia_filmoteca": {
+   "n": 1,
+   "leidas": 1,
+   "pide_texto": 1,
+   "texto": 0,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "opendatabcn_agenda": {
+   "n": 4,
+   "leidas": 4,
+   "pide_texto": 2,
+   "texto": 0,
+   "pide_imagen": 2,
+   "imagen": 0
+  },
+  "venue_sala_vol": {
+   "n": 7,
+   "leidas": 7,
+   "pide_texto": 7,
+   "texto": 6,
+   "pide_imagen": 6,
+   "imagen": 6
+  },
+  "venue_liceu": {
+   "n": 9,
+   "leidas": 9,
+   "pide_texto": 9,
+   "texto": 9,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "diba_bibliotecas": {
+   "n": 10,
+   "leidas": 10,
+   "pide_texto": 10,
+   "texto": 5,
+   "pide_imagen": 4,
+   "imagen": 1
+  },
+  "venue_ia_espai_texas": {
+   "n": 10,
+   "leidas": 10,
+   "pide_texto": 10,
+   "texto": 0,
+   "pide_imagen": 10,
+   "imagen": 2
+  },
+  "venue_ia_upload": {
+   "n": 6,
+   "leidas": 6,
+   "pide_texto": 0,
+   "texto": 0,
+   "pide_imagen": 6,
+   "imagen": 0
+  },
+  "venue_poblenou_urban_district": {
+   "n": 8,
+   "leidas": 1,
+   "pide_texto": 8,
+   "texto": 0,
+   "pide_imagen": 8,
+   "imagen": 0
+  },
+  "venue_ia_marula": {
+   "n": 3,
+   "leidas": 3,
+   "pide_texto": 3,
+   "texto": 3,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "venue_eventbrite": {
+   "n": 7,
+   "leidas": 7,
+   "pide_texto": 7,
+   "texto": 6,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "venue_ia_tradicionarius": {
+   "n": 6,
+   "leidas": 1,
+   "pide_texto": 5,
+   "texto": 0,
+   "pide_imagen": 5,
+   "imagen": 0
+  },
+  "venue_ia_disseny_hub": {
+   "n": 5,
+   "leidas": 5,
+   "pide_texto": 0,
+   "texto": 0,
+   "pide_imagen": 5,
+   "imagen": 0
+  },
+  "venue_ia_razzmatazz": {
+   "n": 3,
+   "leidas": 3,
+   "pide_texto": 3,
+   "texto": 0,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "venue_ia_caixaforum": {
+   "n": 1,
+   "leidas": 0,
+   "pide_texto": 1,
+   "texto": 0,
+   "pide_imagen": 1,
+   "imagen": 0
+  },
+  "venue_palau_musica": {
+   "n": 10,
+   "leidas": 10,
+   "pide_texto": 6,
+   "texto": 6,
+   "pide_imagen": 4,
+   "imagen": 4
+  },
+  "venue_ia_ateneu": {
+   "n": 2,
+   "leidas": 2,
+   "pide_texto": 2,
+   "texto": 0,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "venue_ia_teatre_muntaner": {
+   "n": 5,
+   "leidas": 5,
+   "pide_texto": 5,
+   "texto": 5,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "web_centres_civics": {
+   "n": 2,
+   "leidas": 2,
+   "pide_texto": 2,
+   "texto": 2,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "venue_ia_balana": {
+   "n": 2,
+   "leidas": 2,
+   "pide_texto": 1,
+   "texto": 0,
+   "pide_imagen": 2,
+   "imagen": 1
+  },
+  "venue_ia_parallel_62": {
+   "n": 1,
+   "leidas": 1,
+   "pide_texto": 1,
+   "texto": 0,
+   "pide_imagen": 1,
+   "imagen": 0
+  },
+  "venue_ia_documenta": {
+   "n": 7,
+   "leidas": 7,
+   "pide_texto": 7,
+   "texto": 0,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "venue_ia_mnac": {
+   "n": 1,
+   "leidas": 1,
+   "pide_texto": 1,
+   "texto": 0,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "venue_ia_fundacio_brossa": {
+   "n": 1,
+   "leidas": 1,
+   "pide_texto": 1,
+   "texto": 0,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "venue_ia_deskomunal": {
+   "n": 1,
+   "leidas": 1,
+   "pide_texto": 1,
+   "texto": 0,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "venue_ia_luz_de_gas": {
+   "n": 1,
+   "leidas": 1,
+   "pide_texto": 1,
+   "texto": 0,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "venue_ia_laut": {
+   "n": 2,
+   "leidas": 1,
+   "pide_texto": 2,
+   "texto": 0,
+   "pide_imagen": 1,
+   "imagen": 0
+  },
+  "venue_ia_city_hall": {
+   "n": 1,
+   "leidas": 1,
+   "pide_texto": 1,
+   "texto": 1,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "venue_jamboree": {
+   "n": 3,
+   "leidas": 3,
+   "pide_texto": 3,
+   "texto": 0,
+   "pide_imagen": 0,
+   "imagen": 0
+  },
+  "diba_turismo": {
+   "n": 2,
+   "leidas": 2,
+   "pide_texto": 1,
+   "texto": 1,
+   "pide_imagen": 2,
+   "imagen": 1
+  }
+ },
+ "fichas": [
+  {
+   "key": "guiabcn:99400721208",
+   "source": "guiabcn",
+   "title": "Patis escolars oberts al barri - Escola Àgora",
+   "url": "https://ajuntament.barcelona.cat/educacio/ca/patis-escolars-oberts",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "https://ajuntament.barcelona.cat/educacio/sites/default/files/styles/carousel/public/2021-11/51314095617_8da1eec762_o_0.jpg?itok=jHjq5R9_",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_fest_dones_films_mifdb:33110bd8a63806338edf6ac1",
+   "source": "venue_fest_dones_films_mifdb",
+   "title": "Dones en lluita | 2×01 — Manal Tamimi",
+   "url": "https://www.mostrafilmsdones.cat/programacio/dones-en-lluita-2x01-manal-tamimi/?occurrence=2026-11-18&time=1795021200",
+   "need": [
+    "texto"
+   ],
+   "text": "Txell Feixas Dones en lluita | 2x01 — Manal Tamimi Estrena a l'Estat espanyol Sinopsi Nascuda a Cisjordània, la Manal resisteix cada dia contra l'ocupació d'Israel amb un objectiu: que les properes generacions de palestins puguin viure lliurement a la seva pròpia terra. Aquest capítol obre la segona temporada de la sèrie documental Dones en Lluita en què la periodista Txell Feixas explica les històries de defensores i activistes de diferents territoris del món. Amb presentació i col·loqui a càrrec de la periodista Txell Feixas. Trailer Fitxa tècnica Direcció Txell Feixas País Estat espanyol Any de producció 2026 Duració 27’ Idioma VC Contacte de distribució silashoward8@gmail.com harrydodge@gmail.com Festivals DocsBarcelona (2026) – Premi del públic Sessions 21.10.2026 18.30 h Cinema Calàndria, Masnou 09.11.2026 18.00 h Aula Magna de la universitat. Edifici Torre dels Frares, Vic 10.11.2026 18.00 h Sala d’actes de la CIBA, Santa Coloma Gramenet 12.11.2026 17.30 h CC Bellvitge — Gornal, L'Hospitalet 18.11.2026 17.00 h CIRD, Mossèn Jacint Verdaguer 16 — 18, Cornellà 24.11.2026 18.00 h Ateneu Adrianenc, Sant Adrià Besos VOSC amb SPS Sessió gratuïta",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_cccb:8c62a36ad41e11fa8d7f91c5",
+   "source": "web_cccb",
+   "title": "Todo lo que baila",
+   "url": "https://www.cccb.org/es/w/actividades/todo-lo-que-baila",
+   "need": [
+    "texto"
+   ],
+   "text": "«Cinema 3/99», la propuesta de cine familiar del CCCB, presenta una selección de nueve cortometrajes para todos los públicos con la danza (sui generis) como protagonista. El programa ha sido concebido en esta ocasión en colaboración con el centro de creación de danza La Caldera, donde tendrán lugar las proyecciones de noviembre.\n\nSi nos fijamos bien, todo baila, todo, incluso aquello que pensamos que no: plantas, tijeras, piedras, avestruces, filetes, edificios… A veces solo es cuestión de mirarlos más de cerca, o más despacio o más deprisa, o con otros ojos.\n\nA Chairy Tale (Norman McLaren & Claude Jutra, Canadá, 1957, 10’) Los objetos empiezan a rebelarse: esta silla no es para sentarse.\n\nDancing Birds (Smac McCreanor, Estados Unidos, 2020-2026, 4’36’’) Cuando no están volando, los pájaros nos enseñan a bailan mejor que nadie.\n\nDialogues (Lisa Jahovic, Reino Unido, 2024, 3’40’') ¿Sabes bailar ballet? Hay camisas que sí.\n\nMatrioska (Co Hoedman, Canadá, 1970, 4’) Puedes bailar pequeño, puedes bailar grande, todo encaja al final.\n\nSpring City (Jeff Scher, Estados Unidos, 2011, 2’) ¿Quién dijo que una ciudad no puede bailar?\n\nPeas and Cues (Percy Smith, Reino Unido, 1930, 1’) Las plantas bailan tango cuando no las miras.\n\nBallet Burlón (Fermí Marimón, España, 6’15’’) Imposible aburrirse en esta oficina al compás de un compás.\n\nLITTERED MVMNTS (Shoji Yamasaki, Estados Unidos, 2026, 2’) Vamos a bailar con la basura (pero hay que recogerla después).",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dart_festival:eba731700f0626fab7c94c11",
+   "source": "venue_dart_festival",
+   "title": "Facundo Martínez: de Mislata a Kioto",
+   "url": "https://www.codetickets.com/portal/festivaldart/online/37957",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_apolo:1b6778b834131aa2c08f6d3f",
+   "source": "venue_sala_apolo",
+   "title": "Salsa Fest II: Brunella Torpoco + Luisito Carrión",
+   "url": "https://www.sala-apolo.com/es/evento/salsa-fest-ll-brunella-torpoco-luisito-carri%C3%B3n-20261208-7718",
+   "need": [
+    "cortada"
+   ],
+   "text": "La unión en un mismo escenario de Brunella Torpoco y Luisito Carrión reúne a dos grandes exponentes de la salsa de distintas generaciones y tradiciones musicales. Por un lado, la cantante peruana Brunella Torpoco, conocida como La Ronquita de la Salsa, representa la fuerza y la renovación del género en el Perú, destacando por su potente interpretación de temas como Malas Lenguas y Señor Mentira. Por otro lado, el puertorriqueño Luisito Carrión aporta una sólida trayectoria dentro de la salsa brava y romántica, consolidado a lo largo de décadas con éxitos legendarios como La Fuga y El Agua de Clavelito. Juntos, este concierto ofrece un recorrido que conecta la escuela clásica del Caribe con el talento contemporáneo de la escena local.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dice:37dfb5bda4c77e9f1ebd9c6b",
+   "source": "venue_dice",
+   "title": "RUIDO JONDO presenta FLAMANTE",
+   "url": "https://dice.fm/event/q239ex-ruido-jondo-presenta-flamante-22nd-nov-casa-montjuc-barcelona-tickets",
+   "need": [
+    "cortada"
+   ],
+   "text": "RUIDO JONDO presenta FLAMANTE El 22 de noviembre, RUIDO JONDO llega a Casa Montjuïc con FLAMANTE, el proyecto de investigación y experimentación sonora del artista audiovisual Derek van den Bulcke, que explora las tensiones entre el flamenco, la electrónica y el noise. Para esta ocasión, FLAMANTE reúne a Baulou (guitarra), Carmela Muñoz (baile), Curro Rodríguez (cante) y Jordi Latorre (audiovisuales) en una performance donde la tradición flamenca se encuentra con la improvisación, la distorsión y los lenguajes contemporáneos. Abrirá la noche Lato con un DJ set entre techno, ambient, noise y ritmos flamencos.",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_conciertos_club:1db4df34b0c2bc2720b154cb",
+   "source": "web_conciertos_club",
+   "title": "Ballet of Lights: Cenicienta en un Espectáculo Deslumbrante",
+   "url": "https://feverup.com/m/372322",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "La Cenicienta cobra vida como nunca antes en este espectáculo de ballet en Barcelona. Es danza clásica con un toque moderno. ¡Compra tus entradas!",
+   "rung": "og:description",
+   "image": "https://applications-media.feverup.com/image/upload/f_auto,ar_15:8,c_fill/fever2/plan/photo/164a4a18-8c22-11f1-90c7-dafbd012ee89.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ticketmaster_es:e728d715b49e7e2e8e9833a5",
+   "source": "venue_ticketmaster_es",
+   "title": "JAKE BUGG - Alamo – Solo Acoustic Tour",
+   "url": "https://www.ticketmaster.es/event/jake-bugg-alamo--solo-acoustic-tour-entradas/1973664608",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_401"
+  },
+  {
+   "key": "web_graf:9fab7b16b60232f591b836a8",
+   "source": "web_graf",
+   "title": "Exposició col·lectiva",
+   "url": "https://graf.cat/events/event/exposicio-collectiva-3-opening/",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ticketmaster_es:23bd08efd54e675d95d34632",
+   "source": "venue_ticketmaster_es",
+   "title": "Punch Trio",
+   "url": "https://www.universe.com/events/punch-trio-tickets-TY37C9?ref=ticketmaster",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_graf:288ea334037697460eecc742",
+   "source": "web_graf",
+   "title": "El jabón, etc",
+   "url": "https://graf.cat/events/event/el-jabon-etc/",
+   "need": [
+    "texto"
+   ],
+   "text": "Aquesta exposició reuneix 16 artistes al voltant d'un objecte senzill i ple de possibilitats: el sabó. Quotidià i personal, es converteix en punt de trobada per explorar qüestions relacionades amb el cos, la matèria, la higiene, la cura, el desig, la transformació i els rituals de la vida quotidiana. Presentada simultàniament a les dues seus de Chiquita Room, Barcelona i Brusel·les, estableix un diàleg entre tots dos espais i revela una afinitat compartida entre artistes diversos. A través de llenguatges diferents, les obres desborden la idea del sabó i el converteixen en matèria artística, símbol, record i objecte de reflexió.",
+   "rung": "og:description",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_apolo:2bc323c5d13eff804370f09b",
+   "source": "venue_sala_apolo",
+   "title": "Triángulo de Amor Bizarro",
+   "url": "https://www.sala-apolo.com/es/evento/tri%C3%A1ngulo-de-amor-bizarro-20270226-7458",
+   "need": [
+    "cortada"
+   ],
+   "text": "Triángulo de Amor Bizarro llevan veinte años demostrando que el ruido también puede ser un marco teórico: una forma de ordenar las ideas a base de volumen y de convertir la canción pop en un artefacto incómodo. En “Mi Catedral”, su nuevo disco, amplían el territorio TAB hacia un lugar donde lo mítico, lo político y lo íntimo no compiten, sino que se contaminan. “Mi Catedral” no es un disco sobre la fe, sino sobre la pertenencia. No es un álbum que explique su tiempo; es uno que lo atraviesa construyendo un espacio propio dentro de él. Y ahí está la paradoja TAB: cuanto más áspero suena el mundo, más urgente se vuelve levantar algo que podamos llamar nuestro.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_filmoteca:3fb4943bc01784ec6cd0e1ed",
+   "source": "venue_ia_filmoteca",
+   "title": "L'amore",
+   "url": "https://www.filmoteca.cat/web/ca/view-agenda-setmanal?w=2026-11-23",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_apolo:c88f655ec31acda31d8083b2",
+   "source": "venue_sala_apolo",
+   "title": "20º Aniversario Buenritmo",
+   "url": "https://www.sala-apolo.com/es/evento/20-aniversario-buenritmo-20261226-7463",
+   "need": [
+    "texto"
+   ],
+   "text": "Quizá seáis aficionados a las películas navideñas: comedias románticas, películas infantiles, grandes dramas sociales, edificios llenos de terroristas con acentos inventados, dibujos animados, intentos iconoclastas de acabar de una vez por todas con la Navidad y todo lo que representa. Buenas y malas intenciones en la misma escena que no deja de repetirse. El milagro navideño adopta diferentes formas, pero siempre es la misma fantasía. El hecho de que Buenritmo lleve ya 20 años en marcha podría ser uno de esos milagros absurdos que te ayudan a tragarte la película que estás viendo y te enseñan una importante lección de vida: la perseverancia y la honestidad son un gran principio rector para un sello discográfico y para todos los que forman parte de él, y eso es algo que hay que celebrar. Este próximo día de San Esteban, vamos a poner el local a rebosar con buena parte del elenco actual de Buenritmo: Rambalaya, Dani Nel·lo, Koko Jean & the Tonics, Los Mambo Jambo y algunos de los nombres que han contribuido a que los últimos 20 años fueran más bailables y, por lo tanto, más llevaderos. La lista es larga y no queremos desvelar todas las sorpresas, pero habrá muchas y serán tan divertidas que nos quedaremos con ganas de más años de conciertos, discos y celebraciones.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ticketmaster_es:e35bd97dee0f47d752daf77a",
+   "source": "venue_ticketmaster_es",
+   "title": "Cosimo & The Hot Coals",
+   "url": "https://www.universe.com/events/cosimo-the-hot-coals-tickets-B4KS19?ref=ticketmaster",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "opendatabcn_agenda:99400731521",
+   "source": "opendatabcn_agenda",
+   "title": "Exposició \"Sahats Mihura\"",
+   "url": "https://www.cccanfelipa.cat/arts-visuals/exposicio-en-curs/",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_vol:155a85a677e0c920322fb34b",
+   "source": "venue_sala_vol",
+   "title": "Tropics + Aleksandir + Sarah & Collin",
+   "url": "https://salavol.com/agenda/tropics-aleksandir-sarah-collin",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Projecte del productor i compositor britànic, establert a Los Angeles, Cristopher Ward. El seu nom es va donar a conèixer amb discos aclamats per la crítica com Rapture and nocturnal souls i remixos d’alt nivell per grups com M83 o Little Dragon. El seu darrer llançament és Reality fever (2025).\n\nÉs l’àlies d’Alexander Lawrence, un DJ i productor amb seu inicialment a Istanbul, recentment ressituat a Londres. Després de diversos llançaments l’any passat va publicar un maxi que incloïa les cançons valentineᯓ♡ i angelʕ•ᴥ•ʔ.\n\nDuet establert a Los Angeles que crea una música immersiva que barreka art pop, textures industrials i psicodèlia cinematogràfica. El seu àlbum de debut porta per títol This time i s’ha publicat aquest 2026.",
+   "rung": "regla de sala",
+   "image": "https://salavol.com/wp-content/uploads/2026/10/Tropics-closeup-scaled.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_liceu:0a3baa65960f040bc6f944c7",
+   "source": "venue_liceu",
+   "title": "Celebrar el Lliure",
+   "url": "https://www.liceubarcelona.cat/ca/celebrar-el-lliure",
+   "need": [
+    "texto"
+   ],
+   "text": "Celebrar cinquanta anys del Teatre Lliure és celebrar una manera d’entendre la cultura com a servei públic, com a lloc de trobada i de llibertat.",
+   "rung": "regla de sala",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "diba_bibliotecas:agendabiblioteques435648262",
+   "source": "diba_bibliotecas",
+   "title": "Club de lectura de llengua catalana (Nivell bàsic)",
+   "url": "https://bibliotecavirtual.diba.cat/detall-esdeveniment/-/contingut/346826/club-de-lectura-de-llengua-catalana-nivell-b%C3%A0sic-",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "opendatabcn_agenda:99400725823",
+   "source": "opendatabcn_agenda",
+   "title": "VIII Cantada de nadales a la Barceloneta",
+   "url": "https://www.barcelona.cat/nadal/ca",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "no_es_del_acto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_conciertos_club:830fd940b7d3b3faf517263e",
+   "source": "web_conciertos_club",
+   "title": "Coldplay vs. Imagine Dragons. Candlelight",
+   "url": "https://feverup.com/m/394591",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Desde las baladas emotivas de Coldplay hasta los himnos de Imagine Dragons, vive dos de las bandas más queridas del mundo reunidas en un concierto extraordinario. Escucha favoritas como Viva La Vida, Fix You, Believer y Demons en una atmósfera sobrecogedora a la luz de las velas.",
+   "rung": "schema.org",
+   "image": "https://applications-media.feverup.com/image/upload/f_auto,ar_15:8,c_fill/fever2/plan/photo/53777c04-1157-11f0-bc63-0ee885ccc32f.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_espai_texas:af761e91a98ca8ccdd711855",
+   "source": "venue_ia_espai_texas",
+   "title": "Rita",
+   "url": "https://espaitexas.cat/teatre/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "https://espaitexas.cat/wp-content/uploads/2026/07/22-600x600.png",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_ia_upload:6475b64c9a8cca56136422cc",
+   "source": "venue_ia_upload",
+   "title": "Rancore",
+   "url": "https://sala-upload.com/conciertos/rancore-primavera-tours-barcelona/",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dart_festival:3ddab7dcb7ee70bbcc3e964a",
+   "source": "venue_dart_festival",
+   "title": "Ai Weiwei's Turandot",
+   "url": "https://www.codetickets.com/portal/festivaldart/online/37956",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ticketmaster_es:eb7e6e9a454f7eb8b69986a7",
+   "source": "venue_ticketmaster_es",
+   "title": "Mico - In:between Tour",
+   "url": "https://www.ticketmaster.es/event/mico-inbetween-tour-entradas/566939805",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_401"
+  },
+  {
+   "key": "venue_ia_upload:d12531eeb2f7f7737c51d5de",
+   "source": "venue_ia_upload",
+   "title": "Chavalada Sound presenta: VITTARA",
+   "url": "https://sala-upload.com/conciertos/chavalada-sound-vittara-upload-barcelona-2027/",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_poblenou_urban_district:efa9de0115b8d6d016772765",
+   "source": "venue_poblenou_urban_district",
+   "title": "Stamina Run Loop 5K/10K",
+   "url": "https://poblenouurbandistrict.com/es/agenda/stamina-run-loop-5k-10k/2026-12-19/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_403"
+  },
+  {
+   "key": "web_conciertos_club:69792b8e3b5fe6c86912b3d6",
+   "source": "web_conciertos_club",
+   "title": "Tributo a Joan Manuel Serrat. Candlelight",
+   "url": "https://feverup.com/m/254810",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Vive la música más icónica de Joan Manuel Serrat bajo una nueva luz en Reial Cercle Artístic de Barcelona. Rodeado del cálido brillo de miles de velas, un cuarteto de cuerda da vida a música inolvidable de Programa Candlelight: Tributo a Joan Manuel SerratTu Nombre me sabe a hierba, De Cartón Piedra, La Mujer que yo quiero en un concierto de 60 minutos.",
+   "rung": "schema.org",
+   "image": "https://applications-media.feverup.com/image/upload/f_auto,ar_15:8,c_fill/fever2/plan/photo/52c8b748-6862-11f0-b24e-028657a42e43.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ticketmaster_es:329649161c9c26364fbbca48",
+   "source": "venue_ticketmaster_es",
+   "title": "Haylen",
+   "url": "https://www.universe.com/events/haylen-tickets-3FX75Y?ref=ticketmaster",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_cccb:15b0bff8c4f4592fbf04a446",
+   "source": "web_cccb",
+   "title": "Colum McCann",
+   "url": "https://www.cccb.org/es/w/actividades/colum-mccann",
+   "need": [
+    "texto"
+   ],
+   "text": "En esta clase magistral, el novelista Colum McCann comparte sus consejos sobre el oficio de escribir con el periodista Àlex Vicente, en el marco del Congrés Internacional Vicenç Pagès Jordà i el seu temps.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_espai_texas:2bb91b9273fb38db14108365",
+   "source": "venue_ia_espai_texas",
+   "title": "LA Pols",
+   "url": "https://espaitexas.cat/teatre/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_ia_marula:48a30933b14dbbc585bb5203",
+   "source": "venue_ia_marula",
+   "title": "Darkomedia",
+   "url": "https://marulacafe.com/evento/darkomedia-3/",
+   "need": [
+    "texto"
+   ],
+   "text": "Darkomedia nace conceptualmente como respuesta a la grata necesidad de escuchar, filtrar y recolectar música desconocida, y a la inquietud exponencial por compartirla y generar reacciones. Los más de 15 años como dj residente de Salamandra (L’Hospitalet) han forjado sus sesiones a prueba de la ecléctica pista de baile de la sala, combinando global grooves (cumbia, reggae, rumba, brazil y latin) con un amplio espectro de géneros, que iban del rock y el ska a la electrónica de club. En su itinerario por diferentes locales de L’Hospitalet, Barcelona y su extrarradio, ha ido explotando su particular cajón de sastre sonoro, ya fuera colaborando en fiestas exclusivas de sonidos 60s (garage, surf, r’n’b, northern soul, boogaloo, jamaican roots…) o enfocando la pista hacia el 4/4 más discoide y house. En su concepto de ‘Una noche en Marula‘, el funk y disco vertebran una sesión llena de reminiscencias afro, matices tropicales y psicodelias bailables. ¡Sonido Discotropika!",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_upload:0221e428cba6f44a8e65b2ab",
+   "source": "venue_ia_upload",
+   "title": "Metall pels xuklis: Witchtower + VLAD",
+   "url": "https://sala-upload.com/conciertos/metall-pels-xuklis-witchtower-vlad/",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_eventbrite:c2f09883f4656ffcc3c4ab7d",
+   "source": "venue_eventbrite",
+   "title": "Hedonika pres: Relajadita [Open To Close] at Nitsa",
+   "url": "https://www.eventbrite.es/e/hedonika-pres-relajadita-open-to-close-at-nitsa-tickets-2004279632334",
+   "need": [
+    "cortada"
+   ],
+   "text": "HEDONIKA presents RELAJADITA — OPEN TO CLOSE This Christmas, HEDONIKA takes over Sala Apolo for a special night with RELAJADITA behind the decks from start to finish. One DJ. One dancefloor. All night long. No interruptions, no limits. Just pure energy, powerful beats and a journey through the night, driven by RELAJADITA's unique sound. Get ready for an intense, high-energy session where the music takes control and the dancefloor never stops. REL AJADITA — OPEN TO CLOSE Friday, December 25th Sala Apolo, Barcelona 00:30 – 06:00 All night long. All in.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_tradicionarius:863c1753546baee622013938",
+   "source": "venue_ia_tradicionarius",
+   "title": "Nadal a Quatrevents, d'autoedició per Els Quatrevents",
+   "url": "https://traddigital.tradicionarius.cat/traddigital/2026/tr%C3%A0d-tardor26",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "no_es_del_acto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_espai_texas:c2f20b99bb226e1cb573dff0",
+   "source": "venue_ia_espai_texas",
+   "title": "LA Pols",
+   "url": "https://espaitexas.cat/teatre/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_ia_disseny_hub:1b37dacfc824d855ae46dd67",
+   "source": "venue_ia_disseny_hub",
+   "title": "Club Llegim el Museu: Alta costura, indústria i construcció social",
+   "url": "https://www.dissenyhub.barcelona/ca/activitat/club-llegim-el-museu-alta-costura-industria-i-construccio-social",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_tradicionarius:9aee576b83c5ef2759d3ed14",
+   "source": "venue_ia_tradicionarius",
+   "title": "Francesc Marimon i Sílvia Raventós",
+   "url": "https://traddigital.tradicionarius.cat/traddigital/2026/tràd-tardor26/francesc-i-sílvia",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_0"
+  },
+  {
+   "key": "venue_sala_vol:c27bfb6c21b2b2bdef26c388",
+   "source": "venue_sala_vol",
+   "title": "Chavalada Sound presenta: Nepal Nepal",
+   "url": "https://salavol.com/agenda/nepal-nepal",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "“Volem fer música que sortiria al FIFA 12” diuen el Samu, el Pablo i el Juan. Amb influències que van des de Carolina Durante fins a LCD Soundsystem, les seves lletres reflecteixen les inquietuds dels joves d’avui. Els veurem dins del cicle Demo: Chavalada Sound.",
+   "rung": "regla de sala",
+   "image": "https://salavol.com/wp-content/uploads/2026/06/FOTO-NEPAL-NEPAL-2026-2027-scaled.jpeg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_razzmatazz:64ee5b67af3997d11c3767e5",
+   "source": "venue_ia_razzmatazz",
+   "title": "El Dirty InstaGirl Autumn",
+   "url": "https://www.salarazzmatazz.com/agenda/18-11-2026-el-dirty-instagirl-autumn/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_cccb:a6d38c8472e94aaa24bcf948",
+   "source": "web_cccb",
+   "title": "La luz",
+   "url": "https://www.cccb.org/es/w/actividades/la-luz",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dice:084da7334a402c52f205418d",
+   "source": "venue_dice",
+   "title": "Natalia Lacunza",
+   "url": "https://dice.fm/event/ryoo9y-natalia-lacunza-12th-feb-razzmatazz-barcelona-tickets",
+   "need": [
+    "cortada"
+   ],
+   "text": "¿Sabes qué? Hemos pensado tanto en Natalia Lacunza que ya no queríamos quedarnos con las ganas de verla en directo. Por eso, la navarra llega a Razzmatazz para poner el broche final a su gira de N2STAL5IA (2025), un trabajo donde ha empujado aún más su universo hacia un pop emocional, sofisticado y libre. Entre la electrónica delicada, los pulsos R&B y una vulnerabilidad que nunca cae en la fragilidad, se ha convertido en una voz capaz de convertir la intimidad en algo enorme. Melancolía y deseo, entre sintetizadores sutiles y letras que parecen escritas justo después de una revelación importante. En directo, esta sensibilidad se transforma en una experiencia magnética, pura euforia, pura sensibilidad. Disfruta de un 20% de descuento en todos los conciertos de B•Series 2027 si eres de imagin. Consulta condiciones de la promoción en la APP de imagin",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dice:e00189ead58505df75ae74cc",
+   "source": "venue_dice",
+   "title": "Cymatix Anniversary pres. Radioactive Man live",
+   "url": "https://dice.fm/event/dlge56-cymatix-anniversary-pres-radioactive-man-live-14th-nov-les-enfants-brillants-barcelona-tickets",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_ia_caixaforum:16256571fbbc6ba6d3669b40",
+   "source": "venue_ia_caixaforum",
+   "title": "Minari. Historia de mi familia",
+   "url": "https://caixaforum.org/ca/barcelona/p/minari.-historia-de-mi-familia-barcelona",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_403"
+  },
+  {
+   "key": "venue_palau_musica:3b046557131ddad167011b63",
+   "source": "venue_palau_musica",
+   "title": "Dmitri Smirnov & Joel Bardolet",
+   "url": "https://www.palaumusica.cat/ca/dmitri-smirnov-joel-bardolet_1623973",
+   "need": [
+    "texto"
+   ],
+   "text": "L. BERIO: Duos per a dos violins, “Tatjana” P. SZYMAŃSKI: A due, per a dos violins M. NYMAN: Yamamoto Perpetuo: Song A, con rubato, per a violí J. S. Bach: “Sarabanda i giga” de la Partita núm. 2 en Re menor, BWV 1004 (arranjament) G. SOLLIMA: Suitecase,“Wood”, per a dos violins J. AYATS ABEYÀ: 33 Duets L. BERIO: 6 Duos per a dos violins M. RÓZSA: “Lento assai” de la Sonata per a dos violins, op. 15a E. YSAŸE: Sonata per a dos violins J. S. BACH: Invencions, BWV 772-786",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_conciertos_club:3166c6716761c13b13e31b91",
+   "source": "web_conciertos_club",
+   "title": "Tributo a Joe Hisaishi. Candlelight",
+   "url": "https://feverup.com/m/322602",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Redescubre las conmovedoras composiciones de Joe Hisaishi, cuya música inolvidable ha dado vida a algunas de las historias más queridas del cine. Escucha melodías de El viaje de Chihiro, Mi vecino Totoro y más bajo el cálido resplandor de las velas.",
+   "rung": "schema.org",
+   "image": "https://applications-media.feverup.com/image/upload/f_auto,ar_15:8,c_fill/fever2/plan/photo/bff84246-1517-11f0-83d9-0a02a9351e82.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dice:781deb889eaca0bb2420dabb",
+   "source": "venue_dice",
+   "title": "Glossip",
+   "url": "https://dice.fm/event/aab9gv-glossip-26th-dec-heliogbal-barcelona-tickets",
+   "need": [
+    "cortada"
+   ],
+   "text": "\"GLOSSIP presenta GLOSSIP DICKTIONARY el seu primer EP de temes propis, una introducció al seu univers i llenguatge propi, on ens conviden a entrar a dins d’una conversa entre elles i van definint els mots únics que conformen el seu llenguatge. Les seves cançons, combinen el català i el castellà, i parteixen del R&B dels anys 90, transportant el concepte de girl group de l’època a l'actualitat. Lletres desenfadades, produccions atrevides i l’harmonització de les seves quatre veus com a alement distintiu, defineixen l’univers de GLOSSIP. Presenten el seu directe acompanyades d’una banda formada per bateria i teclats i una posada en escena carregada de personalitat per oferir un espectacle performàtic i multidisciplinari.\"",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_conciertos_club:441f67400abc628fc2801dab",
+   "source": "web_conciertos_club",
+   "title": "Coldplay vs. Imagine Dragons. Candlelight",
+   "url": "https://feverup.com/m/394591",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Desde las baladas emotivas de Coldplay hasta los himnos de Imagine Dragons, vive dos de las bandas más queridas del mundo reunidas en un concierto extraordinario. Escucha favoritas como Viva La Vida, Fix You, Believer y Demons en una atmósfera sobrecogedora a la luz de las velas.",
+   "rung": "schema.org",
+   "image": "https://applications-media.feverup.com/image/upload/f_auto,ar_15:8,c_fill/fever2/plan/photo/53777c04-1157-11f0-bc63-0ee885ccc32f.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "web_cccb:d9b404e4af2f0de364c05da1",
+   "source": "web_cccb",
+   "title": "«Imaginar el fin», de Eudald Espluga",
+   "url": "https://www.cccb.org/es/w/actividades/imaginar-el-fin-de-eudald-espluga",
+   "need": [
+    "texto"
+   ],
+   "text": "Con la presencia del autor, Eudald Espluga, esta sesión estará dedicada a Imaginar la fi, un ensayo que analiza por qué el fin del mundo se ha convertido en nuestro horizonte cultural y político y cómo la imaginación apocalíptica puede actuar como un mecanismo de parálisis.\n\nVivimos rodeados de relatos sobre el colapso: la crisis climática, la catástrofe tecnológica, la guerra global, los búnkeres de lujo y los sueños de huida reservados a unos pocos. Pero, si somos capaces de imaginar el fin del mundo, ¿por qué nos cuesta tanto imaginar el fin del capitalismo?\n\nA partir de la teoría crítica, la filosofía y el análisis de la cultura contemporánea, Imaginar la fi cuestiona esta falsa alternativa y nos invita a pensar colectivamente qué futuros siguen siendo posibles.\n\nLejos tanto del fatalismo paralizador como de la fe salvadora en la tecnología, este acto propone entender el fin no como un colapso inevitable, sino como un espacio de disputa política, simbólica y compartida. Una conversación necesaria y profundamente actual para recuperar el futuro, imaginar alternativas y decidir cómo queremos vivir el tiempo que vendrá.\n\nVen a formar parte de una reflexión colectiva sobre el futuro antes de que otros lo imaginen por nosotros.\n\nEn caso de que se agoten las plazas, podrán solicitar su incorporación a la lista de espera dirigiéndose a [email protected] o llamando al 933 064 100.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_ateneu:c6dd0da065b0861003e5c645",
+   "source": "venue_ia_ateneu",
+   "title": "Seminari de Filosofia Moderna",
+   "url": "https://ateneubcn.cat/activitats/seminari-de-filosofia-moderna-22/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_ia_teatre_muntaner:e85b2e6a029dee036a03cc9f",
+   "source": "venue_ia_teatre_muntaner",
+   "title": "Traficante de Endorfinas",
+   "url": "https://teatremuntaner.com/ca/espectaculos/toni-cano-traficante-de-endorfinas/",
+   "need": [
+    "cortada"
+   ],
+   "text": "Algú va dir que si ets un xaval de barri les teves sortides en la vida són les que són, que ets carn de canó per al sovintejo de l’il·legal. Toni Cano va voler donar-li la raó al cunyat de torn que va asseverar tan afortunada afirmació, ell ho va tenir clar: si cal traficar que sigui amb cosa fina. Així que, fa anys va començar a viure al marge del sistema fent tripijocs amb dopamina, serotonina, oxitocines i especialitzar en l’humor de contraban, arribant a muntar una xarxa internacional de trànsit de endorfinas.\n\nVeuen a veure l’espectacle d’un còmic amb més de dues dècades sobre els escenaris, un xou per a desconnectar de la rutina i carregar piles a base de somriures, riures i riallades. Un planazo per al teu dissabte.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_centres_civics:2d37c8a7bd0fc1e41811c54e",
+   "source": "web_centres_civics",
+   "title": "El 19è Fòrum Fotogràfic Can Basté proposa retornar a les utopies",
+   "url": "https://ajuntament.barcelona.cat/centrescivics/ca/activitat/el-19e-forum-fotografic-can-baste-proposa-retornar-les-utopies",
+   "need": [
+    "texto"
+   ],
+   "text": "El CC Can Basté posa en marxa el 19è Fòrum Fotogràfic. Com cada dos anys, l'equipament de Nou Barris es converteix per uns dies en punt de trobada de professionals i amants de la fotografia. Sota el lema Retornar a les utopies, aquesta edició proposa recuperar la capacitat d'imaginar alternatives al present.La inauguració (24/11 - 19.30 h) donarà el tret de sortida a cinc dies",
+   "rung": "og:description",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_upload:1b3f6f9d6a17ec92f5135425",
+   "source": "venue_ia_upload",
+   "title": "Split Dogs",
+   "url": "https://sala-upload.com/conciertos/split-dogs-barcelona-upload-2026/",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "guiabcn:99400786138",
+   "source": "guiabcn",
+   "title": "Dia Internacional dels Drets dels Infants",
+   "url": "https://ajuntament.barcelona.cat/ccivics/vil.laurania",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ticketmaster_es:70b75e94a9ec9a9808ffd911",
+   "source": "venue_ticketmaster_es",
+   "title": "Massive Noise Collective",
+   "url": "https://www.universe.com/events/massive-noise-collective-tickets-P39TB8?ref=ticketmaster",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_eventbrite:fd432588bc6a7b5998427d00",
+   "source": "venue_eventbrite",
+   "title": "VIBRA en Barcelona · Mente, emociones y voluntad con Rudy Bianco, Ravi Ram y Jordi Canela",
+   "url": "https://www.eventbrite.es/e/entradas-vibra-en-barcelona-mente-emociones-y-voluntad-con-rudy-bianco-ravi-ram-y-jordi-canela-2003354505254",
+   "need": [
+    "texto"
+   ],
+   "text": "Una mañana en directo, con prácticas guiadas en la sala, en el Auditorio Kadora de Sarrià.",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_disseny_hub:be993d88b3846feea9343314",
+   "source": "venue_ia_disseny_hub",
+   "title": "Club Llegim el Museu: Alta costura, indústria i construcció social",
+   "url": "https://www.dissenyhub.barcelona/ca/activitat/club-llegim-el-museu-alta-costura-industria-i-construccio-social",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_liceu:b7a028a4a1c5b756c318b295",
+   "source": "venue_liceu",
+   "title": "Nott dirigeix 'La consagració de la primavera'",
+   "url": "https://www.liceubarcelona.cat/ca/nott-dirigeix-la-consagracio-de-la-primavera",
+   "need": [
+    "texto"
+   ],
+   "text": "“La música, aquest llenguatge universal, és la veu de la pau.” Amb aquestes paraules, Pau Casals va definir una convicció que va travessar tota la seva vida artística i humana. El Gran Teatre del Liceu li dedica aquest concert memorial, amb la direcció de Jonathan Nott, com a homenatge a una figura que va elevar la música a consciència moral i el gest artístic a compromís amb el món.\n\nCasals no va ser només un dels grans violoncel·listes del segle xx, sinó també una veu ètica d’abast universal. Exiliat per fidelitat als seus principis, va entendre la música com un acte de responsabilitat, capaç de preservar la dignitat humana fins i tot en els temps més foscos. El seu llegat transcendeix la interpretació: és una manera d’escoltar, de resistir i d’esperar.\n\nLa direcció de Jonathan Nott, reconeguda per la seva claredat intel·lectual i la seva intensitat expressiva, aporta a aquest concert una mirada que dialoga amb l’esperit de Casals: rigor, profunditat i una atenció extrema al sentit de cada obra. La música s’ofereix aquí no com a monument, sinó com a experiència viva, carregada de memòria i d’interpel·lació contemporània.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_palau_musica:5da34513c188d462bac5a7f8",
+   "source": "venue_palau_musica",
+   "title": "Polifonia - Converses al voltant del cant coral",
+   "url": "https://www.palaumusica.cat/ca/polifonia-converses-al-voltant-del-cant-coral_1647602",
+   "need": [
+    "texto"
+   ],
+   "text": "Amb POLIFONIA ens apropem a la riquesa del cant coral a Catalunya des del kilòmetre zero del Palau de la Música Catalana. La Sala d’Assaig de l’Orfeó Català, on jau la primera pedra del Palau, i d’on es ramifica el sentit fundacional de la casa: el cant coral i la centralitat de la seva pràctica artística i social. A través d’una sèrie de diàlegs conduïts pel periodista i divulgador Pere-Andreu Jariod, coneixerem de la mà dels mateixos protagonistes la mirada polièdrica que ens permet concloure que el cant coral està profundament arrelat a la cultura catalana i a la raó de ser, específicament, del Palau de la Música Catalana. En relació als mestres de cant: La tècnica vocal aplicada al cor: com es construeix una veu sana, flexible i integrada dins del grup coral. El treball pedagògic amb cantaires de diferents nivells i la relació entre tècnica i expressivitat. Els reptes actuals en la formació vocal. I pel que fa als pianistes acompanyants: El seu paper discret però alhora fonamental, tant en l’assaig com al concert. Al llarg de la conversa descobrirem quines qualitats ha de tenir, l’entesa amb el director o la directora, l’ajuda en l’afinació, el repertori.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_graf:256ccb4db6c973607801ca09",
+   "source": "web_graf",
+   "title": "Agustín Esteso",
+   "url": "https://www.alzuetagallery.com/exhibitions/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_espai_texas:163348ff4d329bcfdbe61976",
+   "source": "venue_ia_espai_texas",
+   "title": "Bona Nit, Poncelles",
+   "url": "https://espaitexas.cat/teatre/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_palau_musica:24ce9c57007421fead01d60a",
+   "source": "venue_palau_musica",
+   "title": "Barcelona Guitar Trio & Dance",
+   "url": "https://www.palaumusica.cat/ca/barcelona-guitar-trio-dance_1018227",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "https://www.palaumusica.cat/images/980625/facebook.webp",
+   "status": "ok"
+  },
+  {
+   "key": "diba_bibliotecas:agendabiblioteques461928768",
+   "source": "diba_bibliotecas",
+   "title": "Ruta Francesc Boix pel Poble-sec",
+   "url": "https://bibliotecavirtual.diba.cat/detall-esdeveniment/-/contingut/347008/agenda-xerrada-tra%C3%A7os-d-una-dona-rosa-boix-la-dibuixant-oblidada-",
+   "need": [
+    "texto"
+   ],
+   "text": "Xerrada i itinerari a càrrec dels membres de l'Associació Francesc Boix - Memòria Històrica.\n\nLloc de trobada: Pati de la Biblioteca El Poble-sec – Francesc Boix (carrer Blai, 34)\n\nDins del cicle d'activitats 25è aniversari de la Biblioteca El Poble-sec - Francesc Boix.\n\nLa Biblioteca El Poble-sec - Francesc Boix i l'Associació Francesc Boix - Memòria Històrica organitzen una programació d'actes per celebrar el 25è aniversari de la Biblioteca Francesc Boix, que es va inaugurar el 15 de setembre de 2001.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dice:bcb8d2cbd3f303529485f487",
+   "source": "venue_dice",
+   "title": "CHURROS CON CHOCOLATE - Navidad vol.2",
+   "url": "https://dice.fm/event/dkd72e-churros-con-chocolate-navidad-vol2-27th-dec-sala-apolo-barcelona-tickets",
+   "need": [
+    "cortada"
+   ],
+   "text": "**¡LA ENTRADA GENERAL INCLUYE UNA CONSUMICIÓN!** El mejor ambiente de la ciudad, una selección musical única donde lo bailamos absolutamente todo y los shows más variados que te puedas encontrar. ¡No te pierdas la última fiesta del año! Todas las salas de Apolo a tu disposición para que puedas ir de arriba a abajo: SALA PRINCIPAL: El petardeo, la verbena, los shows y las sorpresas que más te harán reír y disfrutar. LA 2: La mejor electrónica con la ANTI. Talento local, nacional e internacional en la sala de abajo de Apolo. LA 3: Empieza calentando motores en la sala RUMORE con una propuesta de acción interactiva muy divertida para prepararte bien de todo lo que viene después. Podrás llevarte consumiciones gratis en cada edición. CINC: Una sala diferente, con WC y barra propios, zona de descanso y buen acompañamiento: Karaoke entre amigxs, djsets y otro ambiente totalmente diferente.",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_graf:dda3f6d6b0e71d660bb2ef9b",
+   "source": "web_graf",
+   "title": "Foudre / Lightning. Nicolas Daubanes",
+   "url": "https://graf.cat/events/event/foundre-lightning-nicolas-daubanes-opening/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_apolo:1d0b250576029aa04a9166e8",
+   "source": "venue_sala_apolo",
+   "title": "Ypnosi",
+   "url": "https://www.sala-apolo.com/es/evento/ypnosi-20270213-7668",
+   "need": [
+    "cortada"
+   ],
+   "text": "Ypnosi es una banda irreverente y excéntrica que irrumpe con fuerza para redefinir el rock y reconectarlo con su generación. Con un sonido que mezcla indie rock y referencias que van de The Rolling Stones a Pau Riba, construyen un universo tragicómico entre lo absurdo y lo profundo. Llegan a La (2) de Apolo el 5 de marzo, dentro del ciclo Conservas Bello, con un nuevo disco autoproducido y grabado en una antigua nevera industrial en Gràcia, que desprende una energía cruda y genuina. En directo, Ypnosi es pura intensidad: un espectáculo potente, sorprendente y visualmente único que va más allá de la música.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_tradicionarius:564501062b2478774b9ca405",
+   "source": "venue_ia_tradicionarius",
+   "title": "El Senglar Rialler - Mehmet Polat Quartet",
+   "url": "https://traddigital.tradicionarius.cat/traddigital/2026/tràd-tardor26/mehmet-polat",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_0"
+  },
+  {
+   "key": "venue_ia_razzmatazz:d5310571d16ae77c0afcd9fc",
+   "source": "venue_ia_razzmatazz",
+   "title": "La Electrónica",
+   "url": "https://www.salarazzmatazz.com/agenda/12-11-2026-la-electronica/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_balana:703b1f161281ea469d4c8762",
+   "source": "venue_ia_balana",
+   "title": "Christian Löffler",
+   "url": "https://www.balanaenviu.com/espectaculo/christian-loeffler",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "https://pro-balana-laravel.s3.amazonaws.com/uploads/shows/d96964ea4c03162efa9c542c9bcd5bd7.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_espai_texas:9fe6e73c23650537627d822a",
+   "source": "venue_ia_espai_texas",
+   "title": "Bona Nit, Poncelles",
+   "url": "https://espaitexas.cat/teatre/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "web_graf:813aaa5207d9379fc2f98457",
+   "source": "web_graf",
+   "title": "El jabón, etc",
+   "url": "https://graf.cat/events/event/el-jabon-etc-opening/",
+   "need": [
+    "texto"
+   ],
+   "text": "Aquesta exposició reuneix 16 artistes al voltant d'un objecte senzill i ple de possibilitats: el sabó. Quotidià i personal, es converteix en punt de trobada per explorar qüestions relacionades amb el cos, la matèria, la higiene, la cura, el desig, la transformació i els rituals de la vida quotidiana. Presentada simultàniament a les dues seus de Chiquita Room, Barcelona i Brusel·les, estableix un diàleg entre tots dos espais i revela una afinitat compartida entre artistes diversos. A través de llenguatges diferents, les obres desborden la idea del sabó i el converteixen en matèria artística, símbol, record i objecte de reflexió.",
+   "rung": "og:description",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_conciertos_club:24cb0acc66d210c2c5dbeb5d",
+   "source": "web_conciertos_club",
+   "title": "Tributo a Joan Manuel Serrat. Candlelight",
+   "url": "https://feverup.com/m/254810",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Vive la música más icónica de Joan Manuel Serrat bajo una nueva luz en Reial Cercle Artístic de Barcelona. Rodeado del cálido brillo de miles de velas, un cuarteto de cuerda da vida a música inolvidable de Programa Candlelight: Tributo a Joan Manuel SerratTu Nombre me sabe a hierba, De Cartón Piedra, La Mujer que yo quiero en un concierto de 60 minutos.",
+   "rung": "schema.org",
+   "image": "https://applications-media.feverup.com/image/upload/f_auto,ar_15:8,c_fill/fever2/plan/photo/52c8b748-6862-11f0-b24e-028657a42e43.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_poblenou_urban_district:b2f9e27f02f2d965a7369769",
+   "source": "venue_poblenou_urban_district",
+   "title": "Poblenou Open Night",
+   "url": "https://poblenouurbandistrict.com/es/agenda/poblenou-open-night-4/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_403"
+  },
+  {
+   "key": "venue_sala_vol:3b2c62accd87b643094f0100",
+   "source": "venue_sala_vol",
+   "title": "Oval presenta: leather.head",
+   "url": "https://salavol.com/agenda/oval-presenta-leather-head",
+   "need": [
+    "cortada"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_palau_musica:90b972a388579ae952e19f4c",
+   "source": "venue_palau_musica",
+   "title": "Barcelona Guitar Trio & Dance",
+   "url": "https://www.palaumusica.cat/ca/barcelona-guitar-trio-dance_1018227",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "https://www.palaumusica.cat/images/980625/facebook.webp",
+   "status": "ok"
+  },
+  {
+   "key": "web_conciertos_club:687def1d4ff834cf5d8f75ff",
+   "source": "web_conciertos_club",
+   "title": "Las Cuatro Estaciones de Vivaldi. Candlelight",
+   "url": "https://feverup.com/m/459120",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Adéntrate en el mundo de Vivaldi y descubre la pasión, el drama y la elegancia de la música barroca. Con algunas de sus composiciones más célebres, este concierto Candlelight te invita a vivir siglos de brillantez musical.",
+   "rung": "schema.org",
+   "image": "https://applications-media.feverup.com/image/upload/f_auto,ar_15:8,c_fill/fever2/plan/photo/3023a402-8786-11f1-8ac2-e6e07e228d68.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dice:34de3dd3bc8301b2dc349fe0",
+   "source": "venue_dice",
+   "title": "SOUNDIT: Joy Orbison, Aurora Halal, TRS, EYRA",
+   "url": "https://dice.fm/event/ry8rbr-soundit-joy-orbison-aurora-halal-trs-eyra-28th-nov-plaza-monumental-de-barcelona-barcelona-tickets",
+   "need": [
+    "cortada"
+   ],
+   "text": "Del techno psicodélico al UK bass, el 28 de noviembre volvemos con un evento que recorrerá algunos de los sonidos más influyentes de la música electrónica. \\- Joy Orbison: Desde finales de los 2000 ha construido uno de los lenguajes más reconocibles del Reino Unido. En el booth conecta garage, dubstep, house, jungle y UK funky, reflejando su visión amplia y más personal. \\- Aurora Halal: Conocida por sus live sets y sesiones de largo recorrido, desarrolla un sonido que transita entre techno psicodélico y texturas envolventes. Una aproximación intuitiva y abierta que combina intensidad, profundidad y movimiento continuo. \\- TRS: Inspirada por el breakbeat, el bass, el jungle, el IDM y el techno de Detroit, construye sesiones que conectan distintos momentos de la historia de la música de club. Una selección atenta a los pequeños detalles y las texturas contrastantes. \\- EYRA: Ha desarrollado una identidad musical difícil de encasillar, donde confluyen, house y dancehall que toman influencias del dembow, grime y footwork. En sus sesiones explora una cuidada gestión de la tensión y el espacio.",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_palau_musica:54526d99fbe616f8d401fb01",
+   "source": "venue_palau_musica",
+   "title": "Yulianna Avdeeva",
+   "url": "https://www.palaumusica.cat/ca/yulianna-avdeeva_1624083",
+   "need": [
+    "texto"
+   ],
+   "text": "J. S. Bach: Fantasia cromàtica i fuga en Re menor, BWV 903 L. van Beethoven: Fantasia, op. 77 L. van Beethoven: Sonata per a piano núm. 23, en Fa menor, op. 57, “Appassionata” M. Ravel: Pavane pour une infante défunt M. Ravel: Valses nobles et sentimentales M. Ravel: La valse",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "opendatabcn_agenda:99400790302",
+   "source": "opendatabcn_agenda",
+   "title": "Inauguració de l’exposició Santa Isabel d’ALUAP (Paula Bueso).",
+   "url": "https://www.barcelona.cat/palaualos/ca/",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_eventbrite:fabca87cfbcdc789adc8de8e",
+   "source": "venue_eventbrite",
+   "title": "Tuesday / Martes i Tech House DJ Set i Get",
+   "url": "https://www.eventbrite.com/e/tuesday-martes-i-tech-house-dj-set-i-get-free-pass-tickets-1993786213235",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_graf:97b0432dc73ebf9563a74a43",
+   "source": "web_graf",
+   "title": "Cosmos. Emilia Estrada, Samuel Sarmiento i Luis Renteria",
+   "url": "https://graf.cat/events/event/cosmos-emilia-estrada-samuel-sarmiento-i-luis-renteria/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dart_festival:3323358986a440a3e02be643",
+   "source": "venue_dart_festival",
+   "title": "War on Art",
+   "url": "https://www.codetickets.com/portal/festivaldart/online/37953",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_eventbrite:b84b162c995a7c6309c9fbe9",
+   "source": "venue_eventbrite",
+   "title": "Approach Anyone Anywhere",
+   "url": "https://www.eventbrite.es/e/approach-anyone-anywhere-tickets-2004602813979",
+   "need": [
+    "texto"
+   ],
+   "text": "A 90-minute street workshop in Barcelona: learn the basics of starting friendly conversations with strangers, then practise live with real-t",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_vol:21005f06821b5cdff254c68c",
+   "source": "venue_sala_vol",
+   "title": "Aie presenta: Orina + Syd dePalma",
+   "url": "https://salavol.com/agenda/aie-presenta-orina",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Amb només un EP i diversos temes autoeditats es van convertir en emblema de la música independent malaguenya amb autèntics himnes proletaris i costumistes. El 2025 van publicar el seu primer LP, Mea Culpa, amb un so mestís i esmolat. Una amenaça sonora, directa i incendiària.\n\nArtista, compositor, multiinstrumentista i productor nascut a Rubí amb arrels granadines. Amb el seu segon disc, “paris”, suposa es va consagrar artísticament, consolidant la seva exploració d’una sonoritat mutable on conviuen el pop experimental, la psicodèlia, el flamenc, el post-punk, el noise i l’electrònica contemporània.",
+   "rung": "regla de sala",
+   "image": "https://salavol.com/wp-content/uploads/2026/09/photo-output-e1793275684415.jpeg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_poblenou_urban_district:51a2a0204db79a4a471969b5",
+   "source": "venue_poblenou_urban_district",
+   "title": "Stamina Run Loop 5K/10K",
+   "url": "https://poblenouurbandistrict.com/es/agenda/stamina-run-loop-5k-10k/2026-12-05/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_403"
+  },
+  {
+   "key": "diba_bibliotecas:agendabiblioteques462918428",
+   "source": "diba_bibliotecas",
+   "title": "Contes a la mà. A la nit, contes sota el coixí",
+   "url": "https://bibliotecavirtual.diba.cat/detall-esdeveniment/-/contingut/3562036/agenda_contes_ma",
+   "need": [
+    "texto"
+   ],
+   "text": "Una sessió de contes per no tenir por de cap monstre, bruixa o fantasma amb contes de Chris Haughton o Bel Olid A càrrec de: Judith Navarro Adreçat a infants de 2 a 4 anys Cal inscripció prèvia a la Biblioteca, al 934080667 o b.barcelona.vtl@diba.cat, 15 dies abans.",
+   "rung": "og:description",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_poblenou_urban_district:0c42e09be57005f6965e16a5",
+   "source": "venue_poblenou_urban_district",
+   "title": "TNC: L’hostal de les tres càmelies de Merçé Rodoreda – Carme Portaceli",
+   "url": "https://poblenouurbandistrict.com/es/agenda/tnc-lhostal-de-les-tres-camelies-de-merce-rodoreda-carme-portaceli/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_403"
+  },
+  {
+   "key": "venue_poblenou_urban_district:20de57a3747736029c414d09",
+   "source": "venue_poblenou_urban_district",
+   "title": "Stamina Run Loop 5K/10K",
+   "url": "https://poblenouurbandistrict.com/es/agenda/stamina-run-loop-5k-10k/2026-11-14/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_403"
+  },
+  {
+   "key": "venue_ia_parallel_62:3fc3068e06813ce990cbac51",
+   "source": "venue_ia_parallel_62",
+   "title": "RY X",
+   "url": "https://paral-lel62.cat/wp-admin/admin-ajax.php?action=alm_get_posts&post_type=event&posts_per_page=200&lang=ca&meta_key=cmb_event_date&meta_value=1794528000&meta_compare=%3E&orderby=meta_value_num&order=ASC",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_liceu:e7383e91cdfef2cebce17da7",
+   "source": "venue_liceu",
+   "title": "Schiava e Regina",
+   "url": "https://www.liceubarcelona.cat/ca/schiava-regina",
+   "need": [
+    "texto"
+   ],
+   "text": "“Aquell que té un perquè per viure, pot suportar gairebé qualsevol com”\n\nFriedrich Nietzsche",
+   "rung": "regla de sala",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_cccb:5690773fcb92e83f3c5e689e",
+   "source": "web_cccb",
+   "title": "El ojo",
+   "url": "https://www.cccb.org/es/w/actividades/el-ojo",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "diba_bibliotecas:agendabiblioteques435648537",
+   "source": "diba_bibliotecas",
+   "title": "Club de lectura a mida. Literatura i Arquitectura",
+   "url": "https://bibliotecavirtual.diba.cat/detall-esdeveniment/-/contingut/346826/club-de-lectura-a-mida.-literatura-coreana",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_teatre_muntaner:b0f99cadfb76544e5756ae25",
+   "source": "venue_ia_teatre_muntaner",
+   "title": "Pablo Picotto - 25 Años de Humor.",
+   "url": "https://teatremuntaner.com/ca/espectaculos/25-anos-de-humor-quien-te-conoce/",
+   "need": [
+    "cortada"
+   ],
+   "text": "Un nou espectacle on, després de 25 anys de comèdia, Pablo Picotto ens compta, amb l’humor que el caracteritza, com va descobrir la comèdia, fent un repàs de la seva vida en els escenaris i, passant, per alguns dels seus personatges més estimats i, per què no, a alguna reflexió sobre la vida. Un espectacle per a gaudir i divertir, per a emocionar amb el passat i pensar cap endavant.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_graf:ef8d01fb45f2ad9488987c7d",
+   "source": "web_graf",
+   "title": "Anatomy of an Oyster. Rita Puigserra",
+   "url": "https://graf.cat/events/event/anatomy-of-an-oyster-rita-puigserra/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_centres_civics:18e49ce8f62db7e519a2ee6b",
+   "source": "web_centres_civics",
+   "title": "Documental del mes: Numakage public pool",
+   "url": "https://ajuntament.barcelona.cat/centrescivics/ca/activitat/documental-del-mes-numakage-public-pool",
+   "need": [
+    "texto"
+   ],
+   "text": "Durant més de cinquanta anys, la piscina de Numakage, al Japó, ha estat un petit oceà per a un barri sense mar. A l'estiu, hi coincideixen infants, famílies, gent gran i homes que hi busquen alguna cosa més que un lloc on nedar. Per a uns és un espai de lleure; per a d'altres, un punt de trobada discret entre homes gais, en una societat on l’homosexualitat encara incomoda.Tot",
+   "rung": "og:description",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "diba_bibliotecas:agendabiblioteques461112229",
+   "source": "diba_bibliotecas",
+   "title": "EstasON. Experimentem amb l’aerodinàmica",
+   "url": "https://bibliotecavirtual.diba.cat/detall-esdeveniment/-/contingut/346756/estason-experimentem-aerodinamica",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Aprendrem el concepte de l'aerodinàmica a través de diferents exemples com els avions o els ocells i crearem el nostre propi avió perfecte aerodinàmicament. Finalment, construirem una maqueta amb un ventilador i un tub on els infants, a través de diferents tipus de material, hauran de crear una maqueta que voli dins del tub d'aire. Per a infants de 6 a 8 anys.",
+   "rung": "cuerpo",
+   "image": "https://bibliotecavirtual.diba.cat/documents/346756/452295076/estas+on+petits+_2026.png/3bf7f687-822b-6f81-f641-109e87b5bd1f?t=1785335605585",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_marula:46bb370c4a0ecdf9cb71b2e6",
+   "source": "venue_ia_marula",
+   "title": "Muv Jam Impro Con Señas",
+   "url": "https://marulacafe.com/evento/muv-jam-impro-con-senas-3/",
+   "need": [
+    "texto"
+   ],
+   "text": "MUV es una banda de Barcelona que propone un espectáculo de música 100% improvisada, dirigida en tiempo real a través del lenguaje de ritmo e improvisación por señas. Fusiona groove, funk y una amplia diversidad de géneros para crear una experiencia potente, dinámica e interactiva con el público. Cada show es único, cargado de sorpresa, baile y frescura. —– MUV és una banda de Barcelona que proposa un espectacle de música 100% improvisada, dirigida en temps real a través del llenguatge de ritme i improvisació per senyals. Fusiona groove, funk i una àmplia diversitat de gèneres per crear una experiència potent, dinàmica i interactiva amb el públic. Cada concert és únic, carregat de sorpresa, ball i frescor.",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dice:902a8978fe800a65775cd7fe",
+   "source": "venue_dice",
+   "title": "Cymatix pres. DC Salas live",
+   "url": "https://dice.fm/event/5woq9k-cymatix-pres-dc-salas-live-11th-dec-les-enfants-brillants-barcelona-tickets",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_ia_documenta:bead41ebb1ecc060d5f88524",
+   "source": "venue_ia_documenta",
+   "title": "Presentació «Els 7 pecats capitals, o no?», de Jaume Torrent",
+   "url": "https://www.documenta-bcn.com/event/1828/presentacio-els-7-pecats-capitals-o-no-de-jaume-torrent",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_sala_vol:7af0339667a0a03af7b13264",
+   "source": "venue_sala_vol",
+   "title": "Heavenphetamine",
+   "url": "https://salavol.com/agenda/heavenphetamine",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Ens visita aquest duet japonès, establert a Tbilisi (Geòrgia), que fa psicodèlia hipnòtica i ballable: pulsació krautrock, tensió post-punk i boira àcida, construïda en directe a partir de sintetitzadors, bateria i dues veus. (Foto d’Yuriy Milchak)",
+   "rung": "regla de sala",
+   "image": "https://salavol.com/wp-content/uploads/2026/09/YURI1320-scaled-e1793898342696.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_poblenou_urban_district:c6e1d46a794efc3aab584853",
+   "source": "venue_poblenou_urban_district",
+   "title": "Stamina Run Loop 5K/10K",
+   "url": "https://poblenouurbandistrict.com/es/agenda/stamina-run-loop-5k-10k/2027-01-02/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_403"
+  },
+  {
+   "key": "venue_sala_apolo:df2c268fe590c058c8c3d92d",
+   "source": "venue_sala_apolo",
+   "title": "Ypnosi",
+   "url": "https://www.sala-apolo.com/es/evento/ypnosi-20270305-7668",
+   "need": [
+    "cortada"
+   ],
+   "text": "Ypnosi es una banda irreverente y excéntrica que irrumpe con fuerza para redefinir el rock y reconectarlo con su generación. Con un sonido que mezcla indie rock y referencias que van de The Rolling Stones a Pau Riba, construyen un universo tragicómico entre lo absurdo y lo profundo. Llegan a La (2) de Apolo el 5 de marzo, dentro del ciclo Conservas Bello, con un nuevo disco autoproducido y grabado en una antigua nevera industrial en Gràcia, que desprende una energía cruda y genuina. En directo, Ypnosi es pura intensidad: un espectáculo potente, sorprendente y visualmente único que va más allá de la música.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_liceu:84736dc3ffe152c06fc575be",
+   "source": "venue_liceu",
+   "title": "El conte de Nadal de Charles Dickens",
+   "url": "https://www.liceubarcelona.cat/ca/conte-nadal-charles-dickens",
+   "need": [
+    "texto"
+   ],
+   "text": "El conte de Nadal (A Christmas Carol) de Charles Dickens, publicat originalment en anglès l’any 1843, narra la història d’un home avar, egoista i ple de cicatrius aparentment irreversibles (Mr. Ebenezer Scrooge) i la seva conversió després d’una sèrie de visites de fantasmes durant la nit de Nadal. Escrita en plena època victoriana i amb un sentit melangiós cap al passat, el Nadal i els valors de fer pinya contra la cobejança, va tenir una enorme popularitat.\n\nAmb la idea de mostrar els matisos d’aquest magistral text de Dickens, Albert Guinovart ens regala una partitura bellíssima, sensible i plena de contrastos. Una música al servei de les paraules que dibuixa tots els personatges de la narració. Dinamitzant l’acció musical, els dibuixos de sorra de Borja González li donen un punt encara més poètic. Sobre una taula de llum artesanal i en total sincronia amb la música i el text, va modelant la il·lustració amb sorra per evocar les diverses escenes i els diversos personatges de la narració. VEUS – Cor Infantil Amics de la Unió, juntament amb l’Orquestra del Gran Teatre del Liceu ofereix un clàssic del nostre Nadal: art, delicadesa i precisió!\n\nEls centres escolars trobareu tota l'oferta educativa del Gran Teatre del Liceu a la plataforma laCultivadora, des d'on podreu també gestionar les reserves i pagaments.\n\nEl taller familiar previ a la funció és gratuït per els abonats i per la resta de públic té un cost de 3€.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dart_festival:aa419674de772e9de9c6e974",
+   "source": "venue_dart_festival",
+   "title": "Gracias Botero + Botero",
+   "url": "https://www.codetickets.com/portal/festivaldart/online/37952",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_cccb:15d7a7937ee107397d2d0b3e",
+   "source": "web_cccb",
+   "title": "La mano",
+   "url": "https://www.cccb.org/es/w/actividades/la-mano",
+   "need": [
+    "texto"
+   ],
+   "text": "El primer programa de los 25 años de Xcèntric pone en diálogo la pintura y el cine: pintores cineastas, cineastas pintores, artistas que convierten la imagen en un espacio de contacto entre dos medios. La mirada deja paso a la mano, al gesto, a la materia que se transforma sobre la superficie del film. Entre la inmovilidad de la pintura y el movimiento del cine se abre un territorio común, donde pintar también es hacer que aparezca el tiempo.\n\nLa sesión se abre con Curso de pintura rápida para principiantes, de Elena Duque, una performance original que plantea precisamente esa tensión entre la imagen pictórica y la imagen en movimiento. Una exploración que también atraviesa las piezas de Au commencement, de Sarkis, donde el resultado final de la pintura queda desplazado en favor del propio acto de pintar. La pintura aparece indisociable del cuerpo que la produce y sometida a una duración, a un tiempo de ejecución que el cine invisibiliza. A continuación, en Pintura 62-64, del artista leridano Ton Sirera, la pintura es filmada en pleno proceso de transformación: impacta contra la tela, gotea, se mezcla y funde unos colores con otros. La materia aparece en estado fluido, como una forma aún por fijar.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_eventbrite:54bf217775231a284ea79692",
+   "source": "venue_eventbrite",
+   "title": "Soul Market + Tech House Party + Wellness activities 14 y 15 de Nov (FREE)",
+   "url": "https://www.eventbrite.es/e/soul-market-tech-house-party-wellness-activities-14-y-15-de-nov-free-tickets-2003607174996",
+   "need": [
+    "texto"
+   ],
+   "text": "Get ready to vibe with soulful tunes and cool brands, amazing activities, sweet tunes of Soul Market!",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_poblenou_urban_district:c31cf1e1734ce3320123faf9",
+   "source": "venue_poblenou_urban_district",
+   "title": "Palo Alto: Exposició Món Gitano 1962-1963_Colita",
+   "url": "https://poblenouurbandistrict.com/es/agenda/palo-alto-exposicio-mon-gitano-1962-1963_colita/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_403"
+  },
+  {
+   "key": "venue_palau_musica:c8272641c15cd32138dd93f4",
+   "source": "venue_palau_musica",
+   "title": "Barcelona Guitar Trio & Dance",
+   "url": "https://www.palaumusica.cat/ca/barcelona-guitar-trio-dance_1018227",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "https://www.palaumusica.cat/images/980625/facebook.webp",
+   "status": "ok"
+  },
+  {
+   "key": "venue_palau_musica:b01c2765b366ef971eab3dcf",
+   "source": "venue_palau_musica",
+   "title": "DJ Symphonic Latino",
+   "url": "https://www.palaumusica.cat/ca/dj-symphonic-latino_1738752",
+   "need": [
+    "texto"
+   ],
+   "text": "DAVID BISBAL: Ave María MANÁ: Clavado en un bar MAGO DE ÖZ: Fiesta pagana NINO BRAVO: Libre, Un beso y una flor RAPHAEL: Mi gran noche LUIS FONSI: Despacito FARRUKO: Pepas ENRIQUE IGLESIAS: Bailando ALEX UBAGO: Sin miedo a nada DUO DINÁMICO: Resistiré BETH: Dime RAFFAELLA CARRÀ: Hay que venir al sur, Pedro REGGAETON MEDLEY: El perdón, Danza kuduro, NUEVAYoL DON OMAR: Dale don dale, Dile DADDY YANKEE: Gasolina, Lo que pasó pasó, Ella me levantó LATINO MEDLEY: El tiburón, Yo quiero bailar, OBK GIGI D’AGOSTINO: L’amour tojours RICCHI E POVERI: Sarà perché ti amo VILLAGE PEOPLE: YMCA PONT AERI: Flying free",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "guiabcn:99400786923",
+   "source": "guiabcn",
+   "title": "Iceberg",
+   "url": "https://ajuntament.barcelona.cat/ccivics/elbesosielmaresme",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dart_festival:b3c9f488326926a73232f9bf",
+   "source": "venue_dart_festival",
+   "title": "Out of the Picture (VOSC)",
+   "url": "https://www.codetickets.com/portal/festivaldart/online/36855",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_eventbrite:9eade7596ce9431632cd1876",
+   "source": "venue_eventbrite",
+   "title": "Concierto Piano solo La Famille II",
+   "url": "https://www.eventbrite.com/e/entradas-concierto-piano-solo-la-famille-ii-2003160389649",
+   "need": [
+    "texto"
+   ],
+   "text": "Primer concierto en directo del álbum de piano solo \"La Famille\" de Philippe Jochaud, en el Teatre Més Petit del Món, en Gràcia.",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_vol:46924db8401ff9d0b50617ea",
+   "source": "venue_sala_vol",
+   "title": "Holywater",
+   "url": "https://salavol.com/agenda/holywater",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Van néixer a Lugo al 1998. Amb els anys, i discos com Tranquility (2008), The Path to Follow (2010) i Wasteland (2012), van anar construint una identitat pròpia dins el rock alternatiu estatal. Després de 7 anys sense publicar res, han tornat amb Open chord i els podrem gaudir a VOL.",
+   "rung": "regla de sala",
+   "image": "https://salavol.com/wp-content/uploads/2026/10/Foto-Promo-Vertical-scaled-e1792495794113.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_apolo:d43c811c1116fa44caab09a7",
+   "source": "venue_sala_apolo",
+   "title": "GUARRES! Temporada 3 - Capítulo 6",
+   "url": "https://www.sala-apolo.com/es/evento/guarres-temporada3-cap%C3%ADtol6-20261230-7433",
+   "need": [
+    "cortada"
+   ],
+   "text": "Guarres! y su podcast se han consolidado como uno de los fenómenos más disruptivos de la actualidad, conquistando las redes y pltaformas digitales con una propuesta que mezcla humor, educación sexual y una irreverecia sin precedentes. A través de la unión de tres perfiles tan opuestos como magnéticos Gina Bashina, Luz Phallus y Consol Adó, el proyecto ha conseguido una conexión masiva con miles de seguidores, rompiendo la rigidez de los discursos convencionales y creando un espacio libre de complejos que ya es referente para todas las generaciones.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_mnac:74336fe859b5c55623925e04",
+   "source": "venue_ia_mnac",
+   "title": "Taller: Animales y pequeñas bestias",
+   "url": "https://www.museunacional.cat/es/actividades/taller-animales-y-pequenas-bestias-2",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "guiabcn:99400679131",
+   "source": "guiabcn",
+   "title": "Patis escolars oberts al barri - Escola Pau Casals",
+   "url": "https://ajuntament.barcelona.cat/educacio/ca/patis-escolars-oberts",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "https://ajuntament.barcelona.cat/educacio/sites/default/files/styles/carousel/public/2021-11/51314095617_8da1eec762_o_0.jpg?itok=jHjq5R9_",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_ia_espai_texas:fdbf371c38bd1273cd87ae8e",
+   "source": "venue_ia_espai_texas",
+   "title": "The Human Scale",
+   "url": "https://espaitexas.cat/cartellera-cinema/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "https://espaitexas.cat/wp-content/uploads/2026/09/the-human-scale-artec-600x849.png",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_documenta:6ad4732c4bea3727ccbc5c30",
+   "source": "venue_ia_documenta",
+   "title": "Presentació «Rèquiem per Sherlock Holmes», de Sylvia Lagarda",
+   "url": "https://www.documenta-bcn.com/event/1829/presentacio-requiem-per-sherlock-holmes-de-sylvia-lagarda",
+   "need": [
+    "cortada"
+   ],
+   "text": "",
+   "rung": "tambien_cortado",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_fundacio_brossa:275318280116b0560b5d2a2b",
+   "source": "venue_ia_fundacio_brossa",
+   "title": "Las devociones (live set)",
+   "url": "https://fundaciojoanbrossa.cat/arxiu-arts-en-viu/las-devociones-live-set/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_graf:f6059ec4d0fc80c0ce493036",
+   "source": "web_graf",
+   "title": "Zarya Austin-Fell",
+   "url": "https://www.alzuetagallery.com/exhibitions/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "guiabcn:99400784396",
+   "source": "guiabcn",
+   "title": "Taller 'Escriu i comparteix les teves vivències'",
+   "url": "https://ajuntament.barcelona.cat/horta-guinardo/cggbaixguinardo/ca",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "no_es_del_acto",
+   "image": "https://ajuntament.barcelona.cat/horta-guinardo/sites/default/files/styles/facebook/public/default_images/horta-guinardo-600x315_0.jpg?itok=H7buYwE5",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_tradicionarius:538a2cfc382ac8f4a7a5af8f",
+   "source": "venue_ia_tradicionarius",
+   "title": "Núria Balcells i Rocco Papia",
+   "url": "https://traddigital.tradicionarius.cat/traddigital/2026/tràd-tardor26/núria-i-rocco",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_0"
+  },
+  {
+   "key": "web_conciertos_club:c3f9e66713937403197d47bd",
+   "source": "web_conciertos_club",
+   "title": "Noches Románticas: Chopin y Beethoven",
+   "url": "https://feverup.com/m/503876",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "⭐ Celebra la música del Romanticismo con un concierto que homenajea a Chopin y Beethoven en la Casa Museo Núria Pla de Barcelona. Qué vas a disfrutar 🎹 Interpretación de un Trío para piano de Beethoven por el Trío OXES (piano, violín y violonchelo). 🎻 Sonata para piano y violonchelo y Balada para violín y piano de Chopin. 🏛️ Un recorrido musical en un entorno íntimo y único, rodeado de la colección de muebles antiguos del museo. 💬 Explicación de cada pieza para comprender mejor la música y la intención de los compositores. Información 📅 Fecha: 21 de noviembre de 2026 🕒 Horario: 19:30 h – 21:15 h 📍 Lugar: Casa Museo Núria Pla ♿Espacio accesible a silla de ruedas y adaptado a invitados con movilidad reducida. Descripción Sumérgete en la intensidad y expresividad de la música del Romanticismo con el Trío OXES, compuesto por Claudio Ordóñez, Aitor Canales y Eduard Marías. Disfruta de un Trío para piano de Beethoven y de obras de Chopin, incluyendo una sonata para piano y violonchelo y una balada para violín y piano. Cada pieza se presentará y explicará para que comprendas mejor la emoción y el contexto detrás de la música. Al finalizar, tendrás acceso a la colección de muebles antiguos de la Casa Museo Núria Pla y podrás realizar una visita guiada gratuita durante el horario de apertura del museo. ¡Consigue ya tus entradas!",
+   "rung": "schema.org",
+   "image": "https://applications-media.feverup.com/image/upload/f_auto,ar_15:8,c_fill/fever2/plan/photo/df7fc77e-c471-11f0-b902-c612611a0955.jpeg",
+   "status": "ok"
+  },
+  {
+   "key": "guiabcn:99400786220",
+   "source": "guiabcn",
+   "title": "F. de Luiggi: El musical deluxe",
+   "url": "https://ajuntament.barcelona.cat/ccivics/drassanes",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_apolo:e8fad024d355a2c0d528db03",
+   "source": "venue_sala_apolo",
+   "title": "Simply The Best",
+   "url": "https://www.sala-apolo.com/es/evento/simply-the-best-20270112-7493",
+   "need": [
+    "cortada"
+   ],
+   "text": "Tras ser su mayor influencia musical desde la infancia y, unos años después, ganar el programa de televisión \"Factor X Portugal\", la cantante Kika Cardoso decidió en 2019 crear un homenaje a su diva, Tina Turner. SIMPLY THE BEST ha estado de gira constante desde 2019 y ya ha rendido homenaje a la Reina del Rock en los principales escenarios del norte y el sur de Portugal continental, las Islas Azores y la isla de Madeira. En casinos, teatros, auditorios, festivales y diversos eventos. El 23 de enero de 2026, SIMPLY THE BEST dio su primer paso hacia la internacionalización, actuando en el Teatro López de Ayala de Badajoz, España, ante un público abarrotado, cantando y bailando al son de los grandes clásicos de Tina Turner.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_deskomunal:94a5dcc5f7b7c165e2b145cc",
+   "source": "venue_ia_deskomunal",
+   "title": "Última Volta: Santo Machango + Raydibaum",
+   "url": "https://ladeskomunal.coop/agenda/ultima-volta-santo-machango-raydibaum/",
+   "need": [
+    "cortada"
+   ],
+   "text": "",
+   "rung": "no_mejora",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_luz_de_gas:dd0291b647bf6a85201cd6be",
+   "source": "venue_ia_luz_de_gas",
+   "title": "Guille Toledano",
+   "url": "https://luzdegas.com/es/evento/guille-toledano/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_teatre_muntaner:7aad73960557f874a36c4f7f",
+   "source": "venue_ia_teatre_muntaner",
+   "title": "Como pasar de los 60 y no morir en el intento",
+   "url": "https://teatremuntaner.com/ca/espectaculos/como-pasar-de-los-60-sin-morir-en-el-intento/",
+   "need": [
+    "cortada"
+   ],
+   "text": "L’espectacle d’Albert Boira et convida a riure, reflexionar i gaudir mentre explora amb humor les etapes de la vida.\n\nDes d’aquest primer moment en què algú et parla de “vostè” fins a la commoció que et cedeixin el seient en l’autobús, Albert transforma les petites tragèdies quotidianes de l’envelliment en un viatge de riures i autenticitat.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_teatre_muntaner:e889acdaa37bd9b44143b1ea",
+   "source": "venue_ia_teatre_muntaner",
+   "title": "Traficante de Endorfinas",
+   "url": "https://teatremuntaner.com/ca/espectaculos/toni-cano-traficante-de-endorfinas/",
+   "need": [
+    "cortada"
+   ],
+   "text": "Algú va dir que si ets un xaval de barri les teves sortides en la vida són les que són, que ets carn de canó per al sovintejo de l’il·legal. Toni Cano va voler donar-li la raó al cunyat de torn que va asseverar tan afortunada afirmació, ell ho va tenir clar: si cal traficar que sigui amb cosa fina. Així que, fa anys va començar a viure al marge del sistema fent tripijocs amb dopamina, serotonina, oxitocines i especialitzar en l’humor de contraban, arribant a muntar una xarxa internacional de trànsit de endorfinas.\n\nVeuen a veure l’espectacle d’un còmic amb més de dues dècades sobre els escenaris, un xou per a desconnectar de la rutina i carregar piles a base de somriures, riures i riallades. Un planazo per al teu dissabte.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_laut:48db5d36d904948033048655",
+   "source": "venue_ia_laut",
+   "title": "Poggioli pres: Com Ho feiem abans",
+   "url": "https://tickets.baila.fm/poggioli-com-ho-feiem-abans-barcelona-2027",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "robots"
+  },
+  {
+   "key": "venue_ia_city_hall:23345b5ec6f937a8f13d5027",
+   "source": "venue_ia_city_hall",
+   "title": "Jueves i 2 Salas",
+   "url": "https://www.cityhallbarcelona.com/event-details/jueves-i-2-salas-2026-11-26-23-59",
+   "need": [
+    "texto"
+   ],
+   "text": "Colectivos que marcan el ritmo de una nueva generación. Cada jueves, City Hall se convierte en el punto de encuentro de quienes viven la escena desde dentro.",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "guiabcn:99400749781",
+   "source": "guiabcn",
+   "title": "Tió de Nadal",
+   "url": "https://www.barcelona.cat/nadal",
+   "need": [
+    "texto"
+   ],
+   "text": "Aquest Nadal, els districtes i barris de Barcelona s’omplen d’activitats familiars i tradicionals, fires, cavalcades, propostes de comerç i mercats i molta cultura. No t’ho perdis!",
+   "rung": "og:description",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_balana:a3230a545b2cf4618329b84e",
+   "source": "venue_ia_balana",
+   "title": "El Palacio del Pecado",
+   "url": "https://www.balanaenviu.com/espectaculo/pecado-concebido",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_liceu:5150aa90faa6b79c370a68b8",
+   "source": "venue_liceu",
+   "title": "Ryoan-ji",
+   "url": "https://www.liceubarcelona.cat/ca/ryoan-ji",
+   "need": [
+    "texto"
+   ],
+   "text": "“En el silenci hi ha sempre alguna cosa que respon”, escrivia John Cage, i és precisament aquesta resposta secreta, imperceptible, però obstinada, la que pren forma a Ryoan-ji, una de les seves obres més depurades i meditatives. Inspirada en el jardí de pedres de Kyoto —un espai on el temps s’evapora i la mirada es dissol en la quietud—, Cage construeix una música que no avança, sinó que respira. Una constel·lació de sons dispersos, gairebé minerals, que sembla que sorgeixin de l’aire mateix, com si fossin el murmuri d’un món antic que només es revela a qui sap escoltar.\n\nEn aquesta presentació al Liceu, la peça adquireix una dimensió visual insòlita gràcies a la intervenció de Frederic Amat, un artista que ha sabut dialogar amb el pensament de Cage des de la matèria poètica del color i la forma. La seva presentació, lluny de voler il·lustrar o traduir literalment el paisatge zen, esdevé una extensió orgànica del so: textures que evoquen sediments, pigments que sembla que emergeixin del fons d’un jardí submergit i línies que respiren la mateixa contenció que la música. Amat no vesteix l’escenari, sinó que el converteix en una presència ritual en què figures i elements transiten un espai interior on cada gest és una petita revelació.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_ateneu:d0582bf8fae0d870a3417335",
+   "source": "venue_ia_ateneu",
+   "title": "'La genealogia de la moral' de F. Nietzsche [Seminari de lectura d’assaig contemporani]",
+   "url": "https://ateneubcn.cat/activitats/la-genealogia-de-la-moral-de-f-nietzsche-seminari-de-lectura-dassaig-contemporani/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "guiabcn:99400748279",
+   "source": "guiabcn",
+   "title": "Cicle \"Cinema documental Musical\": Projecció \"Palestinian vibes\"",
+   "url": "https://ajuntament.barcelona.cat/ccivics/albareda",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "https://ajuntament.barcelona.cat/ccivics/images/1794485963_DESTACAT MartaGarrett_UnaUn_UnaUnLive2-AngelSorroche.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "guiabcn:99400705006",
+   "source": "guiabcn",
+   "title": "Patis escolars oberts al barri - Institut Escola Tramuntana",
+   "url": "https://ajuntament.barcelona.cat/educacio/ca/patis-escolars-oberts",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "https://ajuntament.barcelona.cat/educacio/sites/default/files/styles/carousel/public/2021-11/51314095617_8da1eec762_o_0.jpg?itok=jHjq5R9_",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_jamboree:98057166b5a15339a13108cb",
+   "source": "venue_jamboree",
+   "title": "Monday Night: DJ Mastie",
+   "url": "https://jamboreejazz.com/evento/monday-night-dj-mastie-44/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_documenta:3b2e58925f88ee2c51486a0f",
+   "source": "venue_ia_documenta",
+   "title": "Presentació «El privilegio», de José Miguel Albizu",
+   "url": "https://www.documenta-bcn.com/event/1839/presentacio-el-privilegio-de-jose-miguel-albizu",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_ia_teatre_muntaner:940909450ced104f0cec3f4f",
+   "source": "venue_ia_teatre_muntaner",
+   "title": "Humor de madre",
+   "url": "https://teatremuntaner.com/ca/espectaculos/humor-de-madre/",
+   "need": [
+    "cortada"
+   ],
+   "text": "M’he convertit en la meva pròpia mare? Quins diables ha passat? Jo en els 90 (o… els 80) estava en el meu prevalgui… Un monòleg d’humor amb toc de impro, distès i fresc per a gaudir amb tota la família en companyia d’adolescents i avis. Pal Capella, una dona real de més de 40 anys, sense filtres, coincideix amb tu en les ximpleries diàries, la parella, el cos, la conciliació impossible i la comparació entre “com ens van educar” i “com eduquem”. Un espectacle apte per a públics a partir de 14 anys, amb el qual qualsevol mare, pare, avis, tutors legals, cunyats… —i qualsevol fill— es poden sentir identificats.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_documenta:4a03fa913a4f63db7d62b787",
+   "source": "venue_ia_documenta",
+   "title": "Presentació «Teoria fantasma», de Nura Nieto Llach",
+   "url": "https://www.documenta-bcn.com/event/1835/presentacio-teoria-fantasma-de-nura-nieto-llach",
+   "need": [
+    "cortada"
+   ],
+   "text": "",
+   "rung": "tambien_cortado",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_conciertos_club:a8390cdbf810c691de9f8fef",
+   "source": "web_conciertos_club",
+   "title": "Coldplay vs. Imagine Dragons. Candlelight",
+   "url": "https://feverup.com/m/394591",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Desde las baladas emotivas de Coldplay hasta los himnos de Imagine Dragons, vive dos de las bandas más queridas del mundo reunidas en un concierto extraordinario. Escucha favoritas como Viva La Vida, Fix You, Believer y Demons en una atmósfera sobrecogedora a la luz de las velas.",
+   "rung": "schema.org",
+   "image": "https://applications-media.feverup.com/image/upload/f_auto,ar_15:8,c_fill/fever2/plan/photo/53777c04-1157-11f0-bc63-0ee885ccc32f.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "diba_turismo:agendaturisme461458962",
+   "source": "diba_turismo",
+   "title": "Concert de Nadal de l'OCAB",
+   "url": "https://www.auditori.cat/ca/esdeveniment/externs-orquestra-cambra-acordions-barcelona-ocab-concert-nadal-2026/",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "https://www.auditori.cat/wp-content/uploads/autogenerated/ocab-nadal-2026.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "web_graf:82df7030d1da4b84be26ae12",
+   "source": "web_graf",
+   "title": "Submón. Patricia Dauder",
+   "url": "https://graf.cat/events/event/submon-patricia-dauder/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_liceu:c30c70eb9a26a55e1514fe31",
+   "source": "venue_liceu",
+   "title": "Concert de cambra II",
+   "url": "https://www.liceubarcelona.cat/ca/concert-de-cambra-ii",
+   "need": [
+    "texto"
+   ],
+   "text": "Obres de J.S. Bach, G.F. Händel, G. Verdi, R. Wagner, M. Legrand, entre d’altres",
+   "rung": "regla de sala",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "diba_turismo:agendaturisme462082678",
+   "source": "diba_turismo",
+   "title": "Cena-Show Bailes Griegos",
+   "url": "https://www.barcelonaesmoltmes.cat/-/cena-show-bailes-griegos.",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Cada viernes, puedes disfrutar en nuestro restaurante de una cena espectacular mientras te dejas llevar por la magia de nuestros bailarines en vivo, que te transportarán directamente a Grecia. ¡Pero eso no es todo! En nuestra noche griega, los platos no solo se disfrutan? ¡se rompen! Viaja a Grecia sin salir de Barcelona y disfruta de un espectáculo único con música, bailes tradicionales y un ambiente vibrante, inspirado en el cine de los años 60 y 70. ¡Una noche perfecta para empezar el finde con estilo! ¡Reserva ahora y únete a esta fiesta griega con bailarines en vivo, comida deliciosa y mucha diversión.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_liceu:faee386c44839949dfe767a7",
+   "source": "venue_liceu",
+   "title": "La fanciulla del West",
+   "url": "https://www.liceubarcelona.cat/ca/fanciulla-del-west",
+   "need": [
+    "texto"
+   ],
+   "text": "“Hi ha llocs on la redempció neix en el desert i cors en què la gràcia es manifesta amb l’aparença del pecat”\n\nEmily Dickinson",
+   "rung": "regla de sala",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "guiabcn:99400777035",
+   "source": "guiabcn",
+   "title": "Lletra Petita - El racó dels pares. Primeres passes: Espectacle \"Shhh! 3 contes de Chris Haughton\"",
+   "url": "https://ajuntament.barcelona.cat/biblioteques/ca/bibnoubarris",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "https://ajuntament.barcelona.cat/biblioteques/sites/default/files/styles/hero_desktop/public/2024-07/biblioteca-nou-barris-aurora-diaz-plaja.jpg.webp?h=1a91228d&itok=PS-j7rrC",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_disseny_hub:007e198231db88dc80e77234",
+   "source": "venue_ia_disseny_hub",
+   "title": "Club Llegim el Museu: Alta costura, indústria i construcció social",
+   "url": "https://www.dissenyhub.barcelona/ca/activitat/club-llegim-el-museu-alta-costura-industria-i-construccio-social",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_palau_musica:856debcf6055dfa503baf940",
+   "source": "venue_palau_musica",
+   "title": "Candlelight: La llei innata",
+   "url": "https://www.palaumusica.cat/ca/candlelight-la-llei-innata_1657908",
+   "need": [
+    "texto"
+   ],
+   "text": "Espectacle a partir de 8 anys. La sendera de la porta del darrere Dolç introducció al caos Primer moviment: el somni Segon moviment: allò de fora Tercer moviment: allò de dins Quart moviment: la realitat Coda flamenca (una altra realitat) Si te'n vas",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dice:f5c07bf59ecd9ccee999feb5",
+   "source": "venue_dice",
+   "title": "Hotties: ØTTA",
+   "url": "https://dice.fm/event/8e9dvw-hotties-tta-19th-dec-sala-apolo-barcelona-tickets",
+   "need": [
+    "texto"
+   ],
+   "text": "Discover the best nights out in your city, with tailored recommendations synced to your music library.\n\nKeep track of what’s coming up by saving events, sharing them with friends, or even listening to new music in the app.\n\nWe’ve made it easy to swap your ticket with a friend, or return it to the wait list. No stress.\n\nDICE protects fans and artists from touts. Tickets will be securely stored in the app.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_jamboree:aeee5f07e47f5f4776575c6b",
+   "source": "venue_jamboree",
+   "title": "Saturday Night: DJ Eley + Dj Kunta",
+   "url": "https://jamboreejazz.com/evento/saturday-night-dj-eley-dj-kunta/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_apolo:ca7d8670c3ceedfd6d46ef76",
+   "source": "venue_sala_apolo",
+   "title": "Churros con Chocolate | 80's",
+   "url": "https://www.sala-apolo.com/es/evento/churros-con-chocolate-80s-20261129-7694",
+   "need": [
+    "cortada"
+   ],
+   "text": "SALA APOLO | El petardeo, la verbena, los shows y las sorpresas que más te harán reír y disfrutar. La (2) | La mejor electrónica de baile con ANTICHURROS. La (3) | Empieza calentando motores en la sala RUMORE con una propuesta de acción muy divertida e interactiva para prepararte bien de todo lo que viene después. CINC | Una sala diferente, con WC y barra propios, zona de descanso y buen acompañamiento: Karaoke entre amigxs, djsets y otro ambiente totalmente diferente. Tremendísimos petardos, queridos churreros, bienvenidos un domingo más a esta, vuestra casa: Churros con Chocolate, la fiesta más \"petarda\" de Barcelona y el evento que se ha convertido en una cita mensual obligatoria, es una especie de \"locura colectiva\" genuina con mucha diversión, interacción y participación a granel.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_jamboree:0566adc2737bde0045230f8a",
+   "source": "venue_jamboree",
+   "title": "Tuesday Night: DJ Muuz",
+   "url": "https://jamboreejazz.com/evento/tuesday-night-dj-muuz-9/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_espai_texas:4e53acae6aa6bf41ea509d3b",
+   "source": "venue_ia_espai_texas",
+   "title": "Bona Nit, Poncelles",
+   "url": "https://espaitexas.cat/teatre/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "diba_bibliotecas:agendabiblioteques461111927",
+   "source": "diba_bibliotecas",
+   "title": "Presentació de llibre. “Augurio. La curandera”",
+   "url": "https://ajuntament.barcelona.cat/biblioteques/ca/bibbonpastor/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_eventbrite:b25e33cd33587e3e8cf495a6",
+   "source": "venue_eventbrite",
+   "title": "#BAUMASTER BARCELONA | Crea tu árbol de los deseos",
+   "url": "https://www.eventbrite.es/e/entradas-baumaster-barcelona-crea-tu-arbol-de-los-deseos-2004131106088",
+   "need": [
+    "texto"
+   ],
+   "text": "¡Reserva tu plaza por solo 5 €! Este importe es únicamente para garantizar tu reserva. Al asistir al taller, recibirás un cupón de 5 € para canjear en tienda, por lo que recuperarás el importe íntegro de tu reserva. ¡Ilumina tus ideas! En este taller práctico crearás tu propio árbol de los deseos, una pieza decorativa de madera con luz que aportará un toque mágico y acogedor a cualquier rincón.\n\nCombinarás creatividad y decoración para dar forma a un árbol único, ideal para iluminar tu hogar y convertir tus deseos en una creación muy especial.\n\nUna oportunidad perfecta para disfrutar del bricolaje, dejar volar tu imaginación y llevarte a casa una pieza hecha con tus propias manos.\n\nEl taller tiene un coste de 5 € que se te devolverá en formato de un cupón de 5 € al asistir al taller para canjear en tienda.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "opendatabcn_agenda:99400722626",
+   "source": "opendatabcn_agenda",
+   "title": "De cajón! Festival de Flamenc de Barcelona 2026",
+   "url": "https://www.theproject.es/ca/de-cajon-festival-flamenco-de-barcelona-2026",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_apolo:3eff32c1a9c5b82b3fd2a328",
+   "source": "venue_sala_apolo",
+   "title": "Cielo Razzo",
+   "url": "https://www.sala-apolo.com/es/evento/cielo-razzo-20261128-7485",
+   "need": [
+    "cortada"
+   ],
+   "text": "Cielo Razzo se formó en la ciudad de Rosario, Argentina, en 1993, y a lo largo de su extensa trayectoria ha recorrido todo el país, presentándose en los escenarios más importantes de la música nacional y en los festivales de mayor trascendencia en reiteradas ocasiones (Cosquin Rock, Rock en Baradero, Pepsi Music, Quilmes Rock, etc.) cosechando un gran número de seguidores que los llevó a tocar en lugares emblemáticos como Obras Sanitarias y el Luna Park. Los dos discos en vivo de la banda, fueron registrados en presentaciones en dichos estadios \"\"Audiografía\"\" (2006) y \"\"Cielo Vivo\"\" (2018). Discos de estudio: \"\"Buenas\"\" (2001), \"\"Código de barras\"\" (2003), \"\"Marea\"\" (2005),\"\"Grietas\"\" (2007), \"\"Compost\"\" (2010), \"\"Sideral\"\" (2013), \"\"Tierra nueva\"\" (2015), “El día fuera del tiempo” (2024).",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "guiabcn:99400740488",
+   "source": "guiabcn",
+   "title": "25N Dia Internacional per a l'Eliminació de la Violència vers les Dones: Contes pel 25 N",
+   "url": "https://ajuntament.barcelona.cat/ccivics/elcoll",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "https://ajuntament.barcelona.cat/ccivics/images/1785407075_Marina y su melao.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ticketmaster_es:a9f320b48d8a06cd879e2c0a",
+   "source": "venue_ticketmaster_es",
+   "title": "The Shadows Night (1a edició Can Seixanta)",
+   "url": "https://www.universe.com/events/the-shadows-night-1a-edicio-can-seixanta-tickets-F204XZ?ref=ticketmaster",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_apolo:43b328ff9478e177010ef713",
+   "source": "venue_sala_apolo",
+   "title": "The Pineapple Thief",
+   "url": "https://www.sala-apolo.com/es/evento/the-pineapple-thief-20270312-7709",
+   "need": [
+    "texto"
+   ],
+   "text": "Concierto de The Pineapple Thief en Sala Apolo de Barcelona el 12 de marzo 2027.",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_disseny_hub:bf1beed690b701ca990c43c8",
+   "source": "venue_ia_disseny_hub",
+   "title": "De l’espart a la mà. Aprèn a fer una escombra tradicional de fibres naturals",
+   "url": "https://www.dissenyhub.barcelona/ca/activitat/de-lespart-la-ma-apren-fer-una-escombra-tradicional-de-fibres-naturals",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_conciertos_club:02a13b8be4c2e7ea8ce9286d",
+   "source": "web_conciertos_club",
+   "title": "Tributo a Queen. Candlelight",
+   "url": "https://feverup.com/m/394589",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Celebra la legendaria música de Queen, desde himnos de rock electrizantes hasta baladas inolvidables. Vive éxitos atemporales como Bohemian Rhapsody, We Will Rock You, Somebody to Love y más en un espectacular concierto Candlelight.",
+   "rung": "schema.org",
+   "image": "https://applications-media.feverup.com/image/upload/f_auto,ar_15:8,c_fill/fever2/plan/photo/8c45d84c-125e-11f1-bb5e-4a3002b561b0.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_documenta:5e0ce9fad617dcaf9b09a869",
+   "source": "venue_ia_documenta",
+   "title": "Tarda de contes a la Documenta: \"Narració per correspondència\", amb Laura B...",
+   "url": "https://www.documenta-bcn.com/event/1830/tarda-de-contes-a-la-documenta-narracio-per-correspondencia-amb-laura-bernis",
+   "need": [
+    "cortada"
+   ],
+   "text": "",
+   "rung": "tambien_cortado",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_laut:b982054e75db149327e2ffd5",
+   "source": "venue_ia_laut",
+   "title": "Serial Killerz - 12º aniversario",
+   "url": "https://entradium.com/events/12-aniversario-serial-killerz",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_graf:d8cc351e45947ef3c106b3f9",
+   "source": "web_graf",
+   "title": "Eliurpi",
+   "url": "https://escatgallery.com/exhibition/eliurpi/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "diba_bibliotecas:agendabiblioteques462920702",
+   "source": "diba_bibliotecas",
+   "title": "#Estàson. La música de l'ona a l'oïda (6-8 anys)",
+   "url": "https://bibliotecavirtual.diba.cat/detall-esdeveniment/-/contingut/347217/agenda.-estason-la-musica-ona-a-oida",
+   "need": [
+    "texto"
+   ],
+   "text": "Tallers de ciència i tecnologia per a infants. En aquesta activitat, ens endinsarem en el fascinant món de la música. Descobrirem com es genera el so, explorarem les vibracions i experimentarem amb diferents instruments. Mitjançant jocs i experiments divertits, aprendrem com funciona l’oïda i, per acabar, crearem el nostre propi instrument musical per endur-nos a casa!",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_palau_musica:307c8c466f6a2a35c8ba40c9",
+   "source": "venue_palau_musica",
+   "title": "Barcelona Guitar Trio & Dance",
+   "url": "https://www.palaumusica.cat/ca/barcelona-guitar-trio-dance_1018227",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "https://www.palaumusica.cat/images/980625/facebook.webp",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_upload:d8fc09be4254ccd0cbfbeea6",
+   "source": "venue_ia_upload",
+   "title": "Kid Kapichi",
+   "url": "https://sala-upload.com/conciertos/kid-kapichi/",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dart_festival:60e02888472e789ac46ef515",
+   "source": "venue_dart_festival",
+   "title": "ECHO + Green Over Gray: Emilio Ambasz (VOSE)",
+   "url": "https://www.codetickets.com/portal/festivaldart/online/36782",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "diba_bibliotecas:agendabiblioteques462384383",
+   "source": "diba_bibliotecas",
+   "title": "Llibres a escena: 'El cargol i l'herba de poniol'",
+   "url": "https://bibliotecavirtual.diba.cat/detall-esdeveniment/-/contingut/347095/agenda_infantil_discapacitat",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "tambien_cortado",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_tradicionarius:7c2fad440b720ee379435f59",
+   "source": "venue_ia_tradicionarius",
+   "title": "Toc d'inici | Ministrils del Camí Ral",
+   "url": "https://traddigital.tradicionarius.cat/traddigital/2026/tràd-tardor26/toc-dinici-ministrils-del-camí-ral",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_0"
+  },
+  {
+   "key": "guiabcn:99400785045",
+   "source": "guiabcn",
+   "title": "Teatre ' Fumando Espero '",
+   "url": "https://ajuntament.barcelona.cat/ccivics/candeu",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "https://ajuntament.barcelona.cat/ccivics/images/1785150461_fumando espero BDC.jpeg",
+   "status": "ok"
+  },
+  {
+   "key": "guiabcn:99400786170",
+   "source": "guiabcn",
+   "title": "Cicle Accés a l'habitatge: Taula rodona \"Llogar: drets vs. abusos\"",
+   "url": "https://www.barcelona.cat/joves/ca",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "https://www.barcelona.cat/joves/sites/default/files/styles/promo_capcalera_bg/public/2025-10/header.png?itok=SnzvTe7M",
+   "status": "ok"
+  },
+  {
+   "key": "venue_liceu:e28fa10fb3462c8516378950",
+   "source": "venue_liceu",
+   "title": "Concert d’Any nou",
+   "url": "https://www.liceubarcelona.cat/ca/concert-dany-nou-2027",
+   "need": [
+    "texto"
+   ],
+   "text": "Un ritual contemporani en què tradició, emoció i excel·lència artística conflueixen en un mateix gest.",
+   "rung": "regla de sala",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_tradicionarius:1e95e712dc70a5d6995be2a5",
+   "source": "venue_ia_tradicionarius",
+   "title": "DANZA DI RADICE | Altres tallers al CAT",
+   "url": "https://traddigital.tradicionarius.cat/traddigital/2026/tràd-tardor26/festa-final-dels-tallers-del-cat",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "http_0"
+  },
+  {
+   "key": "venue_sala_apolo:20bf1d45cedd4f758e3abb7e",
+   "source": "venue_sala_apolo",
+   "title": "Concierto de Mind2Mode - 5 de febrero 2027",
+   "url": "https://www.sala-apolo.com/es/evento/mind2mode-tributo-a-simple-minds-depeche-mode-y-u2-7332",
+   "need": [
+    "texto"
+   ],
+   "text": "MIND2MODE es el tributo principal de tres de las bandas de rock más icónicas y populares: U2, DEPECHE MODE y SIMPLE MINDS. Una actuación de 2 horas de más de cuatro décadas de éxitos en las listas. MIND2MODE realiza el último espectáculo tributo de los tres conjuntos distintos e individuales.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_marula:e78d7e7bdeec28185f44be61",
+   "source": "venue_ia_marula",
+   "title": "Offbeat Jam -Lalah Hathaway w/ Laura Elle",
+   "url": "https://marulacafe.com/evento/offbeat-jam-lalah-hathaway-w-laura-elle/",
+   "need": [
+    "texto"
+   ],
+   "text": "OFFBEAT JAM‍ ‍es una jam session inspirada en los sonidos modernos del Neo-soul, el nu-jazz, el hip hop y el R&B. Un espacio donde la improvisación, la diversidad y la comunidad se cruzan en el lenguaje universal de la música. Nacida del amor por artistas como Robert Glasper, Tom Misch, Erykah Badu, Dangelo y muchos más, OFFBEAT JAM propone un encuentro diferente cada semana con grooves profundos, armonías abiertas y la libertad de crear en vivo. Cada semana presentamos un nuevo homenaje a esos artistas que nos gustan tanto y que han cambiado la historia de la música. Abren: Vincenzo Pellegrino, Alessandro Criscuolo, Sergei Maltsev, Ravel Marques. Entrada anticipada: 8€ / Entrada en puerta: 10€ (en efectivo, bizum, transferencia, o tarjeta) / Músicos por lista Free, comunicarse a través del perfil de instagram Offbeat Jam",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "diba_bibliotecas:agendabiblioteques457212230",
+   "source": "diba_bibliotecas",
+   "title": "Lectures compartides",
+   "url": "https://bibliotecavirtual.diba.cat/detall-esdeveniment/-/contingut/346756/lectures-compartides-novembre-bon-pastor",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_palau_musica:649143d5251e19ccacbc6add",
+   "source": "venue_palau_musica",
+   "title": "Candlelight: Queen & ABBA",
+   "url": "https://www.palaumusica.cat/ca/candlelight-queen-abba_1657824",
+   "need": [
+    "texto"
+   ],
+   "text": "Espectacle a partir de 8 anys. Dancing queen (ABBA) SOS (ABBA) Money, money, money (ABBA) Voulez vous (ABBA) Bohemian rhapsody (Queen) I want to break free (Queen) Killer queen (Queen) Waterloo (ABBA) Super trouper (ABBA) Mamma mia (ABBA) Don’t stop me now (Queen) We will rock you (Queen) We are the champions (Queen) Gimme gimme gimme (ABBA)",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_espai_texas:5d718a778d0a9c64d380fa46",
+   "source": "venue_ia_espai_texas",
+   "title": "Bona Nit, Poncelles",
+   "url": "https://espaitexas.cat/teatre/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_liceu:19e79f76ad1a62d7362c6aad",
+   "source": "venue_liceu",
+   "title": "La bohème",
+   "url": "https://www.liceubarcelona.cat/ca/boheme",
+   "need": [
+    "texto"
+   ],
+   "text": "Amb un repartiment extraordinari —Pretty Yende, Ermonela Jaho, Carolina López Moreno, Freddie De Tommaso, Pene Pati, Kang Wang, Serena Sáenz, Sara Blanch, Andrzej Filończyk, Artur Ruciński, Carles Pachon i d’altres— i amb la direcció musical del mestre Giacomo Sagripanti, La bohème arriba al Liceu amb la intensitat d’una història que continua emocionant. La producció clàssica de Paolo Gavazzeni i Piero Maranghi, procedent del Teatro Regio di Torí, ens convida a descobrir un París íntim i ple de vida, on cada emoció s’encén amb sinceritat.\n\nEn aquest univers bohemi, entre l’estretor de les golfes i la immensitat del desig humà, Puccini revela una paradoxa commovedora: en un món de fred i precarietat, neix una espiritualitat feta de gestos senzills, de tendresa i de silencis compartits. L’amor esdevé ritu; la pobresa, martiri; la lleugeresa, pecat, i l’art, una via de redempció inesperada.\n\nEls joves que hi viuen no són herois, sinó ànimes que riuen, dubten i s’aferren a la vida amb una passió tan fràgil com intensa. Rodolfo i Mimì encarnen un amor que oscil·la entre l’eternitat somiada i la fugacitat inevitable. Mimì, amb la seva dolcesa quasi litúrgica, converteix el seu comiat en un instant d’una llum tràgica inesborrable.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_vol:bae36009c69f12521b93ac1c",
+   "source": "venue_sala_vol",
+   "title": "Aqet suc + Ulls secs",
+   "url": "https://salavol.com/agenda/aqet-suc-ulls-secs",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Arriba a la VOL una aliança forjada a les semifinals del Sona9 2026: dues bandes que ràpidament es reconeixen com a germanes per oferir una experiència conjunta. Aqet Suc és rock modern fet com abans, lliure de les cadenes de la quantització. Música de contrastos que acompanya expressions de neguit i alliberament, de por i pau, d’indiferència i psicosi.\n\nProposen harmonies melancòliques i sonoritats fosques, amb un estil que busca equilibrar sensibilitat, energia i autenticitat. Un crit que neix de tot allò que tots sentim, però ningú no s’atreveix a dir, i que transforma una manera de veure el món en so. És l’intent de posar veu a la realitat que ens envolta perquè ressoni dins qui l’escolti.",
+   "rung": "regla de sala",
+   "image": "https://salavol.com/wp-content/uploads/2026/10/Horitzontal-Aqet-suc-scaled.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_apolo:e85613c5ffba12c910726c04",
+   "source": "venue_sala_apolo",
+   "title": "La Élite",
+   "url": "https://www.sala-apolo.com/es/evento/la-%C3%A9lite-20261203-7672",
+   "need": [
+    "cortada"
+   ],
+   "text": "LA ÉLITE es un grupo que nace en Tàrrega durante el año 2015 fruto del aburrimiento y la necesidad de pasar el tiempo de forma más o menos “productiva”. Durante ese mismo verano, Nil y Diosito se encierran 4 tardes en un garaje con un sintetizador y una caja de ritmos. De ahí sale su primera maqueta, hecha por pura diversión y sin ninguna expectativa. 10 años después, la banda no ha parado de crecer a base de nueva música y jugar con un directo muy eléctrico, irreverente, y descarado, que ha llenado las mejores salas y festivales del país, además de llevar su firma por media Europa. LA ÉLITE sigue evolucionando, fusionando géneros y sacudiendo la escena musical alternativa manteniéndose fieles a su estilo y actitud de siempre que les ha convertido en un fenómeno generacional. Tras su álbum debut, en 2024 llegan dos nuevos discos que mantienen el espíritu DIY intacto y que exprimen al máximo el talento, visión y energía de la banda, consolidándose como los referentes del synth punk y una de las bandas más interesantes del panorama.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_conciertos_club:ff2f594585ddff805c6ac8c3",
+   "source": "web_conciertos_club",
+   "title": "Tributo a Queen. Candlelight",
+   "url": "https://feverup.com/m/394589",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "Celebra la legendaria música de Queen, desde himnos de rock electrizantes hasta baladas inolvidables. Vive éxitos atemporales como Bohemian Rhapsody, We Will Rock You, Somebody to Love y más en un espectacular concierto Candlelight.",
+   "rung": "schema.org",
+   "image": "https://applications-media.feverup.com/image/upload/f_auto,ar_15:8,c_fill/fever2/plan/photo/8c45d84c-125e-11f1-bb5e-4a3002b561b0.jpg",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_espai_texas:2d4be773fd47a491a86202f4",
+   "source": "venue_ia_espai_texas",
+   "title": "LA Pols",
+   "url": "https://espaitexas.cat/teatre/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_ia_espai_texas:93b5dc21ef02bd64a9b1acb7",
+   "source": "venue_ia_espai_texas",
+   "title": "LA Pols",
+   "url": "https://espaitexas.cat/teatre/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_del_sitio",
+   "image": "",
+   "status": "ok",
+   "site_text": true
+  },
+  {
+   "key": "venue_ia_documenta:fddc7aee4414ee212ee6aef1",
+   "source": "venue_ia_documenta",
+   "title": "Presentació «El món al revers», de Teresa-M. Sala i Irene Gras Valero",
+   "url": "https://www.documenta-bcn.com/event/1838/presentacio-el-mon-al-revers-de-teresa-m-sala-i-irene-gras-valero",
+   "need": [
+    "cortada"
+   ],
+   "text": "",
+   "rung": "tambien_cortado",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_dice:2d69cc076238d773298c7698",
+   "source": "venue_dice",
+   "title": "Mbongo",
+   "url": "https://dice.fm/event/yo5d3x-mbongo-5th-feb-heliogbal-barcelona-tickets",
+   "need": [
+    "cortada"
+   ],
+   "text": "\"Mbongo presenta en directe \"\"Puerto\"\", el seu nou EP, en una gira que recorrerà algunes de les sales més emblemàtiques del circuit nacional. El cantautor, que ha conquerit una nova generació d'oients amb temes com \"\"Ven\"\", \"\"Por ti\"\" o \"\"El pasillo\"\", fa un pas més en la seva carrera amb aquest nou treball, en el qual la seva veu i les seves lletres continuen sent el centre d'una proposta íntima i directa. En aquests concerts, Mbongo repassarà les cançons de \"\"Puerto\"\" juntament amb els temes que ja l'han fet conegut, en una gira que passarà per Heliogàbal a Barcelona, Canalla a Pamplona, Mon a Madrid, La Movida a Mallorca i Jerusalem a València. Un recorregut que confirma Mbongo com una de les noves veus del panorama nacional, amb més dates que s'aniran anunciant pròximament. Aconsegueix ja les teves entrades per a la Gira \"\"Puerto\"\" de Mbongo! Barcelona — 5/2 — Heliogàbal Pamplona — 12/2 — Canalla Madrid — 20/2 — Mon Mallorca — 5/3 — La Movida València — 12/3 — Jerusalem\"",
+   "rung": "schema.org",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_razzmatazz:0db4e742a3e5ff6343e44dfa",
+   "source": "venue_ia_razzmatazz",
+   "title": "The Rave",
+   "url": "https://www.salarazzmatazz.com/agenda/11-11-2026-the-rave/",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_apolo:859666173de99d85c9970bd4",
+   "source": "venue_sala_apolo",
+   "title": "Artemas",
+   "url": "https://www.sala-apolo.com/es/evento/artemas-20261118-7245",
+   "need": [
+    "texto"
+   ],
+   "text": "El sonido de Artemas es todo un movimiento. Originario de Oxfordshire (Inglaterra), irrumpió en 2024 con el éxito viral “i like the way you kiss me”, un tema que entró en el Top 15, fue nominado a los BRIT Awards y ya acumula más de 1.300 millones de reproducciones. Desde entonces, ha publicado cuatro mixtapes, siendo el más reciente getting up to no good.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ticketmaster_es:0471a18ffb461473b0b100c8",
+   "source": "venue_ticketmaster_es",
+   "title": "Elisabet Raspall",
+   "url": "https://www.universe.com/events/elisabet-raspall-tickets-CKFJQ2?ref=ticketmaster",
+   "need": [
+    "texto"
+   ],
+   "text": "",
+   "rung": "sin_texto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_documenta:2408b1a9d53b0a3faf61c59c",
+   "source": "venue_ia_documenta",
+   "title": "Presentació «XI-36 Batalla por Madrid», de Juanjo Ruiz i Isidre Monés.",
+   "url": "https://www.documenta-bcn.com/event/1832/presentacio-xi-36-batalla-por-madrid-de-juanjo-ruiz-i-isidre-mones",
+   "need": [
+    "cortada"
+   ],
+   "text": "",
+   "rung": "tambien_cortado",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_poblenou_urban_district:7bdc267f4f01d154fe98b649",
+   "source": "venue_poblenou_urban_district",
+   "title": "Sala Beckett: GOLA – Pau Matas Nogué i Oriol Pla Solina",
+   "url": "https://poblenouurbandistrict.com/es/agenda/sala-beckett-gola-pau-matas-nogue-i-oriol-pla-solina/",
+   "need": [
+    "imagen",
+    "texto"
+   ],
+   "text": "",
+   "rung": "texto_corto",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_disseny_hub:4041299350014c5bcd71ab98",
+   "source": "venue_ia_disseny_hub",
+   "title": "Escombrar cap a casa. Descobreix les fibres vegetals per fer una escombreta tradicional",
+   "url": "https://www.dissenyhub.barcelona/ca/activitat/escombrar-cap-casa-descobreix-les-fibres-vegetals-fer-una-escombreta-tradicional",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_ia_upload:1aacaa0e59b9b94c786ec14e",
+   "source": "venue_ia_upload",
+   "title": "Crim",
+   "url": "https://sala-upload.com/conciertos/crim-upload-barcelona-2027-primer-pase/",
+   "need": [
+    "imagen"
+   ],
+   "text": "",
+   "rung": "",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "venue_sala_apolo:31587fd56c0661e5025f0a17",
+   "source": "venue_sala_apolo",
+   "title": "Brighton 64",
+   "url": "https://www.sala-apolo.com/es/evento/brighton-64-20261212-7248",
+   "need": [
+    "texto"
+   ],
+   "text": "Brighton 64 se despiden de los escenarios con un gran concierto en el Apolo. Tras una carrera dividida en dos etapas, como pioneros de la escena mod europea en la década de los 80, con hits inolvidables como “Barcelona Blues”, “El mejor cocktail” o “La casa de la bomba”, y como prolíficos supervivientes de una manera de entender la música en el siglo XXI, con discos como Esta vez va en serio, El tren de la bruja o Como debe ser, los barceloneses ponen punto y final. La gira “Se traspasa” ha sido la más larga e intensa de toda su carrera, y llegarán al momento culminante en la mejor forma posible. Una cita totalmente ineludible por su carga emotiva y su valor histórico.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "web_cccb:197b12697ad3e1a9e58d57b4",
+   "source": "web_cccb",
+   "title": "Escribir contra el olvido",
+   "url": "https://www.cccb.org/es/w/actividades/escribir-contra-el-olvido",
+   "need": [
+    "texto"
+   ],
+   "text": "Scholastique Mukasonga, reconocida escritora ruandesa, nos habla sobre el poder de la literatura para hacer frente al olvido y restituir las voces silenciadas después de la violencia.\n\nScholastique Mukasonga es una de las voces más destacadas de la literatura africana contemporánea. Su obra nace del deber de mantener viva la memoria ante la violencia y de evitar que las historias de las víctimas se borren sin dejar rastro. Nacida en Ruanda en 1956, se exilió antes del genocidio contra los tutsis, durante el que fueron asesinadas treinta y siete personas de su familia. Entre el 7 de abril y el 15 de julio de 1994, el gobierno extremista hutu exterminó cerca del 70 por ciento de la población tutsi. Ante este horror, la escritura aparece como una misión, una necesidad y una forma de reparación, la única forma posible de dar continuidad a la memoria familiar y colectiva.",
+   "rung": "cuerpo",
+   "image": "",
+   "status": "ok"
+  },
+  {
+   "key": "diba_bibliotecas:agendabiblioteques457213250",
+   "source": "diba_bibliotecas",
+   "title": "Lectures compartides",
+   "url": "https://bibliotecavirtual.diba.cat/detall-esdeveniment/-/contingut/346756/lectures-compartides-novembre-bis-bon-pastor",
+   "need": [
+    "texto"
+   ],
+   "text": "A càrrec de Blai Club de lectura infantil en veu alta, per a infants que vulguin compartir el plaer de llegir. Per a infants a partir de 8 anys. - Dimarts 17/11.De 17.30h a 18.30h -Dimarts.24/11. De 17.30h a 18.30h Amb inscripció prèvia: b.barcelona.bp@diba.cat Whatssap : 667756260 93 498 02 16 A la biblioteca",
+   "rung": "og:description",
+   "image": "",
+   "status": "ok"
+  }
+ ]
+}
