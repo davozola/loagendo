@@ -1,0 +1,9 @@
+{
+  "nota": "Tarifa general que publica la propia sala, para las fichas que no traen precio por sesión (15-11-2026, David). Se copia literal de su página; el motor comprueba en cada pasada de «textos-sala» que cada par de «comprobar» (texto y, a continuación, importe) sigue en la página. Si deja de estar, la tarifa deja de mostrarse y sale un aviso. En la ficha aparece como «Tarifa general de la sala», con enlace, nunca como precio de esa sesión.",
+  "tarifas": [
+    {"fuente": "venue_ia_filmoteca", "etiqueta": "4 € (entrada individual, projeccions) · 3 € (reduïda)", "url": "https://www.filmoteca.cat/web/ca/informacio-practica",
+     "comprobar": [["Entrada individual", "4 €"], ["Entrada reduïda", "3 €"]]},
+    {"fuente": "venue_ia_zumzeig", "etiqueta": "7,50 € (entrada ordinària) · 5,50 € els dimecres no festius", "url": "https://zumzeigcine.coop/mes-informacio/tarifes/",
+     "comprobar": [["7,50€", "entrada ordinària"], ["5,50€", "Dimecres no festius"]]}
+  ]
+}

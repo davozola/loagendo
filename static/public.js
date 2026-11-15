@@ -98,7 +98,7 @@ function translatePage() {
 // idioma (y sus derivados, por prefijo), sin tocar el texto de las fichas.
 const SYN = [['exposicion','exposicio','mostra','muestra'],['taller','tallers'],['nino','nen','infantil','familiar','familia'],['teatro','teatre'],['concierto','concert'],['cine','cinema'],['danza','dansa','baile','ball'],['charla','xerrada','conferencia'],['museo','museu'],['mercado','mercat'],['fiesta','festa'],['barrio','barri'],['gratis','gratuit'],['noche','nit'],['cuento','conte'],['titere','titella'],['circo','circ'],['poesia','poesia'],['libro','llibre'],['fotografia','foto'],['jardin','jardi'],['paseo','passeig','passejada'],['cocina','cuina'],['canto','cant'],['coro','cor '],['mujeres','dones'],['jovenes','joves'],['mayores','gent gran'],['espectaculo','espectacle'],['feria','fira'],['navidad','nadal'],['verano','estiu'],['invierno','hivern'],['primavera','primavera'],['otono','tardor'],['lectura','lectura','club'],['historia','historia'],['ciencia','ciencia'],['pintura','pintura'],['escuela','escola'],['biblioteca','biblioteca'],['centro civico','centre civic'],['visita','visita'],['ruta','ruta','itinerari','itinerario'],['musica','musica'],['opera','opera'],['flamenco','flamenc'],['electronica','electronica'],['juego','joc'],['magia','magia'],['humor','humor','monolog'],['cuentacuentos','contacontes']];
 // El buscador mira título, recinto y cartel: un artista encuentra el festival en que toca.
-const searchText = e => fold(e.title + ' ' + (e.venue_names || []).join(' ') + ' ' + (e.lineup || []).join(' ') + ' ' + (e.program_titles || e.program?.map(p => p.title) || []).join(' ') + ' ' + (e.festival?.name || ''));
+const searchText = e => fold(e.title + ' ' + (e.title_orig || '') + ' ' + Object.values(e.titles || {}).join(' ') + ' ' + (e.venue_names || []).join(' ') + ' ' + (e.lineup || []).join(' ') + ' ' + (e.program_titles || e.program?.map(p => p.title) || []).join(' ') + ' ' + (e.festival?.name || ''));
 // Artista del cartel que explica el resultado cuando el título no lo dice.
 function lineupHit(e) {
   if (!state.query || !e.lineup?.length) return '';
@@ -203,7 +203,7 @@ const STATIC = document.documentElement.dataset.static === '1';
 const store = {catalog: null, loading: null, days: {}, shards: {}, tr: {}};
 const fold = s => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').split(/\s+/).filter(Boolean).join(' ');
 function expand(c) {
-  return {source: c.s, id: c.i, key: `${c.s}:${c.i}`, title: c.t, source_label: c.sl || '', start: c.a, end: c.b, kind: c.kd, format: c.f, format_label: FORMATS[c.f] || c.f, category: c.c || '', public_category: c.pc,
+  return {source: c.s, id: c.i, key: `${c.s}:${c.i}`, title: (c.tt && c.tt[LANG]) || c.t, title_orig: c.t, titles: c.tt || null, source_label: c.sl || '', start: c.a, end: c.b, kind: c.kd, format: c.f, format_label: FORMATS[c.f] || c.f, category: c.c || '', public_category: c.pc,
     district: c.d || null, family_audience: Boolean(c.fa), has_description: Boolean(c.hd), summary: c.su || '', venue_names: c.v || [],
     coordinates: c.g ? {lat: c.g[0], lon: c.g[1]} : null, occurrences: (c.o || []).map(([date, time]) => ({date, time: time || null})), has_candidate: (c.o || []).length > 0,
     is_free: Boolean(c.fr), price_label: c.pl || null, channels: c.ch || [], age_min: c.ag ? c.ag[0] : null, age_max: c.ag ? (c.ag[1] === 99 ? null : c.ag[1]) : null, time: c.tm || null, time_label: c.tl, time_conflicts: c.tc || null, open_days: c.od || null, by_appointment: Boolean(c.oc), schedule_hint: c.tx || '', hours_by_day: c.hb || null, notes_by_day: c.nd || null, lineup: c.lu || [], languages: c.lg || [], style: c.st || '', featured_date: c.fd || null, series: c.se || '', image: c.mi || '', relevant: Boolean(c.rv), venue_tier: c.vt || 0, promo: Boolean(c.pm), price_short: c.pp || null, open_enrollment: Boolean(c.oe), registration_required: Boolean(c.rr), drop_in: Boolean(c.di), program_titles: c.pg || [], program_first: c.pf || null, program_days: c.pn || null, manual_hours: c.mh || null, sold_out: c.so ? (c.so === 1 ? [] : c.so) : null, confirmations: c.cf || 1, festival: c.fs ? {slug: c.fs[0], name: c.fs[1], umbrella: Boolean(c.fs[2]), fiesta: Boolean(c.fs[3])} : null, milestone: c.ms === 'op' ? {kind: 'opening'} : c.ms === 'cl' ? {kind: 'closing'} : null, media: (c.m || []).map(m => ({url: m.u, alt: m.alt, credit: m.cr, fallback: Boolean(m.fb)})), url: c.u || '', pinned: Boolean(c.sp), covered_days: c.xd || [], part_of: c.po ? {key: c.po[0], title: c.po[1]} : null};
@@ -332,6 +332,8 @@ async function staticDetail(source, id, day) {
     if (state.saved.includes(k)) { state.saved = [...new Set(state.saved.map(x => x === k ? e.alias_of : x))]; saveState() }
     const [s, ...rest] = e.alias_of.split(':'); return staticDetail(s, rest.join(':'), day);
   }
+  // Título de la sala en el idioma de la web, si lo publica (15-11-2026): «Rascacielos: retos de altura» en castellano.
+  if (e.titles && e.titles[LANG] && !e.title_orig) { e.title_orig = e.title; e.title = e.titles[LANG] }
   return day ? atDay(e, day) : e;
 }
 const get = async path => {
@@ -2183,6 +2185,13 @@ const onePlace = e => !MANY_PLACES.test(String(e.venue_names?.[0] || '').trim())
 // Precio en la ficha (22-10-2026): si la fuente da varias tarifas («Entrada 1 dia: 50 € · Abonament 2 dies: 95 €»),
 // la caja ocupa toda la fila y cada tarifa va en su línea. El texto es el de la fuente, solo partido por «·».
 function priceFact(e) {
+  // Tarifa general de la sala (15-11-2026): la ficha no trae precio por sesión; se enseña la tarifa que publica la sala, dicha como tal y con enlace.
+  if (!e.is_free && !e.price_text && !e.price_label && e.tarifa && e.tarifa.label) {
+    const parts = String(e.tarifa.label).split(/\s+·\s+/).map(x => x.trim()).filter(Boolean);
+    const note = L('Tarifa general de la sala', 'Tarifa general de la sala', 'Venue’s standard rate');
+    const link = /^https:\/\//.test(e.tarifa.url || '') ? ` <a href="${esc(e.tarifa.url)}" target="_blank" rel="noopener">${esc(note)}</a>` : esc(note);
+    return `<div class="fact-wide"><small>${t('Precio')} · ${link}</small><ul class="fact-lines">${parts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  }
   const text = e.is_free ? t('Gratis') : String(e.price_text || e.price_label || L('Consultar precio', 'Consultar preu', 'Check price'));
   const parts = text.split(/\s+·\s+/).map(x => x.trim()).filter(Boolean);
   if (text.length <= 32 && parts.length < 2) return `<div><small>${t('Precio')}</small><b>${esc(text)}</b></div>`;

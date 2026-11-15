@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import json
 import html
 import re
 import sqlite3
@@ -46,7 +47,7 @@ RULES = {
     # «all»: todos los bloques (un grupo, un bloque); «tags»: solo <p> (el <li> es el enlace «Escolta'ls»).
     # Phenomena (14-11-2026): la ficha de cada película («index?pag=ficha&evento=N») trae la sinopsis; como la dirección es
     # un número, se comprueba que el título de la página («title») es el de la ficha antes de aceptar el texto.
-    'venue_ia_phenomena': {'match': ('class', 'ficha-sinopsis'), 'mode': 'text', 'title': ('class', 'ficha-titulo')},
+    'venue_ia_phenomena': {'match': ('class', 'ficha-sinopsis'), 'mode': 'text', 'title': ('class', 'ficha-titulo'), 'price': 'lineas_sesion'},
     'venue_sala_vol': {'match': ('class', 'modalContent__col--description'), 'mode': 'p', 'all': True, 'tags': ('p',)},
 }
 SKIP = {'script', 'style', 'noscript', 'svg', 'template', 'button', 'form', 'select', 'nav', 'iframe'}
@@ -134,6 +135,24 @@ def same_title(a, b):
     return bool(a and b) and (a == b or a in b or b in a)
 
 
+def session_price(page, day, hour=''):
+    """Precio de la sesión de ese día en una ficha que lista sus pases así (15-11-2026, Phenomena, «PASES Y ENTRADAS»):
+    <div class="linea-sesion"><div class="fch-format">16/11/2026</div>…<div>20:25h</div><div class="precio">12€</div></div>.
+    Es el importe que la sala pone junto a ese pase; si ese día hay varios pases con precios distintos y la hora no decide,
+    no se devuelve ninguno."""
+    want = '/'.join(reversed(day[:10].split('-')))
+    found = []
+    for block in re.split(r'class="[^"]*\blinea-sesion\b', page or '')[1:]:
+        date = re.search(r">\s*(\d{2}/\d{2}/\d{4})\s*<", block)
+        price = re.search(r'class="precio"[^>]*>\s*([^<]{1,30}?)\s*<', block)
+        time_ = re.search(r">\s*(\d{1,2}:\d{2})\s*h?\s*<", block)
+        if date and price and date.group(1) == want and re.search(r"\d", price.group(1)):
+            found.append((time_.group(1).zfill(5) if time_ else '', ' '.join(html.unescape(price.group(1)).replace('€', ' €').split())))
+    exact = [p for h, p in found if hour and h == hour[:5]]
+    prices = set(exact or [p for _, p in found])
+    return prices.pop() if len(prices) == 1 else ''
+
+
 def initialize(conn):
     conn.executescript("""
     CREATE TABLE IF NOT EXISTS venue_texts (
@@ -160,11 +179,20 @@ def _save(conn, source, rid, lang, url, text, status, page):
 def candidates(conn, today, limit):
     before = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=RECHECK_DAYS)).isoformat(timespec='seconds')
     marks = ','.join('?' for _ in RULES)
-    return conn.execute(f"""SELECT r.source,r.id,r.source_url FROM source_records r
+    rows = conn.execute(f"""SELECT r.source,r.id,r.source_url FROM source_records r
         LEFT JOIN venue_texts v ON v.source=r.source AND v.id=r.id AND v.lang='orig'
         WHERE r.source IN ({marks}) AND r.end_date>=? AND r.eligibility<>'exclude' AND r.source_url LIKE 'https://%'
           AND (v.id IS NULL OR v.fetched_at<?)
         ORDER BY v.fetched_at IS NOT NULL, r.start_date, r.id LIMIT ?""", (*RULES, today, before, limit)).fetchall()
+    priced = [k for k, r in RULES.items() if r.get('price')]
+    if not priced: return rows
+    # Fichas ya leídas antes de que existiera el precio (15-11-2026): se vuelven a leer una vez para sacarlo.
+    extra = conn.execute(f"""SELECT r.source,r.id,r.source_url FROM source_records r
+        LEFT JOIN venue_texts p ON p.source=r.source AND p.id=r.id AND p.lang='precio'
+        WHERE r.source IN ({','.join('?' for _ in priced)}) AND r.end_date>=? AND r.eligibility<>'exclude' AND r.source_url LIKE 'https://%' AND p.id IS NULL
+        ORDER BY r.start_date, r.id LIMIT ?""", (*priced, today, limit)).fetchall()
+    seen = {(a, b) for a, b, _ in rows}
+    return rows + [x for x in extra if (x[0], x[1]) not in seen]
 
 
 def run(conn, job=None, fetcher=None, today=None):
@@ -199,6 +227,15 @@ def run(conn, job=None, fetcher=None, today=None):
                 if not same_title(page_title(source, page), row[0] if row else ''): status, text = 'otro_acto', ''
         _save(conn, source, rid, 'orig', url, text, status, page)
         stats[status] = stats.get(status, 0) + 1
+        # Precio del pase en la propia ficha (15-11-2026, Phenomena): se guarda aparte, como «idioma» 'precio'.
+        if page and status != 'otro_acto' and (RULES.get(source) or {}).get('price'):
+            try: row = conn.execute('SELECT start_date, raw_json FROM source_records WHERE source=? AND id=?', (source, rid)).fetchone()
+            except sqlite3.OperationalError: row = None
+            try: hour = str((json.loads(row[1]).get('normalized') or {}).get('time_text') or '')[:5] if row else ''
+            except ValueError: hour = ''
+            price = session_price(page, row[0] if row else '', hour)
+            _save(conn, source, rid, 'precio', url, price, 'ok' if price else 'sin_precio', page)
+            stats['precio' if price else 'sin_precio'] = stats.get('precio' if price else 'sin_precio', 0) + 1
         if status != 'ok':
             for lang in TARGETS: _save(conn, source, rid, lang, '', '', 'sin_original', '')
             continue
@@ -217,7 +254,15 @@ def run(conn, job=None, fetcher=None, today=None):
                     status_l = acceptable(text_l, text, lang, page_lang(page_l)) if len(text_l) >= MIN_TEXT else 'corto'
             _save(conn, source, rid, lang, link, text_l, status_l, page_l)
             stats[f'{lang}:{status_l}'] = stats.get(f'{lang}:{status_l}', 0) + 1
-    return {'status': 'completed', 'resultado': stats}
+    # Tarifas generales de sala (15-11-2026): se comprueban aquí, en el mismo trabajo, contra la página de cada sala (solo en
+    # el trabajo real: con un lector de prueba no se toca lo comprobado).
+    tariffs = None
+    if real:
+        try:
+            from src import venue_tariff
+            tariffs = venue_tariff.verify(conn)
+        except Exception as error: tariffs = {'error': repr(error)[:200]}
+    return {'status': 'completed', 'resultado': stats, **({'tarifas': tariffs} if tariffs is not None else {})}
 
 
 def text_for(conn, source, rid, lang='orig'):

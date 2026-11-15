@@ -494,8 +494,18 @@ def covered_by_sessions(events):
     return {k: sorted(set(v)) for k, v in out.items()}
 
 
+_TITLES = {}    # {clave de fuente: {idioma: título}} que publica la propia sala en otro idioma (src/official_translations.py); lo rellena export
 _STYLE = {}     # {clave: estilo de música} de los conciertos con estilo aceptado (src/ai_style.py); lo rellena export
 _PART_OF = {}   # {clave de la sesión: [clave, título] de su ficha madre}; lo rellena export
+
+
+def official_titles(event):
+    """{idioma: título} de la ficha en los idiomas en que la sala lo publica (por cualquiera de sus fuentes), o {}."""
+    if not _TITLES: return {}
+    out = {}
+    for k in [event.get('key') or f"{event.get('source')}:{event.get('id')}"] + [m for m in event.get('also_in') or [] if isinstance(m, str)]:
+        for lang, title in (_TITLES.get(k) or {}).items(): out.setdefault(lang, title)
+    return out
 
 
 def music_styles(conn, events):
@@ -540,6 +550,8 @@ def compact(event, images, full=True, hidden=frozenset()):
     if event.get('milestone'): out['ms'] = event['milestone']['kind'][:2]  # «op» inauguración, «cl» clausura (src/milestones.py)
     if event.get('festival'): out['fs'] = [event['festival']['slug'], event['festival']['name'], 1 if event['festival']['umbrella'] else 0] + ([1] if event['festival'].get('kind') == 'fiesta' else [])  # festival (src/festivals.py)
     if event.get('lineup'): out['lu'] = event['lineup'][:40]
+    tt = official_titles(event)
+    if tt: out['tt'] = tt   # título de la sala en otro idioma (15-11-2026): la web lo enseña en su idioma y el buscador lo encuentra
     st = _STYLE.get(event.get('key') or f"{event['source']}:{event['id']}")
     if st: out['st'] = st  # estilo de música (IA en dos pasos, lista cerrada): filtro dentro de «Conciertos y música» (14-11-2026)
     if event.get('featured_date'): out['fd'] = event['featured_date']  # para buscar por artista
@@ -589,9 +601,25 @@ def compact(event, images, full=True, hidden=frozenset()):
     return out
 
 
+def _price_from_venue(conn, detail, public):
+    """Ficha sin precio (15-11-2026, David): primero el del pase en la ficha de la sala (Phenomena, src/venue_text.py); si no
+    lo hay, la tarifa general comprobada de la sala (src/venue_tariff.py), que va aparte («tarifa») y no como precio del acto."""
+    if public.get('is_free') or public.get('price_label') or public.get('price_text'): return
+    from src import venue_tariff, venue_text
+    keys = [detail.get('key') or f"{detail.get('source')}:{detail.get('id')}"] + [k for k in detail.get('also_in') or [] if isinstance(k, str)]
+    pairs = [tuple(k.split(':', 1)) for k in keys if ':' in str(k)]
+    for source, rid in pairs:
+        own = venue_text.text_for(conn, source, rid, 'precio')
+        if own: public['price_label'] = public['price_text'] = own['text']; public['price_source'] = 'ficha_sala'; return
+    tariff = venue_tariff.tariff_for(conn, [s for s, _ in pairs])
+    if tariff: public['tarifa'] = tariff
+
+
 def public_detail(detail, images, hidden=frozenset()):
     out = {k: detail.get(k) for k in PUBLIC_DETAIL_FIELDS}
     out['ai_summary'], out['family_ai'] = detail.get('ai_summary'), detail.get('family_ai')
+    tt = official_titles(detail)
+    if tt: out['titles'] = tt
     st = _STYLE.get(detail.get('key') or f"{detail.get('source')}:{detail.get('id')}")
     if st: out['style'] = st  # estilo de música: la ficha lo dice junto a la categoría (14-11-2026)
     out['hours_by_day'] = packed_hours(detail)
@@ -1040,6 +1068,8 @@ def export(conn, out_dir, *, media_root=ROOT / 'data' / 'media', static_dir=ROOT
     events = public_events(conn, today)
     phase('fichas_publicas')
     _STYLE.clear(); _STYLE.update(music_styles(conn, events))
+    from src import official_translations as _ot
+    _TITLES.clear(); _TITLES.update(_ot.all_titles(conn, str(today)[:10]))
     details = {}
     for e in events:
         detail = catalog.event_detail(conn, e['source'], e['id'])
@@ -1172,6 +1202,7 @@ def export(conn, out_dir, *, media_root=ROOT / 'data' / 'media', static_dir=ROOT
         detail['lineup'] = e.get('lineup') or detail.get('lineup') or []
         detail['lineup_times'] = e.get('lineup_times') or detail.get('lineup_times') or []
         public = public_detail(detail, images, hidden)
+        _price_from_venue(conn, detail, public)
         shards.setdefault(shard_of(e['key']), {})[e['key']] = public
         cards.setdefault(shard_of(e['key']), {})[e['key']] = share_card({**detail, 'media': public['media'], 'official_page': public.get('official_page')}, today)
     # Fichas que ahora son secundarias de otra (fusión de duplicados, prioridad de la web de la sala, 26-10-2026): su

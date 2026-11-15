@@ -31,7 +31,7 @@ PUBLISH_STALE_HOURS = 12
 EMAIL_MAX_AGE_DAYS = 2  # una alerta más vieja sin avisar (p. ej. antes de poner la clave) no se manda
 LABELS = {'ACTS_DROP': 'trae muchos menos actos', 'TIME_COVERAGE_DROP': 'ha dejado de dar horas',
           'JOB_FAILING': 'falla en cada pasada', 'PUBLISH_STALE': 'la web no se publica',
-          'RETIRE_HELD': 'deja de mostrar muchos actos (retirada frenada)'}
+          'RETIRE_HELD': 'deja de mostrar muchos actos (retirada frenada)', 'TARIFF_CHANGED': 'ha cambiado su tarifa general'}
 
 
 def initialize(conn):

@@ -289,5 +289,39 @@ class Sincronizacion(unittest.TestCase):
         self.sync(CAIXA); self.assertFalse(ai_agenda.needs_retry(self.conn, src))
 
 
+    def test_texto_en_castellano_de_la_propia_sala(self):
+        from src import official_translations as ot
+        ca = CARDS.replace('data-is-price="4"', 'data-is-mater-id-explotacion="A-CC-06742-0007-GM_1" data-is-price="4"').replace(
+            'Una família coreana es trasllada a l’Amèrica rural.', 'Una família coreana es trasllada a l’Amèrica rural dels anys vuitanta amb l’esperança de construir una nova vida. A partir de 7 anys.')
+        es = ca.replace('Minari. Historia de mi familia</h2>', 'Minari. Historia de mi familia (VOSE)</h2>').replace('/ca/barcelona/p/minari', '/es/barcelona/p/minari').replace(
+            'Una família coreana es trasllada a l’Amèrica rural dels anys vuitanta amb l’esperança de construir una nova vida. A partir de 7 anys.',
+            'Una familia coreana se traslada a la América rural de los años ochenta con la esperanza de construir una nueva vida. A partir de 7 años.').replace('<html>', '<html lang="es-ES">')
+        agenda = {**CAIXA, 'activa': True, 'traducciones': {'es': ['https://caixaforum.org/es/barcelona/familia?p=30']}}
+        for url in CAIXA['urls']: self.pages[url] = ca
+        self.sync(agenda)
+        self.assertEqual(self.rows('venue_ia_caixaforum')['Minari. Historia de mi familia'][2]['item']['x_id'], 'A-CC-06742-0007-GM_1')
+        calls = []
+        def fetch(url, timeout): calls.append(url); return 200, url, es
+        stats = ot.run_cards(self.conn, fetch, 15, TODAY.isoformat(), real=False, agendas=[agenda])
+        self.assertEqual(stats, {'es:ok': 1, 'es:titulo': 1})
+        rid = self.conn.execute("SELECT id FROM source_records WHERE source='venue_ia_caixaforum' AND title LIKE 'Minari%'").fetchone()[0]
+        got = ot.official_for(self.conn, f'venue_ia_caixaforum:{rid}', 'es')
+        self.assertTrue(got['text'].startswith('Una familia coreana se traslada')); self.assertEqual(got['url'], 'https://caixaforum.org/es/barcelona/p/minari.-historia-de-mi-familia-barcelona')
+        # El título en castellano de la sala: para enseñarlo en la web en castellano y para el buscador.
+        from src import publish_static
+        titles = ot.all_titles(self.conn, TODAY.isoformat())
+        self.assertEqual(titles, {f'venue_ia_caixaforum:{rid}': {'es': 'Minari. Historia de mi familia (VOSE)'}})
+        publish_static._TITLES.clear(); publish_static._TITLES.update(titles)
+        try:
+            self.assertEqual(publish_static.official_titles({'key': 'guiabcn:1', 'also_in': [f'venue_ia_caixaforum:{rid}']}), {'es': 'Minari. Historia de mi familia (VOSE)'})
+            self.assertEqual(publish_static.official_titles({'key': 'guiabcn:2', 'also_in': []}), {})
+        finally: publish_static._TITLES.clear()
+        # Ya está al día: no se vuelve a pedir la lista.
+        self.assertEqual(ot.run_cards(self.conn, fetch, 15, TODAY.isoformat(), real=False, agendas=[agenda]), {}); self.assertEqual(len(calls), 1)
+        # Una lista bloqueada no guarda nada.
+        self.conn.execute('DELETE FROM official_translations'); self.conn.commit()
+        self.assertEqual(ot.run_cards(self.conn, lambda u, t: (403, u, ''), 15, TODAY.isoformat(), real=False, agendas=[agenda]), {'es:http_403': 1})
+
+
 if __name__ == '__main__':
     unittest.main()

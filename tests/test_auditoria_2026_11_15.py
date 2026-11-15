@@ -86,5 +86,18 @@ class Cobertura(Base):
         self.assertIn('Repaso de cobertura', daily_report.render(monday)[1])
 
 
+class LimpiezaConEtiquetasSinCerrar(unittest.TestCase):
+    def test_un_svg_sin_cerrar_no_esconde_la_pagina(self):
+        # Forma de tnc.cat/ca/temporada-2026-2027 (15-11-2026): un <svg> sin cerrar dentro de cada <nav>.
+        from src import ai_agenda
+        page = ('<html><body><nav><a href="/a">Menú</a><svg viewBox="0 0 1 1"><path d="M0"></nav>'
+                '<article><h2><a href="/ca/tenet">Tenet</a></h2><p>Sala Tallers</p><p>19/11/2026 al 06/12/2026</p></article>'
+                '<nav><svg><path d="M0"></nav><article><h2>La ràbia</h2><p>09/01/2027 al 31/01/2027</p></article></svg><footer>Avís legal</footer></body></html>')
+        text, links = ai_agenda.clean(page, 'https://www.tnc.cat/ca/temporada-2026-2027')
+        self.assertIn('Tenet', text); self.assertIn('19/11/2026 al 06/12/2026', text); self.assertIn('La ràbia', text)
+        self.assertNotIn('Menú', text); self.assertNotIn('Avís legal', text)
+        self.assertIn('https://www.tnc.cat/ca/tenet', links)
+
+
 if __name__ == '__main__':
     unittest.main()

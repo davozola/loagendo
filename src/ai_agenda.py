@@ -190,10 +190,11 @@ class _Cleaner(HTMLParser):
     def __init__(self, base_url):
         super().__init__(convert_charrefs=True)
         self.base = base_url; self.parts = []; self.skip = 0; self.links = []; self.stack = []
+        self.skipped = []   # etiquetas saltadas que siguen abiertas (15-11-2026, ver handle_endtag)
         self.opened = []; self.with_text = {}   # por enlace: si alguna de sus etiquetas <a> lleva texto (14-11-2026, block_link)
 
     def handle_starttag(self, tag, attrs):
-        if tag in self.SKIP: self.skip += 1; return
+        if tag in self.SKIP: self.skipped.append(tag); self.skip = len(self.skipped); return
         if self.skip: return
         if tag in self.BLOCK: self.parts.append('\n')
         if tag == 'a':
@@ -206,7 +207,13 @@ class _Cleaner(HTMLParser):
             self.opened.append(len(self.parts))
 
     def handle_endtag(self, tag):
-        if tag in self.SKIP: self.skip = max(0, self.skip - 1); return
+        if tag in self.SKIP:
+            # Un cierre cierra también lo que quedó abierto dentro (15-11-2026, TNC: un <svg> sin cerrar dentro de cada <nav>
+            # dejaba la cuenta en positivo y se saltaba la página entera: 72 caracteres de 188.000). Un cierre sin apertura
+            # no cuenta.
+            if tag in self.skipped:
+                while self.skipped and self.skipped.pop() != tag: pass
+            self.skip = len(self.skipped); return
         if self.skip: return
         if tag == 'a' and self.stack:
             n = self.stack.pop(); start = self.opened.pop() if self.opened else len(self.parts)
@@ -1327,6 +1334,8 @@ def card_nodes(body, agenda, today, page_url):
             buttons = fold(_plain(first(r"<div\b[^>]*class=\"[^\"]*card-block-btn[^\"]*\"[^>]*>(.*)$", block)))
             if re.search(r"\b(exhaurid|esgotad|agotad)", buttons): offer['availability'] = 'https://schema.org/SoldOut'
             if len(offer) > 1: node['offers'] = offer
+            card_id = first(r'data-is-mater-id-explotacion="([^"]+)"', block)
+            if card_id: node['x_id'] = card_id   # identificador de la sala, el mismo en todos los idiomas (traducciones oficiales)
             if family: node['x_family'] = True
             out.append(node)
     return out
@@ -1355,6 +1364,20 @@ def simcal_nodes(body, agenda, today, page_url):
                 'location': _place(agenda), 'x_quote': f"{day} {hour} · {title}"}
         if hour != '00:00': node.update(x_sessions=[hour], x_time_verified=True)
         out.append(node)
+    return out
+
+
+def card_texts(body):
+    """{identificador de la sala: (título, texto, enlace)} de un listado de tarjetas, sin mirar fechas: para leer la misma lista
+    en otro idioma (15-11-2026, CaixaForum publica cada acto en catalán y en castellano con el mismo identificador)."""
+    out = {}
+    first = lambda rx, s: (re.search(rx, s, re.S | re.I) or [None, ''])[1]
+    for block in _CARD.findall(body or ''):
+        card_id = first(r'data-is-mater-id-explotacion="([^"]+)"', block)
+        title = _plain(first(r"<h[1-4][^>]*class=\"[^\"]*activity-title[^\"]*\"[^>]*>(.*?)</h[1-4]>", block))
+        desc = _plain(first(r"<div\b[^>]*class=\"[^\"]*primary-text[^\"]*\"[^>]*>(.*?)</div>", block))
+        href = html.unescape(first(r"<a\b[^>]*\bhref=\"([^\"]+)\"", block))
+        if card_id and (title or desc): out.setdefault(card_id, (title, desc, href))
     return out
 
 

@@ -327,7 +327,15 @@
       "nota": "15-11-2026 (David): las tarjetas del listado se leen con reglas, sin IA (título, fecha o periodo, texto, imagen, precio, enlace y, si el botón de entrada la trae, la hora); la sección de familia va primero y marca público familiar. Una tarjeta sin fecha («Activitat permanent») no da acto. Si la web responde HTTP 403, se reintenta cada 4 horas (hasta 5 veces). 15-11-2026 (David): solo se leía la primera página de «activitats» (8 de 62 actos) y nada de «familia» (49). La web pagina con «Carregar més resultats» (?p=N, acumulativo): con ?p=30 devuelve la lista entera. Si algún día la lista pasa de 30 páginas, src/ai_agenda.py avisa («más resultados sin leer»).",
       "reglas": "tarjetas",
       "cabeceras_completas": true,
-      "familia_en": "/familia"
+      "familia_en": "/familia",
+      "traducciones": {
+        "es": [
+          "https://caixaforum.org/es/barcelona/familia?p=30",
+          "https://caixaforum.org/es/barcelona/actividades?p=30",
+          "https://caixaforum.org/es/barcelona/exposiciones"
+        ]
+      },
+      "nota_traducciones": "15-11-2026 (David): el texto en castellano es el de la propia sala (mismas listas en /es/, emparejadas por el identificador de cada tarjeta), no una traducción automática. No publica versión en inglés."
     },
     {
       "slug": "institut_francais",
@@ -633,7 +641,17 @@
         "https://cosmocaixa.org/ca/activitats"
       ],
       "descartada_hasta_2026_11_15": "La URL de actividades no da contenido legible (0 en la primera lectura); falta encontrar su agenda; 21-10-2026",
-      "nota": "15-11-2026 (David): misma web que CaixaForum (tarjetas), leída con reglas y sin IA. «/ca/activitats» no existe en esta web: las listas son familia, activitats-cosmocaixa-ciencia, conferencies, planetari y exposicions-ciencia-barcelona. Añadida el 21-10-2026."
+      "nota": "15-11-2026 (David): misma web que CaixaForum (tarjetas), leída con reglas y sin IA. «/ca/activitats» no existe en esta web: las listas son familia, activitats-cosmocaixa-ciencia, conferencies, planetari y exposicions-ciencia-barcelona. Añadida el 21-10-2026.",
+      "traducciones": {
+        "es": [
+          "https://cosmocaixa.org/es/familia?p=30",
+          "https://cosmocaixa.org/es/actividades-cosmocaixa-ciencia?p=30",
+          "https://cosmocaixa.org/es/conferencias?p=30",
+          "https://cosmocaixa.org/es/planetario?p=30",
+          "https://cosmocaixa.org/es/exposiciones-ciencia-barcelona?p=30"
+        ]
+      },
+      "nota_traducciones": "15-11-2026 (David): el texto en castellano es el de la propia sala (mismas listas en /es/, emparejadas por el identificador de cada tarjeta), no una traducción automática. No publica versión en inglés."
     },
     {
       "slug": "city_hall",
@@ -1113,8 +1131,8 @@
       "urls": [
         "https://www.tnc.cat/ca/temporada-2026-2027"
       ],
-      "activa": false,
-      "nota": "Añadida el 15-11-2026 (auditoría del motor): sala de referencia que solo llegaba por la agenda municipal. Pendiente de revisar la muestra para activarla. La página de temporada da cada obra con su sala y su periodo («19/11/2026 al 06/12/2026»). Cambiar la dirección cada temporada."
+      "activa": true,
+      "nota": "Añadida el 15-11-2026 (auditoría del motor): sala de referencia que solo llegaba por la agenda municipal. Activada el 15-11-2026: la muestra dio 0 actos por un fallo de la limpieza de la página (un <svg> sin cerrar), ya corregido y comprobado con la página guardada; primera lectura real, la de esa noche. La página de temporada da cada obra con su sala y su periodo («19/11/2026 al 06/12/2026»). Cambiar la dirección cada temporada."
     },
     {
       "slug": "museu_picasso",
@@ -1125,8 +1143,10 @@
         "https://museupicassobcn.cat/index.php/actualitat/activitats",
         "https://museupicassobcn.cat/index.php/actualitat/exposicions"
       ],
-      "activa": false,
-      "nota": "Añadida el 15-11-2026 (auditoría del motor): sala de referencia que solo llegaba por la agenda municipal. Pendiente de revisar la muestra para activarla. "
+      "activa": true,
+      "nota": "Añadida el 15-11-2026 (auditoría del motor): sala de referencia que solo llegaba por la agenda municipal. Activada el 15-11-2026 tras la muestra en vivo. ",
+      "seguir_actos": 8,
+      "nota_seguir_actos": "15-11-2026: el listado no da la hora; se lee la página de hasta 8 actos por pasada para sacarla."
     },
     {
       "slug": "museu_ciencies",
@@ -1137,8 +1157,8 @@
         "https://museuciencies.cat/agenda/"
       ],
       "otros_lugares": true,
-      "activa": false,
-      "nota": "Añadida el 15-11-2026 (auditoría del motor): sala de referencia que solo llegaba por la agenda municipal. Pendiente de revisar la muestra para activarla. Su agenda incluye actos en el Jardí Botànic y otras sedes («otros_lugares»)."
+      "activa": true,
+      "nota": "Añadida el 15-11-2026 (auditoría del motor): sala de referencia que solo llegaba por la agenda municipal. Activada el 15-11-2026 tras la muestra en vivo. Su agenda incluye actos en el Jardí Botànic y otras sedes («otros_lugares»)."
     },
     {
       "slug": "museu_tapies",
@@ -1149,8 +1169,8 @@
         "https://museutapies.org/agenda/"
       ],
       "otros_lugares": true,
-      "activa": false,
-      "nota": "Añadida el 15-11-2026 (auditoría del motor): sala de referencia que solo llegaba por la agenda municipal. Pendiente de revisar la muestra para activarla. El museo está cerrado por obras desde el 13-10-2026 y programa en otros espacios («otros_lugares»)."
+      "activa": true,
+      "nota": "Añadida el 15-11-2026 (auditoría del motor): sala de referencia que solo llegaba por la agenda municipal. Activada el 15-11-2026 tras la muestra en vivo. El museo está cerrado por obras desde el 13-10-2026 y programa en otros espacios («otros_lugares»)."
     }
   ]
 }

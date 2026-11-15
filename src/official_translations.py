@@ -44,6 +44,32 @@ def initialize(conn):
     """)
 
 
+def initialize_titles(conn):
+    conn.execute("""CREATE TABLE IF NOT EXISTS official_titles (source TEXT NOT NULL, id TEXT NOT NULL, lang TEXT NOT NULL, title TEXT NOT NULL,
+                    url TEXT NOT NULL DEFAULT '', fetched_at TEXT NOT NULL, PRIMARY KEY(source, id, lang))""")
+
+
+def save_title(conn, source, rid, lang, title, url=''):
+    """Título del acto en ese idioma tal como lo publica la propia sala (15-11-2026, David: «Gratacels: reptes d'altura» es
+    «Rascacielos: retos de altura» en la web en castellano de CaixaForum). La web lo enseña en su idioma y el buscador
+    encuentra la ficha por cualquiera de los dos. Nunca es una traducción nuestra."""
+    initialize_titles(conn)
+    with conn:
+        conn.execute("""INSERT INTO official_titles(source,id,lang,title,url,fetched_at) VALUES(?,?,?,?,?,?)
+            ON CONFLICT(source,id,lang) DO UPDATE SET title=excluded.title,url=excluded.url,fetched_at=excluded.fetched_at""", (source, rid, lang, title, url, _now()))
+
+
+def all_titles(conn, today=''):
+    """{clave de la fuente: {idioma: título}} de las fichas vigentes con título oficial en otro idioma."""
+    try:
+        rows = conn.execute("""SELECT t.source, t.id, t.lang, t.title FROM official_titles t JOIN source_records r ON r.source=t.source AND r.id=t.id
+                               WHERE r.end_date>=? AND t.title<>''""", (today,)).fetchall()
+    except sqlite3.DatabaseError: return {}
+    out = {}
+    for source, rid, lang, title in rows: out.setdefault(f'{source}:{rid}', {})[lang] = title
+    return out
+
+
 def _now(): return dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
 
 
@@ -190,6 +216,46 @@ def run_pages(conn, fetcher, timeout, today, limit, polite):
     return {'actos': len(rows), 'resultado': stats}
 
 
+def run_cards(conn, fetcher, timeout, today, real=True, agendas=None):
+    """Listados de tarjetas que la sala publica también en otro idioma (15-11-2026, David: CaixaForum y CosmoCaixa tienen cada acto
+    en catalán y en castellano; mejor su texto que una traducción automática). La agenda dice en «traducciones» las mismas listas
+    en ese idioma; cada tarjeta lleva el identificador de la sala, igual en todos los idiomas, y por él se empareja con la ficha.
+    Solo se piden las listas si alguna ficha vigente no tiene su texto o lleva RECHECK_DAYS sin mirarse; una lista que no
+    responde se deja para la pasada siguiente."""
+    from src import ai_agenda
+    from src.venue_feeds import fetch_full, robots_allows
+    initialize(conn); stats = {}
+    before = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=RECHECK_DAYS)).isoformat(timespec='seconds')
+    for agenda in (ai_agenda.load_agendas() if agendas is None else agendas):
+        if not agenda.get('traducciones') or not agenda.get('activa') or agenda.get('descartada'): continue
+        source = 'venue_ia_' + agenda['slug']
+        records = {}
+        for rid, raw in conn.execute("SELECT id, raw_json FROM source_records WHERE source=? AND end_date>=? AND eligibility<>'exclude'", (source, today)):
+            try: data = json.loads(raw)
+            except ValueError: continue
+            card = str((data.get('item') or {}).get('x_id') or '')
+            if card: records.setdefault(card, []).append((rid, str((data.get('loagendo') or {}).get('description') or ''), str((data.get('normalized') or {}).get('title') or (data.get('item') or {}).get('name') or '')))
+        for lang, urls in agenda['traducciones'].items():
+            done = {r[0] for r in conn.execute('SELECT id FROM official_translations WHERE source=? AND lang=? AND fetched_at>=?', (source, lang, before))}
+            if not records or all(rid in done for rows in records.values() for rid, _, _ in rows): continue
+            for url in urls:
+                if real and not robots_allows(url): stats[f'{lang}:robots'] = stats.get(f'{lang}:robots', 0) + 1; continue
+                try: status, final, page = (fetch_full if real and agenda.get('cabeceras_completas') else fetcher)(url, timeout)
+                except Exception: status, final, page = 0, url, ''
+                if status != 200 or not page: stats[f'{lang}:http_{status}'] = stats.get(f'{lang}:http_{status}', 0) + 1; continue
+                declared = page_lang(page)
+                for card, (title, text, href) in ai_agenda.card_texts(page).items():
+                    for rid, original, own_title in records.get(card, []):
+                        link = urljoin(final or url, href) if href else url
+                        # El título en ese idioma, si la página dice estar en él y no es el mismo que ya tenemos.
+                        if title and declared == lang and ' '.join(title.split()).casefold() != ' '.join(own_title.split()).casefold():
+                            save_title(conn, source, rid, lang, title, link); stats[f'{lang}:titulo'] = stats.get(f'{lang}:titulo', 0) + 1
+                        state = acceptable(text, original, lang, declared)
+                        _save(conn, source, rid, lang, urljoin(final or url, href) if href else url, text, state, f'{card}\0{title}\0{text}')
+                        stats[f'{lang}:{state}'] = stats.get(f'{lang}:{state}', 0) + 1
+    return stats
+
+
 def run(conn, job=None, fetcher=None, today=None):
     """Trabajo «traducciones-oficiales»."""
     from src.venue_feeds import fetch, robots_allows
@@ -203,7 +269,8 @@ def run(conn, job=None, fetcher=None, today=None):
         if wait > 0: time.sleep(wait)
         last['t'] = time.monotonic(); return True
     initialize(conn)
-    return {'palau': run_palau(conn, fetcher, timeout, today, limit), 'paginas': run_pages(conn, fetcher, timeout, today, limit, polite)}
+    return {'palau': run_palau(conn, fetcher, timeout, today, limit), 'paginas': run_pages(conn, fetcher, timeout, today, limit, polite),
+            'tarjetas': run_cards(conn, fetcher, timeout, today, real=real) if real else {}}
 
 
 def official_for(conn, key, lang):
