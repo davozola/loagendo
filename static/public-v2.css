@@ -925,3 +925,42 @@ footer a{color:var(--footer-ink);text-decoration:underline}
   .when-row .when-bar-desk{flex:1 1 auto;min-width:0;overflow:hidden}
   .when-bar-desk .when-change{display:block;margin-left:auto;padding:0 24px 0 16px;font-style:normal;font-size:14px;font-weight:500;letter-spacing:0;text-decoration:underline;white-space:nowrap}
 }
+
+/* ---------- Barras fijas compactas (15-11-2026, David; lienzo «Ontoca · barras fijas compactas») ----------
+   Escritorio, propuesta A: cabecera 44 px, franja amarilla 44, Agenda/Expos 36 y franja de hora 30 en gris claro
+   (antes 65 + 54 + 45 + 59 = 223 px fijos al bajar; ahora unos 154). Móvil: fuera la franja «Filtrando»; los filtros
+   elegidos van arriba del panel de filtros y la campana, en icono en la barra de «Filtros». */
+.sel-filters,.mob-alert{display:none}
+.content .ag-stick{background:#F3F2EE}
+.content .ag-stick>span{font-weight:600;color:var(--text2)}
+.content .ag-stick .ag-h{color:var(--ink)}
+.content .ag-stick.is-now>span,.content .ag-stick.is-now .ag-h{color:var(--now)}
+@media(min-width:961px){
+  .site-header .nav-wrap{height:44px}
+  .site-header .logo{font-size:20px;letter-spacing:-.04em}
+  .site-header .nav-actions .pill-button{min-height:30px;height:30px;padding-top:0;padding-bottom:0;font-size:13px}
+  .site-header .nav-actions .icon-button{min-width:30px;width:30px}
+  .when-row .when-bar-desk{min-height:44px;font-size:18px}
+  .when-row .when-bar-desk span{font-size:13px}
+  .when-bar-desk .when-change{font-size:13px}
+  .desk-search .search-box{min-height:44px}
+  .ag-tabs .period-tab,.content .ag-tabs .period-tab{min-height:36px;font-size:14px}
+  .content .ag-stick{display:flex;align-items:center;min-height:30px;padding-top:0;padding-bottom:0;font-size:12px;box-sizing:border-box}
+  .content .ag-stick .ag-h{font-size:15px;letter-spacing:-.01em;margin-right:2px}
+  .filters-panel>.filters-head{min-height:46px;padding-top:0 !important;padding-bottom:0 !important}   /* a la altura de la franja amarilla */
+}
+@media(max-width:960px){
+  .alert-band:not([hidden]){display:none}
+  .content .ag-stick{font-size:12px}
+  .content .ag-stick .ag-h{font-size:14px}
+  .mob-alert:not([hidden]){display:flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-left:1px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+  .mob-more.has-filters .mob-view{width:44px;padding:0;gap:0;justify-content:center}
+  .mob-more.has-filters .mob-view span{display:none}
+  html.compact-top .mob-alert{display:none}
+  .filters-panel .sel-filters:not([hidden]){display:block;padding:14px 18px 16px;background:#FCF0C7;border-bottom:1px solid var(--ink)}
+  .filters-panel.mode-when .sel-filters{display:none}
+  .sel-title{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .sel-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .sel-chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border:0;border-radius:0;background:var(--ink);color:var(--paper);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+  .sel-alert{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-top:12px;padding:0 12px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+}

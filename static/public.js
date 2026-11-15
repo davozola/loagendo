@@ -450,6 +450,21 @@ function alertBand() {
     + `<button class="ab-clear" type="button" data-clear="all">${t('Limpiar')}</button>`
     + (f ? `<button class="ab-alert" type="button" data-alerts="open" aria-label="${L('Crear aviso de novedades', 'Crea un avís de novetats', 'Create an alert for new plans')}">${BELL}<span>${L('Crear aviso', 'Crea l\'avís', 'Create alert')}</span></button>` : '');
 }
+// Móvil (15-11-2026, David): sin la franja «Filtrando». Lo elegido va arriba del panel de filtros («Seleccionados»), cada
+// filtro con su ✕, y el aviso por correo justo debajo; en la barra, «Filtros» con el resumen y la campana en icono.
+// En escritorio la franja sigue igual y esto no se ve (CSS).
+const XMARK = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>';
+function selFilters() {
+  const f = ALERTS ? alertFilters() : null, bell = $('mobAlert');
+  if (bell) { bell.hidden = !f; bell.innerHTML = BELL; bell.setAttribute('aria-label', L('Crear aviso de novedades', 'Crea un avís de novetats', 'Create an alert for new plans')) }
+  const el = $('selFilters'); if (!el) return;
+  const list = activeFilterList().filter(x => x.k !== 'range');
+  el.hidden = !list.length; if (!list.length) { el.innerHTML = ''; return }
+  const quit = L('Quitar', 'Treu', 'Remove');
+  el.innerHTML = `<p class="sel-title">${L('Seleccionados', 'Seleccionats', 'Selected')} · ${list.length}</p>`
+    + `<div class="sel-chips">${list.map(x => `<button class="sel-chip" type="button" data-clear="${esc(x.k)}" aria-label="${esc(quit)}: ${esc(x.label)}">${esc(x.label)}${XMARK}</button>`).join('')}</div>`
+    + (f ? `<button class="sel-alert" type="button" data-alerts="open">${BELL}<span>${L('Avísame de planes nuevos con estos filtros', 'Avisa\'m de plans nous amb aquests filtres', 'Alert me to new plans with these filters')}</span></button>` : '');
+}
 function loadTurnstile() {
   if (!TURNSTILE_KEY) return;
   const render = () => { try { turnstileWidget = window.turnstile.render('#alertsTurnstile', {sitekey: TURNSTILE_KEY, language: LANG, callback: tok => { turnstileToken = tok }, 'expired-callback': () => { turnstileToken = '' }}) } catch (_) {} };
@@ -559,11 +574,13 @@ function renderActive() {
   const list = activeFilterList(), shown = list.filter(f => f.k !== 'range' && f.k !== 'cat');   // el periodo ya se ve en «Cuándo»; la categoría, en la barra de categorías (29-10-2026)
   $('activeFilters').innerHTML = '';   // 29-10-2026: lo activo se resume en la franja de filtros (alertBand)
   alertBand();
+  selFilters();
   // «Más filtros» cuenta solo lo que se elige dentro: el periodo, la búsqueda y la categoría ya se ven fuera (28-10-2026)
   // En móvil (31-10-2026, D2) la categoría se elige dentro de «Filtros»: cuenta y sale en la pista («Filtros · Teatro 1»).
   const outside = matchMedia('(min-width: 961px)').matches ? ['range', 'query', 'cat'] : ['range', 'query'];
   const n = list.filter(f => !outside.includes(f.k)).length; const badge = $('filterCount'); badge.hidden = !n; badge.textContent = n;
   $('openFilters').classList.toggle('has-filters', n > 0);
+  $('openFilters').closest('.mob-more')?.classList.toggle('has-filters', n > 0);   // móvil: con filtros, el Mapa queda en icono (15-11-2026)
   const hint = $('filtersHint'); if (hint) { const own = list.filter(f => !outside.includes(f.k)); hint.textContent = own.length ? '· ' + own.map(f => f.label).join(' · ') : L('· categoría, barrio, gratis…', '· categoria, barri, gratis…', '· category, area, free…') }
 }
 // Estilos de música: solo con «Conciertos y música» elegida y solo los estilos que tienen algún concierto en el catálogo.
