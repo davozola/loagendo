@@ -65,6 +65,9 @@ def _label(text):
     return 'cancelado'
 
 
+PAGE_STATES_HIDE = False
+
+
 def anchors(conn, today):
     """[(source, id, estado, evidencia, inicio, fin, palabras, recintos)] de las fichas cuya fuente dice que el acto
     está aplazado o cancelado y que aún no ha pasado."""
@@ -107,6 +110,18 @@ def anchors(conn, today):
         if not state: continue
         venues = {_fold(v) for (v,) in conn.execute('SELECT venue FROM source_venues WHERE source=? AND id=?', (source, rid)) if v}
         out.append((source, rid, state, evidence, start, end, words(title), venues))
+    # La página del acto que enlaza la ficha (src/link_audit.py, 15-11-2026): «aplazado», «cancelado» junto al nombre del acto.
+    from src.link_audit import page_states
+    seen = {(a[0], a[1]) for a in out}
+    # 16-11-2026 (revisión del día 1): de 26 «aplazado/cancelado» leídos en páginas, la mayoría eran avisos de otro acto de la
+    # misma página o letra pequeña («las entradas siguen siendo válidas para esta nueva fecha»). Retirar un acto por eso es
+    # peor que no avisar: se anotan (link_audit) y el parte los cuenta, pero no cambian ninguna ficha.
+    for source, rid, state, quote, url in ([] if not PAGE_STATES_HIDE else page_states(conn, today)):
+        if state not in ('aplazado', 'cancelado') or (source, rid) in seen: continue
+        row = conn.execute('SELECT title,substr(start_date,1,10),substr(end_date,1,10) FROM source_records WHERE source=? AND id=?', (source, rid)).fetchone()
+        if not row: continue
+        venues = {_fold(v) for (v,) in conn.execute('SELECT venue FROM source_venues WHERE source=? AND id=?', (source, rid)) if v}
+        out.append((source, rid, state, f"La página del acto lo indica: «…{quote}…» ({url})", row[1], row[2], words(row[0]), venues)); seen.add((source, rid))
     return out
 
 
@@ -201,6 +216,15 @@ def sold_anchors(conn, today):
         venues = {_fold(v) for (v,) in conn.execute('SELECT venue FROM source_venues WHERE source=? AND id=?', (source, rid)) if v}
         days = sorted({d for h in hits for d in _days_in(h, start, end)})
         out.append((source, rid, {'texto': hits[0], 'origen': origin, 'dias': days}, start, end, words(title), venues))
+    # La página del acto lo dice (src/link_audit.py, 15-11-2026): «sold out», «entrades exhaurides» junto al nombre del acto.
+    from src.link_audit import page_states
+    seen = {(a[0], a[1]) for a in out}
+    for source, rid, state, quote, url in page_states(conn, today):
+        if state != 'agotado' or (source, rid) in seen: continue
+        row = conn.execute('SELECT title,substr(start_date,1,10),substr(end_date,1,10) FROM source_records WHERE source=? AND id=?', (source, rid)).fetchone()
+        if not row: continue
+        venues = {_fold(v) for (v,) in conn.execute('SELECT venue FROM source_venues WHERE source=? AND id=?', (source, rid)) if v}
+        out.append((source, rid, {'texto': quote, 'origen': 'Página del acto', 'dias': []}, row[1], row[2], words(row[0]), venues)); seen.add((source, rid))
     return out
 
 

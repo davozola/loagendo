@@ -335,7 +335,9 @@
           "https://caixaforum.org/es/barcelona/exposiciones"
         ]
       },
-      "nota_traducciones": "15-11-2026 (David): el texto en castellano es el de la propia sala (mismas listas en /es/, emparejadas por el identificador de cada tarjeta), no una traducción automática. No publica versión en inglés."
+      "nota_traducciones": "15-11-2026 (David): el texto en castellano es el de la propia sala (mismas listas en /es/, emparejadas por el identificador de cada tarjeta), no una traducción automática. No publica versión en inglés.",
+      "horario_ficha": 60,
+      "nota_horario_ficha": "16-11-2026 (David, «Rascacielos»): los talleres y actividades de varios días salían sin días ni horas; se lee el bloque «Horarios» de la página de cada acto (src/ai_agenda.page_schedule), hasta 60 por pasada."
     },
     {
       "slug": "institut_francais",
@@ -583,10 +585,12 @@
       "address": "Avinguda del Paral·lel 59, 08004 Barcelona",
       "type": "theatre",
       "urls": [
-        "https://teatreapolo.com/"
+        "https://teatreapolo.com/cartelera/"
       ],
       "activa": true,
-      "nota": "Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA."
+      "nota": "Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA.",
+      "seguir_actos": 15,
+      "nota_cartelera": "16-11-2026 (parte: 11 actos frente a 23): la portada solo enseña parte de la programación; la cartelera da las 26 obras con sus fechas. «seguir_actos» lee la página de las que salen sin hora (Busco Pis! se retiró porque la portada solo decía «Hasta el 23 de enero»)."
     },
     {
       "slug": "teatre_balmes",
@@ -651,7 +655,9 @@
           "https://cosmocaixa.org/es/exposiciones-ciencia-barcelona?p=30"
         ]
       },
-      "nota_traducciones": "15-11-2026 (David): el texto en castellano es el de la propia sala (mismas listas en /es/, emparejadas por el identificador de cada tarjeta), no una traducción automática. No publica versión en inglés."
+      "nota_traducciones": "15-11-2026 (David): el texto en castellano es el de la propia sala (mismas listas en /es/, emparejadas por el identificador de cada tarjeta), no una traducción automática. No publica versión en inglés.",
+      "horario_ficha": 60,
+      "nota_horario_ficha": "16-11-2026 (David, «Rascacielos»): los talleres y actividades de varios días salían sin días ni horas; se lee el bloque «Horarios» de la página de cada acto (src/ai_agenda.page_schedule), hasta 60 por pasada."
     },
     {
       "slug": "city_hall",
@@ -1171,6 +1177,24 @@
       "otros_lugares": true,
       "activa": true,
       "nota": "Añadida el 15-11-2026 (auditoría del motor): sala de referencia que solo llegaba por la agenda municipal. Activada el 15-11-2026 tras la muestra en vivo. El museo está cerrado por obras desde el 13-10-2026 y programa en otros espacios («otros_lugares»)."
+    },
+    {
+      "slug": "primer_festival",
+      "name": "El Meu Primer Festival",
+      "address": "",
+      "type": "cinema",
+      "urls": [
+        "https://primerfestivaldecine.com/ca/programacio/barcelona"
+      ],
+      "otros_lugares": true,
+      "familia": true,
+      "festival": {
+        "slug": "auto-meu-primer",
+        "name": "El Meu Primer Festival"
+      },
+      "hasta": "2026-11-22",
+      "activa": true,
+      "nota": "15-11-2026 (David): festival de cine infantil (7-22 nov) del que solo teníamos la ficha general sin sesiones. Su programa de Barcelona da cada sesión con día, hora, tipo, idioma, título y sala («21/11/2026 – 11:30 | Llargmetratge — Català | La meva vida a Versalles | Institut Francès de Barcelona»). Cada sesión, su ficha con la etiqueta del festival y público familiar («familia»). Deja de leerse el 23-11."
     }
   ]
 }

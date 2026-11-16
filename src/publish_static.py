@@ -494,9 +494,32 @@ def covered_by_sessions(events):
     return {k: sorted(set(v)) for k, v in out.items()}
 
 
+_GENERIC_LINKS = set()   # enlaces que la misma web pone en muchos actos distintos (menú, portal, portada); lo rellena export
+GENERIC_MIN_TITLES = 5
+# Enlaces que no son del acto (15-11-2026, auditoría de enlaces: cada ficha de L'Auditori llevaba 20 enlaces de su menú —
+# accesibilidad, abonos, alquiler de espacios, buscador, inicio de sesión— y los botones de compartir en Facebook y WhatsApp).
+JUNK_LINK = re.compile(r"facebook\.com/(?:sharer|share|dialog)|twitter\.com/(?:intent|share)|x\.com/intent|api\.whatsapp\.com|wa\.me/|t\.me/share|"
+                       r"linkedin\.com/(?:shareArticle|sharing)|pinterest\.[a-z.]+/pin/create|^mailto:|[?&](?:redirect_to|returnUrl|return_url)=|/(?:wp-)?login\b|/(?:my-)?account\b|"
+                       r"/(?:accessibilitat|accesibilidad|accessibilidad|accessibility|cookies?|politica-de-privacitat|politica-de-privacidad|privacy|avis-legal|aviso-legal|legal|"
+                       r"cerca|buscar|search|newsletter|butlleti|lloguer-d-espais|alquiler-espacios|alquiler-de-espacios|lloguer-espais|treballa-amb-nosaltres|trabaja-con-nosotros)/?(?:$|[?#])", re.I)
 _TITLES = {}    # {clave de fuente: {idioma: título}} que publica la propia sala en otro idioma (src/official_translations.py); lo rellena export
 _STYLE = {}     # {clave: estilo de música} de los conciertos con estilo aceptado (src/ai_style.py); lo rellena export
+_MISLINKED = set()   # {(clave de la ficha, url)} que la auditoría de enlaces ve llevar a otro acto u otra fecha; lo rellena export
 _PART_OF = {}   # {clave de la sesión: [clave, título] de su ficha madre}; lo rellena export
+
+
+def generic_links(details):
+    """Enlaces que aparecen en las fichas de GENERIC_MIN_TITLES actos distintos o más (no de la página de la fuente de cada
+    ficha): una portada, el portal de inscripciones de un centro, la página de un distrito. Siguen en la ficha, pero no son
+    «la web del acto»: la web los pone detrás de la página del acto."""
+    from mvp.catalog import clean
+    titles = {}
+    for d in details:
+        own = str(d.get('url') or '')
+        for link in d.get('links') or []:
+            url = str(link.get('url') or '')
+            if url and url != own: titles.setdefault(url, set()).add(clean(d.get('title') or '')[:40])
+    return {u for u, t in titles.items() if len(t) >= GENERIC_MIN_TITLES}
 
 
 def official_titles(event):
@@ -611,6 +634,10 @@ def _price_from_venue(conn, detail, public):
     for source, rid in pairs:
         own = venue_text.text_for(conn, source, rid, 'precio')
         if own: public['price_label'] = public['price_text'] = own['text']; public['price_source'] = 'ficha_sala'; return
+    # El precio que da la página del propio acto (src/link_audit.py, sin IA, 15-11-2026).
+    from src import link_audit
+    page = link_audit.price_for(conn, keys, dt.date.today().isoformat())
+    if page: public['price_label'] = public['price_text'] = page[0]; public['price_source'] = 'pagina_acto'; return
     tariff = venue_tariff.tariff_for(conn, [s for s, _ in pairs])
     if tariff: public['tarifa'] = tariff
 
@@ -629,7 +656,9 @@ def public_detail(detail, images, hidden=frozenset()):
         exported = images.item(item)
         if exported: media.append({'url': exported['url'], 'alt': item.get('alt') or '', 'credit': exported['credit'], **({'fallback': True} if item.get('fallback') else {})})
     out['media'] = media
-    out['links'] = [{'label': l['label'], 'url': l['url']} for l in detail.get('links', []) if str(l.get('url', '')).startswith('https://') and l['url'] not in hidden]
+    _key = detail.get('key') or f"{detail.get('source')}:{detail.get('id')}"
+    out['links'] = [{'label': l['label'], 'url': l['url'], **({'g': 1} if l['url'] in _GENERIC_LINKS or (_key, l['url']) in _MISLINKED else {})} for l in detail.get('links', [])
+                    if str(l.get('url', '')).startswith('https://') and l['url'] not in hidden and not JUNK_LINK.search(l['url'])]
     # Enlaces que hoy dan 404/410/5xx (src/link_check.py): fuera de la web hasta que respondan bien.
     if out.get('url') in hidden: out['url'] = ''
     if (out.get('official_page') or {}).get('url') in hidden: out['official_page'] = None
@@ -1074,6 +1103,15 @@ def export(conn, out_dir, *, media_root=ROOT / 'data' / 'media', static_dir=ROOT
     for e in events:
         detail = catalog.event_detail(conn, e['source'], e['id'])
         if detail is not None: details[e['key']] = detail
+    _GENERIC_LINKS.clear(); _GENERIC_LINKS.update(generic_links(details.values()))
+    # Enlaces que la auditoría de enlaces (src/link_audit.py) ve llevar a otro acto u otra fecha (15-11-2026): siguen en la
+    # ficha, pero detrás, como los genéricos; la web no los da como «la página del acto».
+    _MISLINKED.clear()
+    try:
+        for u, src, rid in conn.execute("SELECT url, source, id FROM link_audit WHERE verdict IN ('otro_acto','otra_fecha') AND checked_at>=?",
+                                        ((dt.date.fromisoformat(str(today)[:10]) - dt.timedelta(days=9)).isoformat(),)):
+            _MISLINKED.add((f'{src}:{rid}', u))
+    except sqlite3.OperationalError: pass
     _SCHEDULE_TEXT.clear()
     _VERIFIED_VENUE.clear()
     try:

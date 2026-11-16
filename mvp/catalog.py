@@ -1177,6 +1177,8 @@ class Prefetch:
         self.official=_official_dates(conn); self.official_pages=_official_pages(conn)
         from src.event_status import statuses as _statuses, sold_out as _sold_out
         self.statuses=_statuses(conn); self.sold_out=_sold_out(conn)
+        from src.link_audit import times_by_record as _page_hours
+        self.page_hours=_page_hours(conn,dt.date.today().isoformat())
         from src.known_times import load as _known_times
         self.known_times=_known_times(conn)
         if 'source_detail_facts' in tables:
@@ -1376,6 +1378,25 @@ def venue_unconfirmed(conn, groups):
         from src.dedupe import unconfirmed_by_venue
         _UNCONFIRMED_CACHE.update(groups=groups,stamp=stamp,keys=unconfirmed_by_venue(conn,groups))
     return _UNCONFIRMED_CACHE['keys']
+
+
+def twin_category(conn, members):
+    """(categoría, n, [fichas]) que comparten las gemelas confirmadas o probables; None si no hay o no coinciden."""
+    votes={}
+    for m in members[:20]:
+        src,rid=m.split(':',1)
+        try: row=conn.execute("SELECT category,status FROM event_classification WHERE source=? AND id=?",(src,rid)).fetchone()
+        except sqlite3.DatabaseError: return None
+        if not row or row[0] in ('pendiente','excluida',None) or row[1] not in ('confirmada','probable','editorial','ia'): continue
+        votes.setdefault(row[0],[]).append(m)
+    if not votes: return None
+    best=sorted(votes.items(),key=lambda kv:-len(kv[1]))
+    if len(best)>1 and len(best[0][1])==len(best[1][1]):
+        # Empate: manda la confirmada.
+        conf=[c for c,ms in best if any(conn.execute("SELECT 1 FROM event_classification WHERE source=? AND id=? AND status IN ('confirmada','editorial')",tuple(x.split(':',1))).fetchone() for x in ms)]
+        if len(conf)!=1: return None
+        return conf[0],len(votes[conf[0]]),votes[conf[0]]
+    return best[0][0],len(best[0][1]),best[0][1]
 
 
 def borrow_from_twins(conn, event):
@@ -1844,6 +1865,19 @@ def row_to_event(conn, row, detail=False, requested_day='', prefetch=None, proje
                         continue
                     time_conflicts[date]=sorted(times)
             _seen=set(); occurrences[:]=[o for o in occurrences if not ((o['date'],o['time']) in _seen or _seen.add((o['date'],o['time'])))]
+    # La hora no está en la página del propio acto (15-11-2026, auditoría de exactitud: el Liceu daba 18:30 y su página dice
+    # 19:30; Santa Mònica, 18:00 y 19:00): si esa página da horas y ninguna es la de la ficha, ese día queda «por confirmar»
+    # con las dos. Solo en fichas de un día; la página se lee en src/link_audit.py (sin IA).
+    page_hours=getattr(prefetch,'page_hours',{}).get((source,id)) if prefetch is not None else None
+    if page_hours and start==end:
+        same=lambda t:'00:00' if t=='23:59' else t
+        page_set={same(t) for t in page_hours[0]}
+        mine={same(o['time']) for o in occurrences if o['date']==str(start)[:10] and o.get('time')}
+        _m=lambda t:int(t[:2])*60+int(t[3:5])
+        # Puertas y concierto (19:00 / 19:30) no son una contradicción: solo cuenta si ninguna hora de la página está a menos de 45 min.
+        near=any(abs(_m(a)-_m(b))<45 for a in mine for b in page_set if re.fullmatch(r'\d{2}:\d{2}',a) and re.fullmatch(r'\d{2}:\d{2}',b))
+        if mine and not (mine & page_set) and not near and str(start)[:10] not in time_conflicts:
+            time_conflicts[str(start)[:10]]=sorted(mine|set(sorted(page_set)[:3]))
     # Una exposición no tiene una función diaria (1-11-2026, auditoría del 6-11: «Gaudim pintant», Open Data con «19:00»
     # cada día durante 13 meses, salía en la Agenda a las 19:00 todos los días). Una hora suelta repetida más de dos
     # semanas en una exposición es la de la inauguración o un dato de la fuente, no un pase: se aparta (queda guardada).
@@ -1971,6 +2005,14 @@ def row_to_event(conn, row, detail=False, requested_day='', prefetch=None, proje
            'twin_titles':[r[0] for m in collapsed_members[:12] for r in conn.execute('SELECT title FROM source_records WHERE source=? AND id=?',tuple(m.split(':',1)))]}
     ai=ai_assist.category_for(conn,source+':'+id,basis)  # sugerencia de IA vigente (src/ai_assist.py), si la hay
     verdict=taxonomy.classify(basis,override,ai)
+    # Ficha canónica sin categoría con gemelas que sí la tienen (15-11-2026, auditoría de completitud: el Festival
+    # Culturista no salía porque su web propia, canónica del grupo, no da señales y ocultaba a las otras tres fuentes):
+    # toma la categoría que las gemelas tienen confirmada o probable (la de su clasificación vigente), con la evidencia.
+    if verdict['category']=='pendiente' and collapsed_members and not (override and override.get('category')):
+        from_twins=twin_category(conn,collapsed_members)
+        if from_twins:
+            verdict={**verdict,'category':from_twins[0],'status':'probable','method':'categoria_gemela','ambiguous':False,
+                     'evidence':f"Categoría de {from_twins[1]} ficha(s) gemela(s) del mismo acto: {', '.join(from_twins[2][:3])}. Antes: {verdict['evidence']}"}
     # Formato por la naturaleza del acto (26-10-2026), no por su duración: un acto de la fuente (kind single) que format_of
     # deja en «continuado» es una función si es teatro, música o cine, o si tiene sesiones confirmadas (pases fechados con
     # hora, una hora de inicio de la fuente o una tabla por días con horas que no son de apertura). Las exposiciones y lo

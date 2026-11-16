@@ -31,6 +31,16 @@
       "tipo": "primera sesión",
       "fuente": "https://www.lensdansfest.com/",
       "nota": "Lens Dans en Nau Bostik: el acto de esta ficha es el del 13-11 de 18:00 a 22:00. La exposición del CC Can Felipa (4–14/11, ma–vi 11–14 y 17–21, sá 11–14) y la proyección del 12-11 en Zumzeig son otras fichas."
+    },
+    {
+      "ficha": "venue_la_nau_bostik:769b5eda119bc62ab8804885",
+      "dias": {
+        "2026-12-19": "10:30",
+        "2026-12-20": "10:30"
+      },
+      "tipo": "apertura",
+      "fuente": "https://naubostik.com/esdeveniment/vegfest-bcn/",
+      "nota": "16-11-2026: la página de la Nau Bostik da «Dissabte: 19/12 de 10:30-21:30 hrs.» y «Diumenge: 20/12 de 10:30-19:30 hrs.»"
     }
   ],
   "ejemplo_descartado": {
@@ -48,6 +58,11 @@
       "ficha": "generalitat:2026102700025",
       "motivo": "Inclús: programa aún no publicado (inclus.cat «coming soon»); el espacio se corrige con la verificación de campo (GuiaBCN: CaixaForum, Cinemes Girona, CC La Sedeta)",
       "fecha": "2026-11-02"
+    },
+    {
+      "ficha": "venue_dice:ab0823dce8f3c5b0197d79e2",
+      "motivo": "FUGA Festival: es el abono completo en DICE; cada sesión del festival (25-29/11, Casa Montjuïc) ya sale como ficha propia con su hora",
+      "fecha": "2026-11-16"
     }
   ]
 }

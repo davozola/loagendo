@@ -15,6 +15,8 @@ Reglas (decisión de David, 24-10-2026, tras la revisión de problemas de la web
   6. Reclamos de venta dentro del título (28-10-2026): «DOWNLOAD YOUR FREE PASS», «FREE GUEST LIST *», y las barras «||»
      que los separan: fuera los reclamos; «||» → «·». «MARTES / TUESDAY at City Hall Club || INSIDE 86|| DOWNLOAD YOUR
      FREE PASS» → «MARTES / TUESDAY at City Hall Club · INSIDE 86». La ficha se marca como promoción (is_promo).
+  7. Etiqueta del programa municipal delante del acto (15-11-2026, auditoría de calidad): «Barcelona Districte Cultural –
+     Cicle 'Pantalla': Projecció "Sorda"» → «Projecció "Sorda"». La etiqueta no dice qué es; el título de la fuente se conserva.
 No se reescribe nada más: ni sinónimos, ni orden, ni traducción.
 """
 from __future__ import annotations
@@ -101,10 +103,15 @@ def _strip_promo(t):
     return re.sub(r'^[\s·*|–-]+|[\s·*|–-]+$', '', ' '.join(t.split()))
 
 
+PROGRAM_LABEL = re.compile(r"^\s*(?:programa\s+escena\s*[-–]\s*)?barcelona\s+districte\s+cultural(?:\s*[-–]\s*(?:cicle\s*)?[‘'\"«“]?[^:]{0,40}?[’'\"»”]?)?\s*:\s*(?=\S)", re.I)
+
+
 def display_title(title, category=''):
     """El título limpio para mostrar; si nada cambia, el mismo."""
     t = str(title or '')
     if not t.strip(): return t
+    rest = PROGRAM_LABEL.sub('', t, count=1)
+    if rest != t and len(rest.strip()) >= 4: t = rest
     t = NEW_MARK.sub('', STATUS_TAIL.sub('', t)); t = NEW_MARK.sub('', t)
     if PROMO.search(t) or '||' in t: t = _strip_promo(t) or t
     t = _close_quotes(_spaces(t))

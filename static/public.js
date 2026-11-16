@@ -2324,7 +2324,8 @@ function linkLabel(label) {
 // 1) su web propia (una página concreta, no la portada de un dominio), 2) inscripciones,
 // 3) entradas, 4) web de la sala u organizador (y las portadas). La ficha de la fuente que lo
 // recoge solo es el botón si no hay nada de eso; si no, queda como enlace pequeño al final.
-const LINK_RANK = {evento: 0, inscripcion: 1, entradas: 2, sala: 3, social: 4, fuente: 5};
+// Redes sociales detrás de la página de la fuente (15-11-2026, auditoría de enlaces: el Instagram de una biblioteca no es el acto).
+const LINK_RANK = {evento: 0, inscripcion: 1, entradas: 2, sala: 3, fuente: 5, social: 6};
 const LINK_NAME = {evento: () => L('Web del evento', "Web de l'esdeveniment", 'Event website'), inscripcion: () => L('Inscripción', 'Inscripció', 'Registration'), entradas: () => L('Entradas', 'Entrades', 'Tickets'), sala: () => L('Web de la sala', 'Web de la sala', 'Venue website')};
 const urlHost = u => { try { return new URL(u).hostname.replace(/^www\./, '') } catch (_) { return '' } };
 // Portada de un dominio («auditori.cat/ca/»); las webs de una sola página con rutas tras «#/» (h2o.es/#/ca/exposicion/438) no lo son.
@@ -2353,11 +2354,14 @@ function sheetLinks(e) {
   if (own && e.link_label) list.push({url: own, kind: e.link_label === 'Entradas' ? 'entradas' : 'sala', label: t(e.link_label)});
   const official = safeurl(e.official_page?.url);
   if (official) list.push({url: official, kind: isHome(official) ? 'sala' : 'evento'});
-  for (const l of e.links || []) { const kind = linkKind(l, e); if (kind) list.push({url: safeurl(l.url), kind, label: kind === 'social' || (kind === 'fuente' && l.label !== 'Página de la fuente') ? linkLabel(l.label) : kind === 'fuente' ? L(`Ficha en ${sourceName(e)}`, `Fitxa a ${sourceName(e)}`, `Listing on ${sourceName(e)}`) : ''}) }
+  for (const l of e.links || []) { const kind = linkKind(l, e); if (kind) list.push({url: safeurl(l.url), kind, g: Boolean(l.g), label: kind === 'social' || (kind === 'fuente' && l.label !== 'Página de la fuente') ? linkLabel(l.label) : kind === 'fuente' ? L(`Ficha en ${sourceName(e)}`, `Fitxa a ${sourceName(e)}`, `Listing on ${sourceName(e)}`) : ''}) }
   // La página de la fuente: si la fuente es el propio centro, esa página ya es la del acto.
   if (own && !e.link_label) list.push({url: own, kind: e.data_origin === 'centro' ? (isHome(own) || isListing(own) ? 'sala' : 'evento') : 'fuente', label: e.data_origin === 'centro' ? '' : L(`Ficha en ${sourceName(e)}`, `Fitxa a ${sourceName(e)}`, `Listing on ${sourceName(e)}`)});
   const seen = new Set(), key = u => u.split('#')[0].replace(/^http:/, 'https:').replace('://www.', '://').replace(/\/+$/, '');
-  const out = list.filter(x => x.url && !seen.has(key(x.url)) && seen.add(key(x.url))).sort((a, b) => LINK_RANK[a.kind] - LINK_RANK[b.kind]);
+  // Una portada o un enlace que la web pone en muchos actos («g», 15-11-2026, auditoría de enlaces) va detrás de la página del
+  // acto, aunque sea de la propia fuente: el botón principal lleva a donde está este acto.
+  const rank = x => LINK_RANK[x.kind] + ((x.g || (x.kind !== 'fuente' && isHome(x.url))) ? 10 : 0);
+  const out = list.filter(x => x.url && !seen.has(key(x.url)) && seen.add(key(x.url))).sort((a, b) => rank(a) - rank(b));
   for (const x of out) if (!x.label) x.label = x.kind === 'sala' && isHome(x.url) ? urlHost(x.url) : LINK_NAME[x.kind]();
   return out;
 }

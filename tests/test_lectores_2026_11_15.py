@@ -161,6 +161,10 @@ class Tarjetas(unittest.TestCase):
         self.assertEqual(film['image'], 'https://caixaforum.org/documents/d/global/a-cc-06742_thumbnail_cat')
         self.assertEqual(film['description'], 'Una família coreana es trasllada a l’Amèrica rural.')
         self.assertTrue(film['x_family'])
+        # El tipo que pone la sala en la tarjeta da la categoría de la fuente (sin él, la ficha esperaba a la IA sin publicarse).
+        self.assertEqual([n['@type'] for n in nodes], ['ScreeningEvent', 'EducationEvent', 'TheaterEvent', 'TheaterEvent'])
+        self.assertEqual([ai_agenda.card_type(k) for k in ('Visita-taller', 'Concert', 'Conferència-espectacle', 'Trobada', 'Projecció', 'Activitat')],
+                         ['EducationEvent', 'MusicEvent', 'TheaterEvent', 'LiteraryEvent', 'ScreeningEvent', ''])
         self.assertEqual((workshop['startDate'], workshop['endDate']), ('2026-09-19', '2026-12-13')); self.assertNotIn('offers', workshop)   # precio 0: no se publica como gratis
         self.assertEqual(show['offers']['availability'], 'https://schema.org/SoldOut'); self.assertEqual((show['startDate'], show['endDate'], show2['startDate']), ('2026-11-28', '2026-11-28', '2026-11-29'))   # dos días sueltos, no un periodo
 

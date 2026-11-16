@@ -646,6 +646,7 @@ def records_for(agenda, accepted, page_url, page_hash, model):
             if not act.get('url'):  # sin ficha propia: la clave lleva el título (varios actos en la misma página y día)
                 record['id'] = hashlib.sha256(('\0'.join((slug, page_url, fold(act['titulo']), record['start']))).encode()).hexdigest()[:24]
             record['raw']['loagendo']['source_label'] = LABEL
+            if agenda.get('familia'): record['raw']['loagendo']['family_audience'] = True   # festival o sala para público familiar (15-11-2026)
             record['raw']['ai_agenda'] = {'page': page_url, 'page_hash': page_hash, 'model': model, 'prompt_version': PROMPT_VERSION, 'quotes': act['quotes']}
             record['alerts'] = [a for a in record['alerts'] if a != 'VENUE_SCHEMA_ORG_EVENT'] + ['AI_EXTRACTED_VERIFIED']
             record['evidence_level'] = 'venue_page_ai_verified'; record['time_evidence_field'] = 'ia_cita'
@@ -816,7 +817,7 @@ def read_agenda(agenda, today, key, fetcher=None, requester=None, timeout=30, co
         body = unwrap_html(body)
         if status != 200: result['pages'].append({'url': url, 'error': f'HTTP {status}'}); continue
         text, links = clean(body, final_url or url)
-        text = text[:MAX_CHARS]; digest = hashlib.sha256(f'{PROMPT_VERSION}\0{text}'.encode()).hexdigest()[:20]
+        text = text[:MAX_CHARS]; digest = hashlib.sha256((f'{PROMPT_VERSION}\0' + ('horario_ficha\0' if agenda.get('horario_ficha') else '') + text).encode()).hexdigest()[:20]
         # Página de datos (JSON) leída con reglas: la huella es la del cuerpo entero, no la de sus primeros 70.000 caracteres.
         if agenda.get('reglas') in RAW_RULES and (body or '').lstrip()[:1] in ('[', '{') or agenda.get('reglas') in RAW_RULES and re.match(r"\s*[\w$.]+\s*\(", body or ''):
             digest = hashlib.sha256(f'{PROMPT_VERSION}\0{body}'.encode()).hexdigest()[:20]; page_json = True
@@ -881,6 +882,25 @@ def read_agenda(agenda, today, key, fetcher=None, requester=None, timeout=30, co
                 result['accepted'].append(act)
             else: result['rejected'].append({'item': item, 'why': why, 'page': page_url})
         page['events'] = len(items)
+    # Horario semanal de la página de cada acto de varios días sin hora (16-11-2026, David: «Rascacielos» de CaixaForum salía
+    # «Varios días» y no aparecía en la agenda de cada sábado y domingo). «horario_ficha»: N lee como mucho N páginas de acto del
+    # mismo sitio y toma, con reglas, el bloque «Horarios» (Sábados, de 11 a 14 h…). Sin bloque o sin forma reconocible, nada.
+    budget_hf = int(agenda.get('horario_ficha') or 0)
+    if budget_hf and result.get('rules_nodes'):
+        hosts = {urlsplit(p['url']).netloc for p in result['pages'] if p.get('url')}
+        getter = fetch_full if fetcher is fetch and agenda.get('cabeceras_completas') else fetcher
+        for node, _, _ in result['rules_nodes']:
+            if budget_hf <= 0: break
+            u, start, end = str(node.get('url') or ''), str(node.get('startDate') or ''), str(node.get('endDate') or '')
+            if not u or len(start) > 10 or not end or end[:10] == start[:10] or urlsplit(u).netloc not in hosts or node.get('x_schedule'): continue
+            budget_hf -= 1
+            if fetcher is fetch and not robots_allows(u): continue
+            try: status, _, page_body = _get(getter, u, timeout)
+            except Exception: continue
+            if status != 200: continue
+            found = page_schedule(page_body)
+            if found: node['x_schedule'] = found
+            if fetcher is fetch: import time as _t; _t.sleep(0.5)
     # Página propia de los actos que el listado da sin hora (28-10-2026, programas de festival): «seguir_actos»: N lee como
     # mucho N de esas páginas (mismo sitio, enlace del propio acto) y las comprueba como ficha de un acto (whole_page).
     budget = int(agenda.get('seguir_actos') or 0)
@@ -1081,7 +1101,11 @@ def rules_records(agenda, nodes):
         record['raw'].setdefault('loagendo', {})['source_label'] = LABEL
         record['raw']['ai_agenda'] = {'page': page_url, 'page_hash': page_hash, 'model': ('reglas: ' + RULE_LABELS.get(agenda.get('reglas'), 'cartelera por días')) if node.get('x_quote') else 'reglas: schema.org',
                                       'prompt_version': PROMPT_VERSION, **({'quotes': {'date': node['x_quote']}} if node.get('x_quote') else {})}
-        if node.get('x_family'): record['raw']['loagendo']['family_audience'] = True   # la sala lo lista en su sección de familia
+        if node.get('x_family') or agenda.get('familia'): record['raw']['loagendo']['family_audience'] = True   # la sala lo lista en su sección de familia
+        if node.get('x_schedule'):   # horario semanal de la página del acto (page_schedule), con su procedencia
+            record['raw'].setdefault('normalized', {})['time_text'] = node['x_schedule']
+            record['raw']['ai_agenda'].setdefault('quotes', {})['horario'] = node['x_schedule']
+            record['raw']['ai_agenda']['horario_de'] = str(node.get('url') or '')
         record['evidence_level'] = 'venue_page_schema_org'
         out.append(record)
     return out
@@ -1298,6 +1322,20 @@ def card_days(text):
     return [span]
 
 
+# Tipo de acto que la sala pone sobre cada tarjeta («Taller», «Concert», «Projecció»…) → tipo schema.org, que da la categoría
+# de la fuente (15-11-2026: sin esto, 37 de 53 fichas de CaixaForum quedaban «pendientes» de categoría y no se publicaban
+# hasta que las clasificaba la IA). Lo que no está aquí se queda sin tipo y lo decide el título o la IA, como antes.
+_CARD_KINDS = (('ExhibitionEvent', r"exposici"), ('ScreeningEvent', r"projecci|proyecci|cinef|cinema|\bcine\b|pel.?licul|documental|planetari"),
+               ('MusicEvent', r"concert|concierto|recital"), ('EducationEvent', r"taller|laboratori|workshop"),
+               ('TheaterEvent', r"espectacle|espectaculo|teatre|teatro|dansa|danza|titelles|titeres|circ\b|circo"),
+               ('LiteraryEvent', r"conferencia|xerrada|charla|debat|dialeg|dialogo|trobada|encuentro|presentaci|col.?loqui|coloquio|curs\b|curso|seminari"))
+
+
+def card_type(kind):
+    text = fold(kind or '')
+    return next((schema for schema, rx in _CARD_KINDS if re.search(rx, text)), '')
+
+
 _CARD = re.compile(r"<article\b[^>]*\bclass=\"[^\"]*\bcard-txt\b[^\"]*\"[^>]*>(.*?)</article>", re.S | re.I)
 
 
@@ -1325,6 +1363,7 @@ def card_nodes(body, agenda, today, page_url):
             if desc: node['description'] = desc
             kind = _plain(first(r"<p\b[^>]*class=\"[^\"]*on-title[^\"]*\"[^>]*>(.*?)</p>", block))
             if kind: node['keywords'] = [kind]
+            if kind and not exhibition and card_type(kind): node['@type'] = card_type(kind)
             img = html.unescape(first(r"<img\b[^>]*\bsrc=\"([^\"]+)\"", block))
             if img and not img.startswith('data:'): node['image'] = urljoin(page_url, img)
             price = first(r"data-is-price=\"(\d+(?:[.,]\d+)?)\"", block)
@@ -1365,6 +1404,22 @@ def simcal_nodes(body, agenda, today, page_url):
         if hour != '00:00': node.update(x_sessions=[hour], x_time_verified=True)
         out.append(node)
     return out
+
+
+_SCHEDULE_BLOCK = re.compile(r'<h2[^>]*class="[^"]*horarios-actividad[^"]*"[^>]*>.*?</h2>\s*<div[^>]*class="[^"]*activity-detail-block[^"]*"[^>]*>(.*?)</div>', re.S | re.I)
+_DAY_LEAD = re.compile(r"^((?:(?:els?|les|los|las)\s+)?(?:dilluns|dimarts|dimecres|dijous|divendres|dissabtes?|diumenges?|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?|festius|festivos|cada dia|todos los d[ií]as|de (?:dilluns|lunes|dimarts|martes)[^,:]{0,30})[^,:]{0,40}?),\s*(?=(?:de|d[’']|des de|desde|a les|a las|\d))", re.I)
+
+
+def page_schedule(body):
+    """«Sábados: de 11 a 14 h y de 17 a 20 h · Domingos y festivos: de 11 a 14 h» del bloque «Horarios» de la página del acto
+    (CaixaForum, CosmoCaixa), o '' si no hay bloque o no tiene forma de horario semanal."""
+    from src.guia_schedule import weekly_rows
+    m = _SCHEDULE_BLOCK.search(body or '')
+    if not m: return ''
+    lines = [_plain(x) for x in re.findall(r'<p[^>]*>(.*?)</p>', m.group(1), re.S | re.I)] or [_plain(m.group(1))]
+    lines = [_DAY_LEAD.sub(lambda g: g.group(1).strip() + ': ', x) for x in lines if x]
+    text = ' · '.join(lines)
+    return text if text and weekly_rows(text) and len(text) <= 300 else ''
 
 
 def card_texts(body):

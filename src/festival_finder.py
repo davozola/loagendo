@@ -27,6 +27,7 @@ from urllib.parse import urljoin, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / 'reports' / 'festivales_programas'
 RECHECK_DAYS = 7
+RECHECK_SOON_DAYS = 2    # 15-11-2026: festival en marcha o a una semana sin programa completo: se vuelve a mirar a los 2 días
 MAX_PROBES = 40          # webs revisadas por pasada
 MAX_AI_SEARCHES = 15     # búsquedas con IA por pasada
 # Agregadores y redes: no son la web oficial de un festival.
@@ -343,7 +344,8 @@ def run(conn, job=None, today=None, fetcher=None, robots=None, key=None, ai=None
                          (cand['coverage'], cand['sessions'], ','.join(cand['days']), cand['slug']))
         if cand['slug'] in connected: continue
         row = conn.execute('SELECT checked_at FROM festival_programs WHERE slug=?', (cand['slug'],)).fetchone()
-        if row and row[0] >= (now - dt.timedelta(days=RECHECK_DAYS)).isoformat(timespec='seconds'): continue
+        wait = RECHECK_SOON_DAYS if cand['start'] <= soon and cand['coverage'] != 'completa' else RECHECK_DAYS
+        if row and row[0] >= (now - dt.timedelta(days=wait)).isoformat(timespec='seconds'): continue
         if probes >= job.get('max_probes', MAX_PROBES): break
         use_ai = searches < job.get('max_busquedas_ia', MAX_AI_SEARCHES)
         res = probe(cand, fetcher, robots, key if use_ai else None, ai)
@@ -355,7 +357,9 @@ def run(conn, job=None, today=None, fetcher=None, robots=None, key=None, ai=None
         if auto:
             new_auto.append(auto); res['detail'] = ('Conectado solo · ' + res['detail']).rstrip(' ·')
         elif job.get('conectar', False) and (res.get('fichas') or len(new_agendas) < job.get('max_programas_ia', MAX_IA_PROGRAMS)):
-            agenda = auto_agenda(cand, res)
+            # Si la plataforma no se pudo conectar sola (15-11-2026, El Meu Primer Festival: «Codetickets» detectado, pero el
+            # programa está en la web del festival), su programa se lee igualmente con la IA comprobada.
+            agenda = auto_agenda(cand, res, fallback=True)
             if agenda: new_agendas.append(agenda); res['detail'] = (('Programa a leer por reglas · ' if res.get('fichas') else 'Programa a leer con IA · ') + res['detail']).rstrip(' ·')
         with conn:
             conn.execute("""INSERT INTO festival_programs(slug,name,record,start,end,web,web_how,web_ok,program_url,reading,platform,detail,checked_at)
@@ -420,7 +424,7 @@ def trial(auto, fetcher):
     return bool(vf.festival_nodes(auto, [(u, dict(n)) for u, n in nodes]))
 
 
-def auto_agenda(cand, res):
+def auto_agenda(cand, res, fallback=False):
     """Último recurso (28-10-2026, David): el programa oficial publicado en una página sin datos estructurados se lee con la IA
     de las agendas de sala (src/ai_agenda.py), con su comprobación sin IA (título, fecha y hora citados en la página, cerca del
     acto) y siguiendo la página propia de los actos que el listado da sin hora. Solo si la web nombra el festival."""
@@ -433,7 +437,7 @@ def auto_agenda(cand, res):
                 'seguir': {'patron': res['fichas']['patron'], 'max': 60, 'ficha': True, 'solo_fichas': True, 'solo_reglas': True},
                 'festival': {'slug': cand['slug'], 'name': cand['name']}, 'hasta': cand['end'], 'activa': True, 'auto': True,
                 'nota': 'Programa oficial leído por reglas desde la página de cada acto (schema.org), puesto solo por el buscador de programas (%s)' % dt.date.today().isoformat()}
-    if res.get('reading') != 'ia' or not url or not res.get('web_ok'): return None
+    if (res.get('reading') != 'ia' and not fallback) or not url or not res.get('web_ok'): return None
     return {'slug': slug, 'name': cand['name'], 'address': '', 'type': 'culture', 'urls': [url], 'otros_lugares': True, 'seguir_actos': 40,
             'festival': {'slug': cand['slug'], 'name': cand['name']}, 'hasta': cand['end'], 'activa': True, 'auto': True,
             'nota': 'Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (%s)' % dt.date.today().isoformat()}

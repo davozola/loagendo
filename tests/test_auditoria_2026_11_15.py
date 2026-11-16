@@ -99,5 +99,40 @@ class LimpiezaConEtiquetasSinCerrar(unittest.TestCase):
         self.assertIn('https://www.tnc.cat/ca/tenet', links)
 
 
+class FestivalSinConectar(unittest.TestCase):
+    def test_programa_encontrado_que_no_se_conecta_solo_se_lee_con_ia(self):
+        # El Meu Primer Festival (15-11-2026): plataforma «Codetickets», pero el programa está en la web del festival.
+        from src.festival_finder import auto_agenda
+        cand = {'slug': 'auto-meu-primer', 'name': "El Meu Primer Festival", 'start': '2026-11-07', 'end': '2026-11-22'}
+        res = {'reading': 'api', 'platform': 'Codetickets', 'program_url': 'https://primerfestivaldecine.com/ca/programacio/barcelona', 'web_ok': 1}
+        self.assertIsNone(auto_agenda(cand, res))
+        got = auto_agenda(cand, res, fallback=True)
+        self.assertEqual((got['urls'], got['festival']['slug'], got['hasta']), ([res['program_url']], 'auto-meu-primer', '2026-11-22'))
+        self.assertIsNone(auto_agenda(cand, {**res, 'web_ok': 0}, fallback=True))   # la web no nombra el festival: nada
+
+    def test_la_agenda_puesta_a_mano_cuenta_como_conectada(self):
+        from src.festival_finder import auto_agenda_slugs
+        self.assertIn('auto-meu-primer', auto_agenda_slugs())
+
+
+class FestivalesEnElParte(Base):
+    def test_sin_corte_y_con_los_que_no_se_leen(self):
+        from src import daily_report, festival_finder
+        festival_finder.initialize(self.conn)
+        rows = [('auto-a', 'Festival A', '2026-11-10', '2026-11-30', 'sin_sesiones', 'https://a.test', 'https://a.test/p', 'pdf', 'PDF'),
+                ('auto-b', 'Festival B', '2026-11-12', '2026-11-22', 'parcial', 'https://b.test', '', '', 'Probadas: https://b.test (robots.txt no deja)'),
+                ('auto-meu-primer', 'El Meu Primer Festival', '2026-11-07', '2026-11-22', 'sin_sesiones', 'https://c.test', 'https://c.test/p', 'api', '')]
+        for r in rows:
+            self.conn.execute("INSERT INTO festival_programs(slug,name,start,end,coverage,web,program_url,reading,detail,checked_at) VALUES(?,?,?,?,?,?,?,?,?,'2026-11-15')", r)
+        self.conn.commit()
+        gaps = daily_report._festival_gaps(self.conn, TODAY)
+        self.assertEqual([g['name'] for g in gaps], ['Festival A', 'Festival B', 'El Meu Primer Festival'])   # los que se leen, al final
+        stuck = daily_report._festival_stuck(self.conn, TODAY)
+        self.assertEqual([(g['name'], g['why']) for g in stuck], [('Festival A', 'programa en PDF'), ('Festival B', 'Probadas: https://b.test (robots.txt no deja)')])
+        data = daily_report.collect(self.conn, today=TODAY, matomo={})
+        text = daily_report.render(data)[1]
+        self.assertIn('no puede leer solo', text); self.assertIn('El Meu Primer Festival', text)
+
+
 if __name__ == '__main__':
     unittest.main()

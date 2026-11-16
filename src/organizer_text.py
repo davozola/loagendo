@@ -362,11 +362,28 @@ def from_official_pages(conn):
     return n
 
 
+def promote_body_shadow(conn):
+    """Los párrafos del cuerpo anotados antes de abrir ese peldaño (14-11) pasan a publicarse con los mismos filtros, sin esperar
+    a que la página se vuelva a leer. Solo donde la ficha aún no tiene texto aceptado."""
+    rows = conn.execute("""SELECT s.source, s.id, s.url, s.text, r.title FROM organizer_text_shadow s JOIN source_records r ON r.source=s.source AND r.id=s.id
+        LEFT JOIN organizer_texts o ON o.source=s.source AND o.id=s.id WHERE s.rung='cuerpo' AND COALESCE(o.status,'')<>'ok'""").fetchall()
+    n = 0
+    with conn:
+        for source, rid, url, text, title in rows:
+            if CUT.search(text) or PRACTICAL.search(text[:40]) or not (_words(title) & _words(text)): continue
+            if conn.execute("SELECT COUNT(DISTINCT url) FROM organizer_text_shadow WHERE text=?", (text,)).fetchone()[0] >= 2: continue
+            conn.execute("""INSERT INTO organizer_texts(source,id,url,text,page_title,status,fetched_at) VALUES(?,?,?,?,?,?,?)
+                ON CONFLICT(source,id) DO UPDATE SET url=excluded.url,text=excluded.text,status=excluded.status,fetched_at=excluded.fetched_at""",
+                         (source, rid, url, text, '', 'ok', dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'))); n += 1
+    return n
+
+
 def run(conn, limit=150, fetcher=None, timeout=15, today=None):
     from src.venue_feeds import fetch, robots_allows
     import time
     initialize(conn); fetcher = fetcher or fetch
     reused = from_official_pages(conn)
+    promote_body_shadow(conn)
     found = ok = images = 0; pages = {}
     todo = [(s, i, t, u, None) for s, i, t, u in candidates(conn, limit, today)]
     seen = {(s, i) for s, i, *_ in todo}
@@ -386,7 +403,13 @@ def run(conn, limit=150, fetcher=None, timeout=15, today=None):
                     if status == 'ok': ok += 1; safe_ok += 1; safe_texts.add(text)
                     else:
                         rung, other = shadow_text(page, title)
-                        if other and len(other) > len(current.strip()) + 40:
+                        # Segundo peldaño abierto (15-11-2026, auditoría de calidad, revisada la muestra): los párrafos del
+                        # cuerpo de la página, si nombran el acto y no empiezan por datos prácticos. El texto para compartir
+                        # (og:description) sigue sin publicarse: en GuiaBCN es «Quan… On… Tel.» y en Conciertos.club, un reclamo.
+                        if rung == 'cuerpo' and other and len(other) > len(current.strip()) + 40 and not CUT.search(other) \
+                                and not PRACTICAL.search(other[:40]) and _words(title) & _words(other):
+                            text, status = other, 'ok'; ok += 1; safe_ok += 1; safe_texts.add(text)
+                        elif other and len(other) > len(current.strip()) + 40:
                             with conn: conn.execute('INSERT OR REPLACE INTO organizer_text_shadow(source,id,url,rung,text,fetched_at) VALUES(?,?,?,?,?,?)', (source, rid, url, rung, other, now_iso()))
                             shadowed += 1
                 else:

@@ -301,8 +301,15 @@ def page_candidates(conn, limit, today=None):
     return out
 
 
+# Mesas y reservados no son el precio de la entrada (15-11-2026, auditoría de exactitud: City Hall salía «0 € – 307,5 €» por
+# la «Lounge VIP» con botella): se apartan si queda alguna entrada normal.
+_PREMIUM = re.compile(r"\b(?:vip|mesa|mesas|taula|taules|table|tables|lounge|reservado|reservat|botella|ampolla|bottle|palco|llotja|meet\s*&?\s*greet)\b", re.I)
+
+
 def _price_of(offers):
     offers = offers if isinstance(offers, list) else [offers]
+    plain = [o for o in offers if not (isinstance(o, dict) and _PREMIUM.search(' '.join(str(o.get(k) or '') for k in ('name', 'description', 'category'))))]
+    if plain and len(plain) < len(offers): offers = plain
     values = []
     for o in offers:
         if not isinstance(o, dict): continue

@@ -343,6 +343,16 @@ def _cobertura(conn, today):
     return coverage_watch.lines(coverage_watch.report(conn, today), limit=10)
 
 
+def _links_audit(conn, today):
+    """Resumen de la auditoría de enlaces (src/link_audit.py, 15-11-2026): cuántos llevan al acto y las fuentes con más que no."""
+    from src import link_audit
+    totals, bad = link_audit.summary(conn, today.isoformat())
+    if not totals: return None
+    n = sum(sum(v.values()) for v in totals.values()); ok = sum(v.get('ok', 0) for v in totals.values())
+    worst = sorted(((v.get('otro_acto', 0) + v.get('otra_fecha', 0), s) for s, v in totals.items()), reverse=True)
+    return {'total': n, 'ok': ok, 'bad': len(bad), 'worst': [(s, k) for k, s in worst if k][:6]}
+
+
 def _radar(today):
     """Último radar de música (src/radar_mood.py) de los últimos 7 días, o None."""
     from src.radar_mood import latest
@@ -473,10 +483,10 @@ def collect(conn, today=None, now=None, first_seen_path=FIRST_SEEN, matomo=None,
             'total_acts': sum(vol_now.values()), 'total_week_ago': sum(vol_week.values()) if vol_week else None,
             'runs': runs, 'failing': failing, 'publication': publication,
             'new': [(d, new_by_day.get(d, 0)) for d in last7], 'traffic': matomo_yesterday(today) if matomo is None else matomo,
-            'festivals': _festivals(conn, today), 'fest_gaps': _festival_gaps(conn, today), 'ai': _ai(conn, since, today), 'fest_watch': _festival_watch(conn, today, now, catalog_path),
+            'festivals': _festivals(conn, today), 'fest_gaps': _festival_gaps(conn, today), 'fest_stuck': _safe(_festival_stuck, conn, today, default=[]), 'ai': _ai(conn, since, today), 'fest_watch': _festival_watch(conn, today, now, catalog_path),
             'freshness': _safe(_freshness, conn, now, default=[]), 'coverage': _safe(_coverage_by, conn, today, default={}),
             'venues_lost': _safe(_venues_lost, conn, today, default=[]), 'dups': _safe(_dup_suspects, conn, today, default=[]), 'date_text': _mark_new_dates(_safe(date_contradictions, conn, today, default=[]), today),
-            'cobertura': _safe(_cobertura, conn, today) if today.weekday() == 0 else None, 'corrections': _safe(_corrections, conn, (now - dt.timedelta(days=7)).isoformat(timespec='seconds')), 'audit': _audit(today, conn), 'radar': _safe(_radar, today)}
+            'cobertura': _safe(_cobertura, conn, today) if today.weekday() == 0 else None, 'corrections': _safe(_corrections, conn, (now - dt.timedelta(days=7)).isoformat(timespec='seconds')), 'links_audit': _safe(_links_audit, conn, today, default=None), 'audit': _audit(today, conn), 'radar': _safe(_radar, today)}
 
 
 def _tokens(value, out):
@@ -538,7 +548,29 @@ def _festival_gaps(conn, today):
     out = []
     for slug, name, start, end, cov, n, web, prog in rows:
         state = 'su programa ya se lee' if slug in reading else 'programa encontrado, sin leer' if prog else 'web sin programa' if web else 'sin web encontrada'
-        out.append({'name': name, 'start': start, 'end': end, 'coverage': cov, 'sessions': n or 0, 'state': state})
+        out.append({'name': name, 'start': start, 'end': end, 'coverage': cov, 'sessions': n or 0, 'state': state, 'reading': slug in reading})
+    # Primero los que no se están leyendo (15-11-2026, David: El Meu Primer Festival quedaba fuera del corte de seis).
+    out.sort(key=lambda g: (g['reading'], g['start']))
+    return out
+
+
+def _festival_stuck(conn, today):
+    """Festivales vigentes cuyo programa el buscador no pudo conectar ni poner a leer (15-11-2026): la lista que hay que mirar a
+    mano, con el motivo que dejó el buscador (robots.txt, web que no nombra el festival, PDF, sin web…)."""
+    try:
+        if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='festival_programs'").fetchone(): return []
+        from src.festival_finder import auto_agenda_slugs, _connected_festivals
+        reading = auto_agenda_slugs() | _connected_festivals()
+        rows = conn.execute("SELECT slug,name,start,end,coverage,web,program_url,reading,detail FROM festival_programs WHERE COALESCE(end,start)>=? "
+                            "AND start<=? AND coverage IN ('sin_sesiones','parcial') ORDER BY start", (today.isoformat(), (today + dt.timedelta(days=30)).isoformat())).fetchall()
+    except Exception:
+        return []
+    out = []
+    for slug, name, start, end, cov, web, prog, how, detail in rows:
+        if slug in reading: continue
+        why = (detail or '').replace('<b>', '').replace('</b>', '')
+        why = 'programa en PDF' if how == 'pdf' else why.split(' · ')[0] if why else ('programa encontrado, sin forma de leerlo sola' if prog else 'web sin página de programa' if web else 'sin web encontrada')
+        out.append({'name': name, 'start': start, 'end': end, 'why': why[:120]})
     return out
 
 
@@ -693,7 +725,15 @@ def render(data):
     gaps = data.get('fest_gaps') or []
     if gaps:
         lines.append('Festivales a medias (en marcha o esta semana): %s' % esc(' · '.join('%s (%s–%s): %d sesiones, %s' % (
-            g['name'][:50], g['start'][8:10] + '/' + g['start'][5:7], (g['end'] or g['start'])[8:10] + '/' + (g['end'] or g['start'])[5:7], g['sessions'], g['state']) for g in gaps[:6])))
+            g['name'][:50], g['start'][8:10] + '/' + g['start'][5:7], (g['end'] or g['start'])[8:10] + '/' + (g['end'] or g['start'])[5:7], g['sessions'], g['state']) for g in gaps)))
+    la = data.get('links_audit')
+    if la:
+        lines.append('Enlaces revisados: %d · %d llevan al acto · %d a otro acto u otra fecha%s' % (la['total'], la['ok'], la['bad'],
+                     (' (%s)' % esc(', '.join('%s %d' % (s, k) for s, k in la['worst']))) if la['worst'] else ''))
+    stuck = data.get('fest_stuck') or []
+    if stuck:
+        lines.append('Festivales que el motor no puede leer solo, próximos 30 días (%d, para mirar a mano): %s' % (len(stuck), esc(' · '.join('%s (%s–%s): %s' % (
+            g['name'][:50], g['start'][8:10] + '/' + g['start'][5:7], (g['end'] or g['start'])[8:10] + '/' + (g['end'] or g['start'])[5:7], g['why']) for g in stuck))))
     parts.append(li(lines))
     if data.get('cobertura'):
         parts.append(h2('Lunes · ¿nos dejamos algo? Repaso de cobertura') + li([esc(x) for x in data['cobertura']]))
