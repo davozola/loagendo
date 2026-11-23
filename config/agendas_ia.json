@@ -1200,6 +1200,37 @@
       "hasta": "2026-11-22",
       "activa": true,
       "nota": "15-11-2026 (David): festival de cine infantil (7-22 nov) del que solo teníamos la ficha general sin sesiones. Su programa de Barcelona da cada sesión con día, hora, tipo, idioma, título y sala («21/11/2026 – 11:30 | Llargmetratge — Català | La meva vida a Versalles | Institut Francès de Barcelona»). Cada sesión, su ficha con la etiqueta del festival y público familiar («familia»). Deja de leerse el 23-11."
+    },
+    {
+      "slug": "sat_sant_andreu",
+      "name": "SAT! Sant Andreu Teatre",
+      "address": "Carrer de Neopàtria 54, 08030 Barcelona",
+      "type": "theatre",
+      "urls": [
+        "https://www.sat-teatre.cat/ca/programacio.html"
+      ],
+      "seguir": {
+        "patron": "^https://www\\.sat-teatre\\.cat/ca/p/c/\\d+-[^/?#]+\\.html$",
+        "max": 30,
+        "ficha": true,
+        "solo_fichas": true,
+        "solo_reglas": true
+      },
+      "activa": true,
+      "nota": "23-11-2026 (David, radar familiar del 23-11): teatro familiar y de danza en Sant Andreu que solo llegaba por GuiaBCN, sin horas (MAC MEC MIC). La página de cada obra publica cada función como schema.org/Event con hora, precio y si está agotada; se lee con reglas, sin IA. El listado solo sirve para encontrar las obras. robots.txt lo permite."
+    },
+    {
+      "slug": "la_puntual",
+      "name": "La Puntual. Putxinel·lis de Barcelona",
+      "address": "Carrer d'Allada-Vermell 15, 08003 Barcelona",
+      "type": "theatre",
+      "urls": [
+        "https://www.lapuntual.info/ca/programacio/"
+      ],
+      "reglas": "calendario_funciones",
+      "familia": true,
+      "activa": true,
+      "nota": "23-11-2026 (David, radar familiar del 23-11): teatro de títeres de la Ribera que solo llegaba por GuiaBCN, sin horas (Clàssics de Jordi Bertran). Su página de programación lleva todas las funciones hasta enero en «events_theme_arr» (obra, enlace, día y hora); se lee con reglas, sin IA. robots.txt lo permite."
     }
   ]
 }

@@ -1004,7 +1004,8 @@ def schema_nodes(body, agenda, today):
         if isinstance(loc, dict) and re.match(r"(?i)\s*barcelona\s*[|·:-]\s*", loc.get('name') or ''):
             node = {**node, 'location': {**loc, 'name': re.sub(r"(?i)^\s*barcelona\s*[|·:-]\s*", '', loc['name'])}}
         out.append(node)
-    return out
+    from src.venue_feeds import merge_same_day
+    return [n for _, n in merge_same_day([('', n) for n in out])]
 
 
 # Cartelera por días leída con reglas, sin IA (10-11-2026, Espai Texas). Su página escribe cada día con funciones así:
@@ -1500,7 +1501,33 @@ def tribe_nodes(body, agenda, today, page_url):
     return [n for _, n in nodes]
 
 
-RULE_READERS = {'calendario_json': calendar_nodes, 'agenda_nuxt': nuxt_agenda_nodes, 'tarjetas': card_nodes, 'calendario_simcal': simcal_nodes, 'tribe_rest': tribe_nodes}
+def events_theme_nodes(body, agenda, today, page_url):
+    """Calendario de funciones que la web escribe en la página como «var events_theme_arr = [...]» (23-11-2026, La Puntual):
+    una entrada por función con título, enlace de la obra, día («MM/DD/AAAA») y hora. Se lee con reglas, sin IA; las
+    funciones del mismo día y obra van juntas en una ficha (venue_feeds.merge_same_day)."""
+    from src.venue_feeds import merge_same_day
+    m = re.search(r"events_theme_arr\s*=\s*(\[.*?\])\s*;", body or '', re.S)
+    if not m: return []
+    try: items = json.loads(m.group(1))
+    except ValueError: return []
+    place = {'@type': 'Place', 'name': agenda['name'], 'address': {'@type': 'PostalAddress', 'streetAddress': agenda.get('address') or '', 'addressLocality': 'Barcelona'}}
+    day0 = (today if isinstance(today, dt.date) else dt.date.fromisoformat(str(today)[:10])).isoformat()
+    out = []
+    for it in items if isinstance(items, list) else []:
+        title, url, hour = html.unescape(str(it.get('title') or '')).strip(), str(it.get('url') or ''), str(it.get('event_hour') or '').strip()
+        if not title or not url.startswith('http'): continue
+        if hour and not re.fullmatch(r"([01]?\d|2[0-3]):[0-5]\d", hour): hour = ''
+        for d in it.get('event_dates') or []:
+            mm = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", str(d))
+            if not mm: continue
+            day = f"{mm.group(3)}-{mm.group(1)}-{mm.group(2)}"
+            if day < day0: continue
+            start = f"{day}T{hour.zfill(5)}:00" if hour else day
+            out.append(('', {'@type': 'TheaterEvent', 'name': title, 'url': url, 'startDate': start, 'endDate': start, 'location': place}))
+    return [n for _, n in merge_same_day(out)]
+
+
+RULE_READERS = {'calendario_json': calendar_nodes, 'agenda_nuxt': nuxt_agenda_nodes, 'tarjetas': card_nodes, 'calendario_simcal': simcal_nodes, 'tribe_rest': tribe_nodes, 'calendario_funciones': events_theme_nodes}
 
 
 INCOMPLETE_REREADS = 1   # 6-11-2026: relecturas seguidas por «lectura incompleta»; ver needs_reread

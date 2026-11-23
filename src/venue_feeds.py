@@ -194,6 +194,32 @@ def _walk(node):
         for item in node: yield from _walk(item)
 
 
+def merge_same_day(nodes):
+    """Varios pases del mismo acto el mismo día, cada uno como su propio schema.org/Event (23-11-2026, L'Autèntica: «El sol i
+    la lluna» el sábado 28 a las 10:30, 12:00 y 17:00). La ficha es una por página y día, así que antes solo quedaba el primer
+    pase y los demás se perdían. Aquí se juntan en un nodo con todas sus horas en «x_sessions»; «agotado» solo si lo están todos.
+    ``nodes``: lista de (página, nodo); conserva el orden."""
+    out, at = [], {}
+    for page_url, node in nodes:
+        start = str(node.get("startDate") or "")
+        hhmm = start[11:16] if len(start) >= 16 and start[10] == "T" else ""
+        if not hhmm or not node.get("url"):
+            out.append((page_url, node)); continue
+        key = (str(node["url"]).split("?", 1)[0].split("#", 1)[0], start[:10], " ".join(_text(node.get("name")).lower().split()))
+        if key not in at:
+            at[key] = len(out); out.append((page_url, dict(node, x_sessions=[hhmm] + [t for t in (node.get("x_sessions") or []) if t != hhmm])))
+            continue
+        first = out[at[key]][1]
+        if hhmm not in first["x_sessions"]: first["x_sessions"] = sorted(first["x_sessions"] + [hhmm])
+        offers, more = first.get("offers"), node.get("offers")
+        sold = lambda o: isinstance(o, dict) and "soldout" in str(o.get("availability") or "").lower()
+        if sold(offers) and not sold(more): first["offers"] = more   # el día no está agotado si queda un pase
+    for _, node in out:
+        if len(node.get("x_sessions") or []) == 1: node.pop("x_sessions")
+        elif node.get("x_sessions"): node["startDate"] = node["startDate"][:11] + node["x_sessions"][0] + node["startDate"][16:]
+    return out
+
+
 def jsonld_events(page):
     events = []
     for block in jsonld_blocks(page):
@@ -1074,7 +1100,7 @@ def sync_venue(conn: sqlite3.Connection, venue, fetcher=fetch, timeout=25):
                 moved.append((event_url, str(node.get("startDate"))))   # la página dice otra fecha: manda la página
             nodes[n] = (page_url, detailed)
         if not nodes: raise RuntimeError("Ni la página ni sus enlaces de evento contienen JSON-LD schema.org/Event; revisa la URL con --venue-census" if pages else "El feed no devolvió eventos")
-        nodes = festival_nodes(venue, nodes)
+        nodes = merge_same_day(festival_nodes(venue, nodes))
         records = [r for r in (record_from_jsonld(venue, node, page_url) for page_url, node in nodes) if r]
         seen = set(); records = [r for r in records if not (r["id"] in seen or seen.add(r["id"]))]
         mutated = 0
