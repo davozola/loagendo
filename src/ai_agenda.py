@@ -375,7 +375,7 @@ def _same_place(a, b):
     return bool(a and b) and (a in b or b in a)
 
 
-def verify(item, text, links, today, salas=None, other_places=False, own_name='', whole_page=False, poster_links=False):
+def verify(item, text, links, today, salas=None, other_places=False, own_name='', whole_page=False, poster_links=False, own_place=None):
     """(acto comprobado o None, motivos de descarte).
 
     ``whole_page`` (28-10-2026, In-Edit): la página es la ficha de un solo acto (enlazada desde la agenda con
@@ -398,6 +398,10 @@ def verify(item, text, links, today, salas=None, other_places=False, own_name=''
         sala = next((s for s in salas if fold(s['name']) == fold(item.get('sala'))), None)
         if not sala: return None, [f"sala no configurada: {item.get('sala')!r}"]
         out['sala'] = sala
+    # «lugar» (23-11-2026, Cicle Mostra'T): la agenda es la página de un recinto (el centre cívic Parc Sandaru) y sus actos son ahí.
+    # Un acto en ese recinto (su nombre o uno de sus «alias») lleva sus datos y no tiene que nombrarlo junto al título.
+    elif own_place and str(item.get('sala') or '').strip() and any(_same_place(item['sala'], n) for n in [own_place.get('name', '')] + list(own_place.get('alias') or [])):
+        out['sala'] = {'name': own_place['name'], 'address': own_place.get('address', '')}
     elif other_places and str(item.get('sala') or '').strip() and not _same_place(item['sala'], own_name):
         # Acto en otro lugar (Goethe-Institut en el Institut français, Casa Amèrica en Cinemes Girona):
         # el lugar tiene que estar escrito en la página, cerca del título.
@@ -817,7 +821,7 @@ def read_agenda(agenda, today, key, fetcher=None, requester=None, timeout=30, co
         body = unwrap_html(body)
         if status != 200: result['pages'].append({'url': url, 'error': f'HTTP {status}'}); continue
         text, links = clean(body, final_url or url)
-        text = text[:MAX_CHARS]; digest = hashlib.sha256((f'{PROMPT_VERSION}\0' + ('horario_ficha\0' if agenda.get('horario_ficha') else '') + text).encode()).hexdigest()[:20]
+        text = text[:MAX_CHARS]; digest = hashlib.sha256((f'{PROMPT_VERSION}\0' + ('horario_ficha2\0' if agenda.get('horario_ficha') else '') + text).encode()).hexdigest()[:20]
         # Página de datos (JSON) leída con reglas: la huella es la del cuerpo entero, no la de sus primeros 70.000 caracteres.
         if agenda.get('reglas') in RAW_RULES and (body or '').lstrip()[:1] in ('[', '{') or agenda.get('reglas') in RAW_RULES and re.match(r"\s*[\w$.]+\s*\(", body or ''):
             digest = hashlib.sha256(f'{PROMPT_VERSION}\0{body}'.encode()).hexdigest()[:20]; page_json = True
@@ -875,7 +879,7 @@ def read_agenda(agenda, today, key, fetcher=None, requester=None, timeout=30, co
             result.setdefault('fresh_reads', {})[page['url']] = (page['hash'], items)
         result.setdefault('raw_items', 0); result['raw_items'] += len(items)
         for item in items:
-            act, why = verify(item, text, links, today, agenda.get('salas'), bool(agenda.get('otros_lugares')), agenda['name'], whole_page=whole, poster_links=bool(agenda.get('enlace_del_cartel')))
+            act, why = verify(item, text, links, today, agenda.get('salas'), bool(agenda.get('otros_lugares')), agenda['name'], whole_page=whole, poster_links=bool(agenda.get('enlace_del_cartel')), own_place=agenda.get('lugar'))
             if act:
                 act['page'] = page_url; act['page_hash'] = page['hash']; act['why_partial'] = why
                 if whole and not act.get('url'): act['url'] = page_url   # la ficha es la página propia del acto (imagen, enlace)
@@ -889,18 +893,37 @@ def read_agenda(agenda, today, key, fetcher=None, requester=None, timeout=30, co
     if budget_hf and result.get('rules_nodes'):
         hosts = {urlsplit(p['url']).netloc for p in result['pages'] if p.get('url')}
         getter = fetch_full if fetcher is fetch and agenda.get('cabeceras_completas') else fetcher
+        # 22-11-2026: CaixaForum y CosmoCaixa responden 403 a muchas páginas de acto seguidas. El horario leído se guarda con
+        # su página y su fecha de lectura; una lectura de menos de HORARIO_VIGENTE días se reutiliza sin volver a pedir la
+        # página, y si la página no responde se mantiene el último leído (antes se perdía y la ficha volvía a «Varios días»).
+        # Tras HORARIO_PARADA respuestas 403 o 429 seguidas no se piden más páginas de ese sitio; el resto, en la siguiente pasada.
+        known = {}
+        if conn is not None:
+            try:
+                for (raw,) in conn.execute("SELECT raw_json FROM source_records WHERE source=?", ('venue_ia_' + agenda['slug'],)):
+                    a = (json.loads(raw).get('ai_agenda') or {}) if raw else {}
+                    t = (a.get('quotes') or {}).get('horario')
+                    if a.get('horario_de') and t: known[a['horario_de']] = (t, str(a.get('horario_leido') or ''))
+            except (sqlite3.Error, ValueError, AttributeError): known = {}
+        today_d = today if isinstance(today, dt.date) else dt.date.fromisoformat(str(today)[:10])
+        fresh_since = (today_d - dt.timedelta(days=HORARIO_VIGENTE)).isoformat()
+        refused = 0
         for node, _, _ in result['rules_nodes']:
-            if budget_hf <= 0: break
             u, start, end = str(node.get('url') or ''), str(node.get('startDate') or ''), str(node.get('endDate') or '')
             if not u or len(start) > 10 or not end or end[:10] == start[:10] or urlsplit(u).netloc not in hosts or node.get('x_schedule'): continue
+            prev = known.get(u)
+            keep = lambda: node.update({'x_schedule': prev[0], 'x_schedule_read': prev[1]}) if prev else None
+            if prev and prev[1] >= fresh_since: keep(); continue
+            if refused >= HORARIO_PARADA or budget_hf <= 0: keep(); continue
             budget_hf -= 1
-            if fetcher is fetch and not robots_allows(u): continue
+            if fetcher is fetch and not robots_allows(u): keep(); continue
             try: status, _, page_body = _get(getter, u, timeout)
-            except Exception: continue
-            if status != 200: continue
-            found = page_schedule(page_body)
-            if found: node['x_schedule'] = found
-            if fetcher is fetch: import time as _t; _t.sleep(0.5)
+            except Exception: keep(); continue
+            refused = refused + 1 if status in (403, 429) else 0
+            if status != 200: keep(); continue
+            found = page_schedule(page_body, start, end)
+            if found: node['x_schedule'] = found; node['x_schedule_read'] = today_d.isoformat()
+            if fetcher is fetch: import time as _t; _t.sleep(HORARIO_PAUSA)
     # Página propia de los actos que el listado da sin hora (28-10-2026, programas de festival): «seguir_actos»: N lee como
     # mucho N de esas páginas (mismo sitio, enlace del propio acto) y las comprueba como ficha de un acto (whole_page).
     budget = int(agenda.get('seguir_actos') or 0)
@@ -923,7 +946,7 @@ def read_agenda(agenda, today, key, fetcher=None, requester=None, timeout=30, co
             text, links = clean(body, final_url or u); text = text[:MAX_CHARS]
             for item in ask(agenda, text, final_url or u, today, key, requester=requester, usage=usage):
                 if fold(item.get('titulo') or '') != fold(act['titulo']) and fold(act['titulo']) not in fold(item.get('titulo') or ''): continue
-                got, why = verify(item, text, links, today, agenda.get('salas'), bool(agenda.get('otros_lugares')), agenda['name'], whole_page=True)
+                got, why = verify(item, text, links, today, agenda.get('salas'), bool(agenda.get('otros_lugares')), agenda['name'], whole_page=True, own_place=agenda.get('lugar'))
                 if got and (any(h for _, h in got['sesiones']) and not bounds_only or bounds_only and len(got['sesiones']) > len(act['sesiones'])):
                     got['titulo'] = act['titulo']; got['page'] = final_url or u; got['page_hash'] = hashlib.sha256(text.encode()).hexdigest()[:20]; got['why_partial'] = why
                     got.setdefault('url', u); result['accepted'].append(got)
@@ -1106,6 +1129,7 @@ def rules_records(agenda, nodes):
             record['raw'].setdefault('normalized', {})['time_text'] = node['x_schedule']
             record['raw']['ai_agenda'].setdefault('quotes', {})['horario'] = node['x_schedule']
             record['raw']['ai_agenda']['horario_de'] = str(node.get('url') or '')
+            if node.get('x_schedule_read'): record['raw']['ai_agenda']['horario_leido'] = node['x_schedule_read']
         record['evidence_level'] = 'venue_page_schema_org'
         out.append(record)
     return out
@@ -1121,7 +1145,7 @@ def rules_records(agenda, nodes):
 #       falta IA para leerlas (101 actos por pasada) y el botón de entrada da la hora de los de un día.
 # Nada se deduce: lo que la fuente no da queda vacío. Una página JSON que no tiene la forma esperada es un fallo de la
 # lectura (no se manda a la IA); una de tarjetas sin tarjetas se lee con IA como antes.
-RAW_RULES = {'calendario_json', 'agenda_nuxt'}
+RAW_RULES = {'calendario_json', 'agenda_nuxt', 'tribe_rest'}
 RULE_LABELS = {'resum_agenda': 'resumen de agenda', 'calendario_json': 'calendario de la sala', 'agenda_nuxt': 'datos de la agenda de la sala',
                'tarjetas': 'tarjetas del listado', 'calendario_simcal': 'calendario de la sala'}
 _SOLD_TITLE = re.compile(r"\s*[\[(]\s*(?:places|entrades|localitats|entradas|plazas|localidades)\s+(?:exhaurides|esgotades|agotadas)\s*[\])]\s*", re.I)
@@ -1407,19 +1431,41 @@ def simcal_nodes(body, agenda, today, page_url):
 
 
 _SCHEDULE_BLOCK = re.compile(r'<h2[^>]*class="[^"]*horarios-actividad[^"]*"[^>]*>.*?</h2>\s*<div[^>]*class="[^"]*activity-detail-block[^"]*"[^>]*>(.*?)</div>', re.S | re.I)
-_DAY_LEAD = re.compile(r"^((?:(?:els?|les|los|las)\s+)?(?:dilluns|dimarts|dimecres|dijous|divendres|dissabtes?|diumenges?|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?|festius|festivos|cada dia|todos los d[ií]as|de (?:dilluns|lunes|dimarts|martes)[^,:]{0,30})[^,:]{0,40}?),\s*(?=(?:de|d[’']|des de|desde|a les|a las|\d))", re.I)
+_DAY_LEAD = re.compile(r"^((?:(?:els?|les|los|las)\s+)?(?:dilluns|dimarts|dimecres|dijous|divendres|dissabtes?|diumenges?|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?|festius|festivos|cada dia|todos los d[ií]as|de (?:dilluns|lunes|dimarts|martes)[^,:]{0,30})[^,:\d]{0,40}?),\s*(?=(?:de|d[’']|des de|desde|a les|a las|\d))", re.I)
 
 
-def page_schedule(body):
+_WEEKDAYS = ((0, r'dilluns|lunes'), (1, r'dimarts|martes'), (2, r'dimecres|mi[eé]rcoles'), (3, r'dijous|jueves'), (4, r'divendres|viernes'),
+             (5, r'dissabtes?|s[aá]bados?'), (6, r'diumenges?|domingos?'))
+
+
+def schedule_checks(text, start, end):
+    """El horario leído cuadra con lo que dice el texto: los días que salen son de la semana que nombra (si nombra alguno) y tienen
+    hora. 17-11-2026: «Del 13 d'octubre al 21 de desembre, els dilluns i els dimecres, a les 18 h» se leía como cada día."""
+    from src.guia_schedule import weekly_rows, schedule_by_day
+    rows = weekly_rows(text)
+    if not rows or not start or not end: return False
+    days = schedule_by_day(rows, start[:10], end[:10])
+    if not days or not any(days.values()) or any(not v for v in days.values()): return False
+    named = {n for n, rx in _WEEKDAYS if re.search(rf'\b(?:{rx})\b', text, re.I)}
+    if named:
+        got = {dt.date.fromisoformat(d).weekday() for d in days}
+        festius = bool(re.search(r'festi(?:u|us|vo|vos)', text, re.I))
+        if not got <= named and not (festius and got - named and len(got - named) <= 1 and len(days) <= 3 * len(named) + 10): return False
+    return True
+
+
+def page_schedule(body, start='', end=''):
     """«Sábados: de 11 a 14 h y de 17 a 20 h · Domingos y festivos: de 11 a 14 h» del bloque «Horarios» de la página del acto
-    (CaixaForum, CosmoCaixa), o '' si no hay bloque o no tiene forma de horario semanal."""
-    from src.guia_schedule import weekly_rows
+    (CaixaForum, CosmoCaixa), o '' si no hay bloque, no tiene forma de horario semanal o lo leído no cuadra (schedule_checks)."""
     m = _SCHEDULE_BLOCK.search(body or '')
     if not m: return ''
     lines = [_plain(x) for x in re.findall(r'<p[^>]*>(.*?)</p>', m.group(1), re.S | re.I)] or [_plain(m.group(1))]
     lines = [_DAY_LEAD.sub(lambda g: g.group(1).strip() + ': ', x) for x in lines if x]
     text = ' · '.join(lines)
-    return text if text and weekly_rows(text) and len(text) <= 300 else ''
+    if not text or len(text) > 300: return ''
+    if start and end: return text if schedule_checks(text, start, end) else ''
+    from src.guia_schedule import weekly_rows
+    return text if weekly_rows(text) else ''
 
 
 def card_texts(body):
@@ -1436,7 +1482,25 @@ def card_texts(body):
     return out
 
 
-RULE_READERS = {'calendario_json': calendar_nodes, 'agenda_nuxt': nuxt_agenda_nodes, 'tarjetas': card_nodes, 'calendario_simcal': simcal_nodes}
+def tribe_nodes(body, agenda, today, page_url):
+    """Webs WordPress con The Events Calendar (22-11-2026, Moog: su página de agenda unas noches da los 40 actos y otras
+    solo el del día). Se lee su API pública (/wp-json/tribe/events/v1/events), con reglas y la misma conversión que
+    src/venue_feeds.tribe_rest_nodes. Si la API dice que hay más de una página, no se toma nada: una lectura a medias
+    retiraría actos que siguen en pie (hay que subir per_page en la URL de config/agendas_ia.json)."""
+    from src.venue_feeds import tribe_rest_nodes
+    try: data = json.loads(body)
+    except ValueError: return []
+    if not isinstance(data, dict) or not isinstance(data.get('events'), list): return []
+    try:
+        if int(data.get('total_pages') or 1) > 1: return []
+    except (TypeError, ValueError): return []
+    venue = {'name': agenda['name'], 'feed': {'url': page_url, 'lugar': agenda['name']}}
+    day = today if isinstance(today, dt.date) else dt.date.fromisoformat(str(today)[:10])
+    nodes, _ = tribe_rest_nodes(venue, fetcher=lambda u, t: (200, u, body), today=day)
+    return [n for _, n in nodes]
+
+
+RULE_READERS = {'calendario_json': calendar_nodes, 'agenda_nuxt': nuxt_agenda_nodes, 'tarjetas': card_nodes, 'calendario_simcal': simcal_nodes, 'tribe_rest': tribe_nodes}
 
 
 INCOMPLETE_REREADS = 1   # 6-11-2026: relecturas seguidas por «lectura incompleta»; ver needs_reread
@@ -1626,6 +1690,9 @@ def sync_agenda(conn, agenda, key, today=None, fetcher=None, requester=None, tim
         return {'source': source, 'status': 'failed', 'rows_received': 0, 'rows_mutated': 0, 'error': str(error), 'usage': usage}
 
 
+HORARIO_VIGENTE = 7   # días que vale un horario leído de la página del acto antes de volver a pedirla (22-11-2026)
+HORARIO_PARADA = 3    # respuestas 403/429 seguidas tras las que se deja de pedir páginas de acto en esa pasada (22-11-2026)
+HORARIO_PAUSA = 4     # segundos entre páginas de acto del mismo sitio (22-11-2026; antes 0,5: ráfagas que acababan en 403)
 HTTP_RETRIES = 5   # 15-11-2026 (CaixaForum, HTTP 403 un día sí y otro no): reintentos seguidos, uno cada 4 horas, antes de esperar al día siguiente
 
 

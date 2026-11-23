@@ -178,14 +178,31 @@ def timetable_hours(hours_text):
     return found
 
 
-def ical_sessions(ical_text):
-    """(date, time) pairs from DTSTART lines; the 'Z' is a labelling artefact (see module doc)."""
+def ical_sessions(ical_text, utc=False):
+    """(date, time) pairs from DTSTART lines. utc=False: la hora tal cual (el feed antiguo ponía la hora local con «Z»);
+    utc=True: la «Z» es UTC de verdad y se pasa a la hora de Barcelona (feed actual, ver wallclock_or_utc)."""
     out = []
-    for match in re.finditer(r"DTSTART(?:;[^:]*)?:(\d{8})T(\d{2})(\d{2})(\d{2})?Z?", ical_text or ""):
-        day, hour, minute = match.group(1), match.group(2), match.group(3)
-        date = f"{day[:4]}-{day[4:6]}-{day[6:]}"
-        if (date, f"{hour}:{minute}") not in out: out.append((date, f"{hour}:{minute}"))
+    for match in re.finditer(r"DTSTART(?:;[^:]*)?:(\d{8})T(\d{2})(\d{2})(\d{2})?(Z?)", ical_text or ""):
+        day, hour, minute, zulu = match.group(1), match.group(2), match.group(3), match.group(5)
+        date, time = f"{day[:4]}-{day[4:6]}-{day[6:]}", f"{hour}:{minute}"
+        if utc and zulu:
+            from zoneinfo import ZoneInfo
+            local = dt.datetime.strptime(date + time, "%Y-%m-%d%H:%M").replace(tzinfo=dt.timezone.utc).astimezone(ZoneInfo("Europe/Madrid"))
+            date, time = local.strftime("%Y-%m-%d"), local.strftime("%H:%M")
+        if (date, time) not in out: out.append((date, time))
     return sorted(out)
+
+
+def wallclock_or_utc(ical_text, hours):
+    """18-11-2026 (auditoría de exactitud): el iCal de Open Data BCN da ya la hora en UTC de verdad («183000Z» para un concierto
+    de las 19:30, «de 19.30 h a 20.30 h» en el horario), no la hora local con una «Z» de adorno como antes: 4.036 fichas cuadran
+    pasándolas a la hora de Barcelona y 60 (antiguas) leyéndolas tal cual. Para cada ficha manda lo que cuadra con su horario
+    escrito; sin horario, la forma actual (UTC)."""
+    raw, conv = ical_sessions(ical_text), ical_sessions(ical_text, utc=True)
+    if hours:
+        hit_raw = sum(1 for _, t in raw if t in hours); hit_conv = sum(1 for _, t in conv if t in hours)
+        if hit_raw > hit_conv: return raw
+    return conv
 
 
 def occurrences_for(item, kind, today=None):
@@ -195,9 +212,9 @@ def occurrences_for(item, kind, today=None):
     if kind in ("exhibition", "service"): return []
     today = today or dt.date.today()
     horizon = (today + dt.timedelta(days=OCCURRENCE_HORIZON_DAYS)).isoformat()
-    sessions = [s for s in ical_sessions(item.get("ical")) if today.isoformat() <= s[0] <= horizon]
-    if not sessions or len(sessions) > MAX_OCCURRENCES_PER_RECORD: return []
     hours = set(timetable_hours(timetable_facts(item).get("schedule_hours", "")))
+    sessions = [s for s in wallclock_or_utc(item.get("ical"), hours) if today.isoformat() <= s[0] <= horizon]
+    if not sessions or len(sessions) > MAX_OCCURRENCES_PER_RECORD: return []
     out = []
     for date, time in sessions:
         out.append({"local_date": date, "local_time": time, "time_zone": "Europe/Madrid",

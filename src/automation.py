@@ -16,7 +16,7 @@ from pathlib import Path
 from src.sync import GUIABCN_ENDPOINT, IncrementalSync, now_utc
 
 STALE_LOCK_MINUTES = 240  # 22-10-2026: la publicación llegó a pasar de 2 h y otra pasada la daba por muerta a los 120 min
-VALID_KINDS = {"api", "web", "opendata", "venues", "enrich", "media", "media_maintenance", "publish", "dedupe", "places", "eventbrite", "ticketmaster", "xceed", "dice", "ai", "ai_agenda", "organizer_text", "official_dates", "time_rescue", "official_translations", "venue_text", "report", "festival_finder", "audit", "official_images", "radar", "seleccio", "link_audit"}
+VALID_KINDS = {"api", "web", "opendata", "venues", "enrich", "media", "media_maintenance", "publish", "dedupe", "places", "eventbrite", "ticketmaster", "xceed", "dice", "ai", "ai_agenda", "organizer_text", "official_dates", "time_rescue", "official_translations", "venue_text", "report", "festival_finder", "audit", "official_images", "radar", "seleccio", "link_audit", "rebuild_candidates"}
 # A completed run that returns far fewer rows than the source usually gives is
 # a parser or site regression, not success (CCCB once returned 4 rows after 122).
 LOW_VOLUME_RATIO = 0.3
@@ -195,6 +195,9 @@ def execute(conn, job, media_root):
     if kind == "radar":   # radar semanal de música con Mood (2-11-2026): solo informe, no publica nada
         from src.radar_mood import run as run_radar
         return run_radar(conn, job)
+    if kind == "rebuild_candidates":   # sesiones recalculadas desde lo guardado tras mejorar un lector (18-11-2026, iCal de Open Data en UTC)
+        from src.sync import rebuild_candidates
+        return {"sesiones": rebuild_candidates(conn)}
     if kind == "link_audit":   # ¿los enlaces de las fichas llevan al acto? (src/link_audit.py, 15-11-2026)
         from src.link_audit import run as run_link_audit
         return run_link_audit(conn, job)

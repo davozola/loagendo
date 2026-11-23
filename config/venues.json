@@ -307,7 +307,9 @@
       "address": "La Rambla 51-59, 08002 Barcelona",
       "feed": {
         "kind": "liceu_json",
-        "url": "https://www.liceubarcelona.cat/sites/default/files/programme.json"
+        "url": "https://www.liceubarcelona.cat/sites/default/files/programme.json",
+        "desfase_doble": true,
+        "nota_desfase": "18-11-2026: las horas del JSON del Liceu salían 1 h antes en invierno y 2 h en primavera que las de su página (26 de 26). Si el Liceu lo corrige, quitar esto: la auditoría de enlaces lo verá como horas que no cuadran."
       },
       "agenda_completa": true,
       "note": "21-10-2026: la propia web carga su programación de /sites/default/files/programme.json (producciones y funciones); se lee con reglas, sin IA."

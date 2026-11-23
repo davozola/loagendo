@@ -45,7 +45,8 @@ class OpenDataParsingTests(unittest.TestCase):
         self.assertEqual(record['organizers'], ['Cuida la Vida. Associació de Facilitadores pel Benestar'])
         self.assertTrue(record['registration_required'])
         self.assertEqual(record['raw']['loagendo']['schedule_note'], 'Cal inscripció prèvia abans del 26 de juliol')
-        self.assertEqual([o['local_time'] for o in record['occurrences']], ['17:00'])
+        # Sin horario escrito con que contrastar, la «Z» se toma como UTC (forma actual del feed, 18-11-2026): 17:00Z en verano = 19:00.
+        self.assertEqual([o['local_time'] for o in record['occurrences']], ['19:00'])
 
     def test_exhibition_interval_is_never_expanded_into_sessions(self):
         record = record_from_item(self.by_id[99400787233], TODAY)

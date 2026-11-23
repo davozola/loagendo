@@ -41,6 +41,28 @@
       "tipo": "apertura",
       "fuente": "https://naubostik.com/esdeveniment/vegfest-bcn/",
       "nota": "16-11-2026: la página de la Nau Bostik da «Dissabte: 19/12 de 10:30-21:30 hrs.» y «Diumenge: 20/12 de 10:30-19:30 hrs.»"
+    },
+    {
+      "ficha": "generalitat:2026110300013",
+      "dias": {
+        "2026-12-27": "10:00",
+        "2026-12-28": "10:00",
+        "2026-12-29": "10:00",
+        "2026-12-30": "10:00",
+        "2026-12-31": "10:00"
+      },
+      "tipo": "apertura",
+      "fuente": "https://agenda.cultura.gencat.cat (ficha 2026110300013, campo horari)",
+      "nota": "23-11-2026: el horario de la propia ficha de la Generalitat dice «Del 27 al 30 de desembre: de 10 a 15 h i de 16 a 21 h 31 de desembre: de 10 a 15 h». Se pone la apertura del turno de mañana; el de tarde (16 h) va en el horario de la ficha."
+    },
+    {
+      "ficha": "venue_ia_casa_america:7e15645806a61f0b361756f6",
+      "dias": {
+        "2026-12-11": "18:30"
+      },
+      "tipo": "primera sesión",
+      "fuente": "https://www.americat.barcelona/ca/festival-de-literatura-de-la-diaspora-la-malinche",
+      "nota": "23-11-2026: la página da el festival «de l'11 al 13 de desembre» y la sesión inaugural «11/12/2026, 18:30 H» en Casa Amèrica Catalunya; no da la hora de los días 12 y 13."
     }
   ],
   "ejemplo_descartado": {

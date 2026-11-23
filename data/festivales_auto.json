@@ -177,6 +177,25 @@
         "url": "https://www.sala-apolo.com/es/evento/salsa-fest-ll-brunella-torpoco-luisito-carri%C3%B3n-20261208-7718"
       },
       "note": "Conectado solo por el buscador de programas (2026-11-14): JSON-LD"
+    },
+    {
+      "slug": "fest_junior_punto_raya",
+      "name": "Festival Punto y Raya Junior",
+      "type": "festival",
+      "url": "https://www.barcelonaesmoltmes.cat/ca/-/festival-punto-y-raya-junior",
+      "site": "https://www.barcelonaesmoltmes.cat/ca/-/festival-punto-y-raya-junior",
+      "enabled": true,
+      "auto": true,
+      "feed": {
+        "festival": {
+          "slug": "auto-junior-punto-raya",
+          "name": "Festival Punto y Raya Junior"
+        },
+        "desde": "2026-12-09",
+        "hasta": "2026-12-10",
+        "url": "https://www.barcelonaesmoltmes.cat/ca/-/festival-punto-y-raya-junior"
+      },
+      "note": "Conectado solo por el buscador de programas (2026-11-22): JSON-LD"
     }
   ]
 }

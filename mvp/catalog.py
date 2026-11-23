@@ -1328,6 +1328,10 @@ def project_raw(source, id, title, start, end, kind, url, raw):
         # hora de cada día; los días sin función no salen en la agenda.
         from src.guia_schedule import weekly_rows,schedule_by_day
         rows=weekly_rows(source_time(raw,source))
+        # Horario tomado de la página del acto (src/ai_agenda.page_schedule): solo si lo leído cuadra con el texto (17-11-2026).
+        if rows and ((raw or {}).get('ai_agenda') or {}).get('horario_de'):
+            from src.ai_agenda import schedule_checks
+            if not schedule_checks(source_time(raw,source),str(start)[:10],str(end)[:10]): rows=[]
         if rows: hours_by_day=schedule_by_day(rows,start,end)
         if hours_by_day and len(set(hours_by_day.values()))>1: schedule_time=hours_label=None
     lineup,lineup_times=lineup_of(raw)

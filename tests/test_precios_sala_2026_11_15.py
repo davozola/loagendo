@@ -62,7 +62,8 @@ class TarifaGeneral(unittest.TestCase):
         self.assertEqual(venue_tariff.holds('<li>7,50€: entrada ordinària</li><li>5,50€: Dimecres no festius</li>', [['7,50€', 'entrada ordinària'], ['5,50 €', 'dimecres no festius']]), '')
 
     def test_en_la_ficha(self):
-        venue_text.initialize(self.conn); venue_tariff.verify(self.conn, self.fetch, NOW, [TARIFA])
+        # Comprobada ahora: la ficha usa la tarifa de los últimos días contados desde hoy (22-11-2026: con NOW fijo, la prueba caducaba).
+        venue_text.initialize(self.conn); venue_tariff.verify(self.conn, self.fetch, dt.datetime.now(dt.timezone.utc), [TARIFA])
         venue_text._save(self.conn, 'venue_ia_phenomena', 'p1', 'precio', 'https://phenomena-experience.com/index?pag=ficha&evento=76', '12 €', 'ok', FICHA)
         film = {'is_free': False, 'price_label': None, 'price_text': ''}
         publish_static._price_from_venue(self.conn, {'key': 'venue_ia_phenomena:p1', 'also_in': []}, film)

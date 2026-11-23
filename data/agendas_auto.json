@@ -171,6 +171,129 @@
       "activa": true,
       "auto": true,
       "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-11-14)"
+    },
+    {
+      "slug": "fest_emergent",
+      "name": "Mostra de cinema emergent",
+      "address": "",
+      "type": "culture",
+      "urls": [
+        "https://www.codetickets.com/portal/festivalemergent/online"
+      ],
+      "otros_lugares": true,
+      "seguir_actos": 40,
+      "festival": {
+        "slug": "auto-emergent",
+        "name": "Mostra de cinema emergent"
+      },
+      "hasta": "2026-12-16",
+      "activa": true,
+      "auto": true,
+      "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-11-16)"
+    },
+    {
+      "slug": "fest_alternativa_independent",
+      "name": "33a Festival de Cinema Independent de Barcelona L'Alternativa 2026",
+      "address": "",
+      "type": "culture",
+      "urls": [
+        "https://alternativa.cccb.org/2026/ca/"
+      ],
+      "otros_lugares": true,
+      "seguir_actos": 40,
+      "festival": {
+        "slug": "auto-alternativa-independent",
+        "name": "33a Festival de Cinema Independent de Barcelona L'Alternativa 2026"
+      },
+      "hasta": "2026-11-22",
+      "activa": true,
+      "auto": true,
+      "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-11-16)"
+    },
+    {
+      "slug": "fest_cicle_mostra_t",
+      "name": "Cicle 'Mostra'T",
+      "address": "",
+      "type": "culture",
+      "urls": [
+        "https://ajuntament.barcelona.cat/ccivics/parcsandaru"
+      ],
+      "otros_lugares": true,
+      "seguir_actos": 40,
+      "festival": {
+        "slug": "auto-cicle-mostra-t",
+        "name": "Cicle 'Mostra'T"
+      },
+      "hasta": "2026-12-11",
+      "activa": true,
+      "auto": true,
+      "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-11-16)",
+      "lugar": {
+        "name": "Centre Cívic Parc Sandaru",
+        "address": "Buenaventura Muñoz amb Nàpols, Barcelona",
+        "alias": [
+          "CC Parc Sandaru",
+          "Parc Sandaru"
+        ]
+      },
+      "nota_lugar": "23-11-2026: los actos son en el propio centre cívic de la página; el nombre y la ubicación salen de esa página («CC Parc Sandaru», «solar de Buenaventura Muñoz amb Nàpols»). Sin esto la comprobación los descartaba por no nombrar el lugar junto al acto."
+    },
+    {
+      "slug": "fest_context_difracta_paradigma_quantic_recerca",
+      "name": "Festival de recerca i creació en el context del paradigma quàntic Difracta '26",
+      "address": "",
+      "type": "culture",
+      "urls": [
+        "https://www.eina.cat/ca/difracta-26#difracta"
+      ],
+      "otros_lugares": true,
+      "seguir_actos": 40,
+      "festival": {
+        "slug": "auto-context-difracta-paradigma-quantic-recerca",
+        "name": "Festival de recerca i creació en el context del paradigma quàntic Difracta '26"
+      },
+      "hasta": "2026-11-21",
+      "activa": true,
+      "auto": true,
+      "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-11-16)"
+    },
+    {
+      "slug": "fest_festival_de_cinema_independent_de_barcelona_l_alte",
+      "name": "33a Festival de Cinema Independent de Barcelona L'Alternativa 2026",
+      "address": "",
+      "type": "culture",
+      "urls": [
+        "https://alternativa.cccb.org/2026/ca/"
+      ],
+      "otros_lugares": true,
+      "seguir_actos": 40,
+      "festival": {
+        "slug": "auto-festival-de-cinema-independent-de-barcelona-l-alternativa",
+        "name": "33a Festival de Cinema Independent de Barcelona L'Alternativa 2026"
+      },
+      "hasta": "2026-11-22",
+      "activa": true,
+      "auto": true,
+      "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-11-17)"
+    },
+    {
+      "slug": "fest_mostra_de_cinema_espiritual",
+      "name": "Mostra de Cinema Espiritual 2026",
+      "address": "",
+      "type": "culture",
+      "urls": [
+        "https://www.filmoteca.cat/web/ca/view-agenda-setmanal?w=2026-11-30"
+      ],
+      "otros_lugares": true,
+      "seguir_actos": 40,
+      "festival": {
+        "slug": "auto-mostra-de-cinema-espiritual",
+        "name": "Mostra de Cinema Espiritual 2026"
+      },
+      "hasta": "2026-12-01",
+      "activa": true,
+      "auto": true,
+      "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-11-21)"
     }
   ]
 }

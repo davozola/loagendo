@@ -756,10 +756,15 @@
       "address": "Carrer de l'Arc del Teatre 3, 08002 Barcelona",
       "type": "music",
       "urls": [
-        "https://moogbarcelona.com/agenda/"
+        "https://moogbarcelona.com/wp-json/tribe/events/v1/events?per_page=50"
       ],
       "activa": true,
-      "nota": "Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA."
+      "nota": "Añadida el 21-10-2026: sus actos llegaban solo por agregadores (Ajuntament, Generalitat, Songkick…). Si la página publica schema.org se lee con reglas; si no, con IA.",
+      "urls_antes_2026_11_22": [
+        "https://moogbarcelona.com/agenda/"
+      ],
+      "reglas": "tribe_rest",
+      "nota_api": "22-11-2026: la página /agenda/ unas noches daba los 40 actos y otras solo el del día («la página ha cambiado y no trae ningún acto»). Se lee la API pública de The Events Calendar de su web (robots.txt la permite), con reglas, sin IA. per_page=50: si pasan de 50 actos, la lectura no toma nada y hay que subirlo."
     },
     {
       "slug": "laut",

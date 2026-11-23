@@ -268,18 +268,21 @@ def _coverage_by(conn, today):
 
 
 def _venues_lost(conn, today):
-    """Salas que aportaban (≥5 actos en los últimos 60 días) y no tienen nada en los próximos 60."""
+    """Salas que aportaban (≥5 actos de una semana o menos en los últimos 60 días) y no tienen nada en cartel ni en los próximos 60."""
     past, ahead = (today - dt.timedelta(days=VENUE_PAST_DAYS)).isoformat(), (today + dt.timedelta(days=VENUE_AHEAD_DAYS)).isoformat()
     from src.dedupe import _clean
     stats = {}
+    # 23-11-2026: lo que sigue en cartel también cuenta como próximo, dure lo que dure (Tantarantana, con obras de varias
+    # semanas, y CASA SEAT, con «Magic Days» del 27-11 al 5-1, salían como salas sin nada próximo). Lo pasado, como antes:
+    # actos de una semana o menos.
     for venue, start, end, source in conn.execute("""SELECT v.venue, substr(r.start_date,1,10), substr(COALESCE(NULLIF(r.end_date,''),r.start_date),1,10), r.source
             FROM source_records r JOIN source_venues v ON v.source=r.source AND v.id=r.id AND v.seq=0
-            WHERE r.eligibility<>'exclude' AND substr(r.start_date,1,10)>=? AND substr(r.start_date,1,10)<=? AND julianday(substr(r.end_date,1,10))-julianday(substr(r.start_date,1,10))<=7""", (past, ahead)):
+            WHERE r.eligibility<>'exclude' AND substr(r.start_date,1,10)<=? AND substr(COALESCE(NULLIF(r.end_date,''),r.start_date),1,10)>=?""", (ahead, past)):
         key = _clean(venue)
         if not key or len(key) < 4: continue
         s = stats.setdefault(key, {'venue': venue, 'past': 0, 'ahead': 0, 'sources': set()})
-        if start < today.isoformat(): s['past'] += 1
-        else: s['ahead'] += 1
+        if end >= today.isoformat(): s['ahead'] += 1
+        elif start >= past and (dt.date.fromisoformat(end) - dt.date.fromisoformat(start)).days <= 7: s['past'] += 1
         s['sources'].add(source)
     from src.taxonomy import OUTDOOR_VENUE, norm
     address = re.compile(r"^(?:carrer|c\.|calle|placa|pl\.|plaza|rambla|gran via|avinguda|av\.|passeig|pg\.|diversos|varios)\b|\d")
@@ -289,6 +292,16 @@ def _venues_lost(conn, today):
     own = lambda srcs: any(x.startswith('venue_') and x in active and x not in ('venue_eventbrite', 'venue_songkick', 'venue_dice', 'venue_xceed', 'venue_ticketmaster_es') for x in srcs)
     lost = [dict(s, sources=sorted(s['sources'])) for s in stats.values() if s['past'] >= VENUE_MIN_PAST and s['ahead'] == 0
             and not address.search(norm(s['venue'])) and not OUTDOOR_VENUE.search(norm(s['venue'])) and own(s['sources']) and not (s['sources'] & off)]
+    # 23-11-2026: la misma sala con otro nombre en lo próximo no está perdida. El Conservatori Municipal salía como «sin nada»
+    # y tenía concerts como «Conservatori Municipal de Música de Barcelona - Auditori Eduard Toldrà»; el «Teatre CCCB», actos como «CCCB».
+    alive = [k for k, x in stats.items() if x['ahead']]
+    generic = {'barcelona', 'teatre', 'teatro', 'sala', 'centre', 'centro', 'civic', 'museu', 'museo', 'biblioteca', 'auditori', 'espai', 'casa', 'fundacio'}
+    def same(a, b):   # a: la sala sin nada próximo; b: un nombre con actos próximos
+        short, long = sorted((a, b), key=len)
+        if short == long: return False
+        if long.startswith(short + ' ') and len(short.split()) >= 2: return True   # la sala con su espacio detrás
+        return len(short.split()) == 1 and short not in generic and short in long.split()   # sigla propia («cccb»)
+    lost = [x for x in lost if not any(same(_clean(x['venue']), k) for k in alive)]
     return sorted(lost, key=lambda s: -s['past'])
 
 

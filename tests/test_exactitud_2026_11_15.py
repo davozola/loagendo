@@ -41,3 +41,33 @@ class PrecioSinReservados(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ICalOpenData(unittest.TestCase):
+    def test_utc_a_hora_local(self):
+        from src.opendata_bcn import wallclock_or_utc
+        ics = "DTSTART:20261217T183000Z\r\nDTSTART:20270130T110000Z\r\n"
+        self.assertEqual(wallclock_or_utc(ics, {'19:30', '12:00'}), [('2026-12-17', '19:30'), ('2027-01-30', '12:00')])
+        self.assertEqual(wallclock_or_utc(ics, set()), [('2026-12-17', '19:30'), ('2027-01-30', '12:00')])
+
+    def test_hora_local_antigua(self):
+        from src.opendata_bcn import wallclock_or_utc
+        self.assertEqual(wallclock_or_utc("DTSTART:20261123T190000Z", {'19:00'}), [('2026-11-23', '19:00')])
+
+
+class AvisoEnElEncabezado(unittest.TestCase):
+    def test_cancelado(self):
+        from src.link_audit import head_state
+        self.assertEqual(head_state('<h1>CANCELADO: La Rauxa</h1>', 'La Rauxa')[0], 'cancelado')
+        self.assertIsNone(head_state('<h1>La Rauxa</h1><p>cancelado</p>', 'La Rauxa'))
+        self.assertIsNone(head_state('<h1>[NOVA DATA] Jah Khalib</h1>', 'Jah Khalib'))
+
+
+class LiceuDesfase(unittest.TestCase):
+    def test_desfase_doble(self):
+        import json, datetime as dt
+        from src.venue_feeds import liceu_json_nodes
+        ep = lambda s: int(dt.datetime.fromisoformat(s).replace(tzinfo=dt.timezone.utc).timestamp())
+        data = {"productions": {"1": {"title": {"ca": "Celebrar el Lliure"}, "url": {"ca": "/ca/x"}, "sessions": [{"date": ep("2026-11-28T17:00")}, {"date": ep("2027-04-14T15:30")}]}}}
+        nodes, _ = liceu_json_nodes({"name": "Liceu", "feed": {"url": "u", "desfase_doble": True}}, fetcher=lambda u, t: (200, u, json.dumps(data)), today=dt.date(2026, 11, 18))
+        self.assertEqual([n['startDate'] for _, n in nodes], ['2026-11-28T19:00', '2027-04-14T19:30'])

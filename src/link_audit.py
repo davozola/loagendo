@@ -103,6 +103,24 @@ STATE_RX = (
 STATE_NEAR = 150
 
 
+# Solo cancelado: «[NOVA DATA] Jah Khalib» encabeza la página de la fecha nueva, que ya es la de la ficha.
+HEAD_STATE = re.compile(r'^\s*(?:\[\s*)?(cancel\w*|anul\w*|suspes\w*|suspend\w*)\b', re.I)
+
+
+def head_state(page, title):
+    """(estado, cita) si el encabezado del acto (<h1> o <title>) empieza por el aviso: «CANCELADO: La Rauxa» (Upload). Es lo único
+    de la página que cambia la ficha (18-11-2026): el aviso pegado al nombre del acto, no cualquier frase de la página."""
+    heads = [html.unescape(re.sub(r'<[^>]+>', ' ', h)) for h in re.findall(r'<h1[^>]*>(.*?)</h1>', page or '', re.S | re.I)[:2]]
+    heads += [html.unescape(t) for t in re.findall(r'<title[^>]*>(.*?)</title>', page or '', re.S | re.I)[:1]]
+    words = title_words(title)
+    for h in heads:
+        h = ' '.join(h.split()); m = HEAD_STATE.match(h)
+        if not m or not words or not title_found(title, fold(h)): continue
+        w = fold(m.group(1))
+        return 'cancelado', h[:160]
+    return None
+
+
 def page_state(page, title):
     """(estado, cita) si la página del acto dice cancelado, aplazado o agotado cerca del nombre del acto; si no, None."""
     text = page_text(page); words = title_words(title)
@@ -117,6 +135,9 @@ def page_state(page, title):
 
 
 TIME_RX = re.compile(r'(?<![\d.,:/])([01]?\d|2[0-3])(?::([0-5]\d)|[.]([0-5]\d)\s?h\b|\s?h(?:\s?([0-5]\d))?\b)(?![\d.,:/])(\s?[ap]\.?\s?m\.?\b)?', re.I)
+# «de 17 a 19 h», «de 10.30 a 13 h», «17–19 h»: franja horaria; la hora del acto es la de inicio (22-11-2026, Museu Picasso:
+# se tomaba «19 h» y la ficha de las 17:00 salía como hora que no cuadra).
+TIME_RANGE_RX = re.compile(r'(?<![\d.,:/])(?:(?:de|des de les|desde las)\s+([01]?\d|2[0-3])(?:[.:]([0-5]\d))?\s*(?:h\s*)?(?:a|fins a les|hasta las|al?s)\s+|([01]?\d|2[0-3])(?:[.:]([0-5]\d))?\s*(?:h\s*)?[–-]\s*)(?:les\s+|las\s+)?(?:[01]?\d|2[0-3])(?:[.:][0-5]\d)?\s?h\b', re.I)
 MAX_PAGE_TIMES = 3   # 16-11-2026: con más, son horarios de apertura o de otros actos (Casa Vicens, Casa SEAT)
 
 
@@ -124,6 +145,7 @@ def page_times(page):
     """Horas que da la página del acto («19:30», «20.00 h», «21 h»), si son pocas (una página con muchas es un listado)."""
     page = re.sub(r'<(script|style|noscript|svg|template)\b.*?</\1>', ' ', page or '', flags=re.S | re.I)
     text = html.unescape(re.sub(r'<[^>]+>', ' ', page))
+    text = TIME_RANGE_RX.sub(lambda m: ' %02d:%s ' % (int(m.group(1) or m.group(3)), m.group(2) or m.group(4) or '00'), text)
     out = []
     for h, m1, m2, m3, ampm in TIME_RX.findall(text):
         if not m1 and not ampm and not 8 <= int(h) <= 23: continue   # «1 h 30», «2 h»: duraciones, no horas
@@ -141,10 +163,11 @@ def page_times(page):
 # precio y su página sí). Solo importes en euros junto a palabras de entrada o precio, sin mesas ni VIP, y pocos (1-4).
 PRICE_RX = re.compile(r'(?:€\s?(\d{1,3}(?:[.,]\d{1,2})?)(?![\d.,]*\d)|(?<![\d.,])(\d{1,3}(?:[.,]\d{1,2})?)\s?(?:€|eur\b|euros?\b))', re.I)
 PRICE_WORDS = re.compile(r'\b(?:preu|preus|precio|precios|price|prices|entrada|entrades|entradas|tickets?|anticipada|anticipades|taquilla|general|redu[iï]da|reducida|des de|desde|from|venda|venta)\b', re.I)
-PRICE_SKIP = re.compile(r'\b(?:vip|mesa|mesas|taula|lounge|botella|ampolla|bottle|consumici[oó]n?|consumici[oó]|parking|aparcament|guardarropa|guarda-roba|gastos de env[ií]o|socis?|socios?|abonament|abono|quota|cuota|matr[ií]cula)\b', re.I)
+PRICE_SKIP = re.compile(r'\b(?:vip|mesa|mesas|taula|lounge|botella|ampolla|bottle|consumici[oó]n?|consumici[oó]|save|ahorra|estalvia|descompte|descuento|discount|mensualitats?|mensualidad(?:es)?|parking|aparcament|guardarropa|guarda-roba|gastos de env[ií]o|socis?|socios?|abonament|abono|quota|cuota|matr[ií]cula)\b', re.I)
 
 
-PRICE_RULE_SINCE = '2026-11-16T09:30:00+00:00'
+PRICE_RULE_SINCE = '2026-11-17T09:30:00+00:00'
+RECHECK_SINCE = '2026-11-22T09:00:00+00:00'   # lo mirado antes se vuelve a leer en cuanto toque (aviso del encabezado, 18-11-2026; franjas «de 17 a 19 h», 22-11-2026)
 STATE_RULE_SINCE = '2026-11-16T09:30:00+00:00'   # estados leídos con la regla anterior (demasiado amplia): no se usan   # precios leídos antes, con la regla anterior: no se usan y se vuelven a leer
 PRICE_FEE = re.compile(r'^\s*(?:de\s+)?(?:comisi|gastos|despeses|fee|cargo|service|gesti|distribuci)', re.I)
 PRICE_FREE = re.compile(r'\b(?:preu|precio|price|entrada|entrades|entradas)\s*:?\s*(?:gratu|gratis|free\b|lliure|libre)', re.I)
@@ -155,6 +178,8 @@ def page_price(page):
     """«12 €» o «10 – 15 €» si la página del acto da precio de entrada de forma clara; si no, ''."""
     page = re.sub(r'<(script|style|noscript|svg|template|nav|footer|header)\b.*?</\1>', ' ', page or '', flags=re.S | re.I)
     text = ' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', page)).split())
+    # «11’50€» (Tantarantana): el apóstrofo hace de coma decimal (17-11-2026: salía «24 – 50 €» en vez de «11,50 – 24 €»).
+    text = re.sub(r"(?<=\d)['’](?=\d{2}\b)", ',', text)
     # La propia página dice que el acto es gratuito (16-11-2026: el MHC daba «Preu: Gratuït» y abajo las tarifas del museo).
     if PRICE_FREE.search(text): return ''
     amounts = set()
@@ -202,7 +227,7 @@ def candidates(conn, today, now, limit):
                         (since, *LABELS, today)).fetchall()
     due = []
     for url, source, rid, label, title, start, end, last, checked, price in rows:
-        if checked and price and checked < PRICE_RULE_SINCE: checked = None   # se vuelve a leer con las reglas de precio y estado nuevas
+        if checked and price and checked < RECHECK_SINCE: checked = None   # se vuelve a leer con las reglas de precio y estado nuevas
         if checked:
             try: age = (now - dt.datetime.fromisoformat(checked)).days
             except ValueError: age = 99
@@ -251,7 +276,8 @@ def run(conn, job=None, fetcher=None, today=None, now=None):
         elif status != 200: v, why = f'http_{status}', ''
         else: v, why = verdict(body, title, start, end)
         one_day = v == 'ok' and start and start == end
-        st = page_state(body, title) if one_day else None
+        st = (head_state(body, title) or page_state(body, title)) if one_day else None
+        if st and head_state(body, title): st = (st[0], 'encabezado: ' + st[1])
         times = ','.join(page_times(body)) if one_day else ''
         price = page_price(body) if v == 'ok' else ''
         with guard: results.append((url, source, rid, label, v, why, st, times, price))

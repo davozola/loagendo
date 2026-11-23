@@ -116,8 +116,10 @@ def anchors(conn, today):
     # 16-11-2026 (revisión del día 1): de 26 «aplazado/cancelado» leídos en páginas, la mayoría eran avisos de otro acto de la
     # misma página o letra pequeña («las entradas siguen siendo válidas para esta nueva fecha»). Retirar un acto por eso es
     # peor que no avisar: se anotan (link_audit) y el parte los cuenta, pero no cambian ninguna ficha.
-    for source, rid, state, quote, url in ([] if not PAGE_STATES_HIDE else page_states(conn, today)):
+    for source, rid, state, quote, url in page_states(conn, today):
         if state not in ('aplazado', 'cancelado') or (source, rid) in seen: continue
+        # Solo el aviso del encabezado del acto («CANCELADO: La Rauxa», 18-11-2026); el resto del texto de la página, no.
+        if not PAGE_STATES_HIDE and not str(quote or '').startswith('encabezado: '): continue
         row = conn.execute('SELECT title,substr(start_date,1,10),substr(end_date,1,10) FROM source_records WHERE source=? AND id=?', (source, rid)).fetchone()
         if not row: continue
         venues = {_fold(v) for (v,) in conn.execute('SELECT venue FROM source_venues WHERE source=? AND id=?', (source, rid)) if v}
@@ -219,7 +221,10 @@ def sold_anchors(conn, today):
     # La página del acto lo dice (src/link_audit.py, 15-11-2026): «sold out», «entrades exhaurides» junto al nombre del acto.
     from src.link_audit import page_states
     seen = {(a[0], a[1]) for a in out}
-    for source, rid, state, quote, url in page_states(conn, today):
+    # 17-11-2026 (revisión del día 2): tampoco el «agotado» leído en la página. El Jamboree lleva «sold out» en la plantilla de
+    # todas sus fichas y las biografías dicen «con entradas agotadas en toda la gira»: de 134, la mayoría falsos. Se anota y no
+    # se publica (PAGE_STATES_HIDE también gobierna esto).
+    for source, rid, state, quote, url in ([] if not PAGE_STATES_HIDE else page_states(conn, today)):
         if state != 'agotado' or (source, rid) in seen: continue
         row = conn.execute('SELECT title,substr(start_date,1,10),substr(end_date,1,10) FROM source_records WHERE source=? AND id=?', (source, rid)).fetchone()
         if not row: continue

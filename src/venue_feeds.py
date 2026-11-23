@@ -665,6 +665,10 @@ def liceu_json_nodes(venue, fetcher=fetch, timeout=25, today=None):
         for ses in prod.get("sessions") or []:
             try: when = dt.datetime.fromtimestamp(int(ses.get("date")), tz)
             except (TypeError, ValueError, OSError): continue
+            # 18-11-2026 (auditoría de exactitud): las horas Unix del Liceu llevan restada dos veces la diferencia con UTC. Sus
+            # páginas dicen 19:00 donde el JSON da 17:00 UTC (18:00 en Barcelona) en invierno, y 19:30 donde da 15:30 UTC en
+            # primavera: 26 de 26 funciones comprobadas. Con «desfase_doble» se suma una vez más la diferencia de ese día.
+            if feed.get("desfase_doble"): when = (when + when.utcoffset()).replace(tzinfo=tz)
             if when.date().isoformat() < today: continue
             days.setdefault(when.date().isoformat(), {"times": set(), "sale": ""})
             days[when.date().isoformat()]["times"].add(when.strftime("%H:%M"))
@@ -784,6 +788,14 @@ def festival_schedule_nodes(venue, fetcher=fetch, timeout=25, today=None):
     return nodes, 1
 
 
+def _overnight(start, end):
+    """«2026-11-23 23:59:00» a «2026-11-24 06:00:00»: empieza de noche y acaba de madrugada del día siguiente."""
+    try:
+        a, b = dt.datetime.fromisoformat(start[:19].replace(" ", "T")), dt.datetime.fromisoformat(end[:19].replace(" ", "T"))
+    except ValueError: return False
+    return (b.date() - a.date()).days == 1 and a.hour >= 17 and b.hour <= 9 and b > a
+
+
 def tribe_rest_nodes(venue, fetcher=fetch, timeout=25, today=None):
     """Webs WordPress con The Events Calendar (21-10-2026): su API pública
     ``/wp-json/tribe/events/v1/events`` da cada acto con fechas, sala, dirección, coordenadas, precio,
@@ -808,8 +820,10 @@ def tribe_rest_nodes(venue, fetcher=fetch, timeout=25, today=None):
             place = strip(v.get("venue")) or feed.get("lugar") or venue["name"]
             address = {"@type": "PostalAddress", "streetAddress": strip(v.get("address")), "postalCode": strip(v.get("zip")), "addressLocality": strip(v.get("city")) or "Barcelona"}
             node = {"@type": "Event", "name": strip(e.get("title")), "url": str(e.get("url") or ""),
-                    # Varios días (exposiciones): sin hora; la de la API suele ser la de alta de la ficha («13:57»).
-                    "startDate": start[:10] if (e.get("all_day") or start[:10] != end) else start[:16].replace(" ", "T"), "endDate": end,
+                    # Varios días (exposiciones): sin hora; la de la API suele ser la de alta de la ficha («13:57»). Una sesión de
+                    # noche que acaba de madrugada al día siguiente (Moog, 23:59 a 06:00; 22-11-2026) es un solo día con su hora.
+                    "startDate": start[:10] if (e.get("all_day") or (start[:10] != end and not _overnight(start, str(e.get("end_date") or "")))) else start[:16].replace(" ", "T"),
+                    "endDate": start[:10] if _overnight(start, str(e.get("end_date") or "")) else end,
                     "description": strip(e.get("excerpt") or e.get("description"))[:900],
                     "keywords": [strip(c.get("name")) for c in e.get("categories") or [] if isinstance(c, dict)],
                     "location": {"@type": "Place", "name": place, "address": address}}

@@ -11,7 +11,7 @@ ACT = 'https://caixaforum.org/es/barcelona/p/rascacielos-retos-de-altura-barcelo
 
 class BloqueHorarios(unittest.TestCase):
     def test_lee_el_bloque(self):
-        text = ai_agenda.page_schedule(PAGE)
+        text = ai_agenda.page_schedule(PAGE, '2026-09-19', '2026-12-13')
         self.assertEqual(text, 'Sábados: de 11 a 14 h y de 17 a 20 h · Domingos y festivos: de 11 a 14 h')
         self.assertEqual(schedule_by_day(weekly_rows(text), '2026-11-16', '2026-11-22'), {'2026-11-21': '11:00–14:00 · 17:00–20:00', '2026-11-22': '11:00–14:00'})
 
@@ -43,3 +43,12 @@ class SigueLaPaginaDelActo(unittest.TestCase):
         agenda = {'slug': 'caixaforum', 'name': 'CaixaForum Barcelona', 'reglas': 'tarjetas', 'urls': [LIST], 'horario_ficha': 5}
         res = ai_agenda.read_agenda(agenda, dt.date(2026, 11, 16), None, fetcher=lambda u, t: (200, u, pages[u]), force=True)
         self.assertEqual(res['rules_nodes'][0][0]['x_schedule'], 'Sábados: de 11 a 14 h y de 17 a 20 h · Domingos y festivos: de 11 a 14 h')
+
+
+class HorarioQueNoCuadra(unittest.TestCase):
+    def test_dias_de_la_semana(self):
+        self.assertFalse(ai_agenda.schedule_checks("Del 13 d’octubre al 21 de desembre, els dilluns i els dimecres, a les 18 h", '2026-10-13', '2026-12-21'))
+        self.assertTrue(ai_agenda.schedule_checks('Sábados: de 11 a 14 h y de 17 a 20 h · Domingos y festivos: de 11 a 14 h', '2026-09-19', '2026-12-13'))
+
+    def test_sin_hora_no(self):
+        self.assertFalse(ai_agenda.schedule_checks("Del 22 d’octubre al 21 de desembre, dissabtes, a les 16 h (cast.), i diumenges i festius, a les 16 h (cat.)", '2026-10-22', '2026-12-21'))
