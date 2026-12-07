@@ -33,7 +33,7 @@ OFFERS = "https://offer.xceed.me/v1/events/{id}/admissions"
 EVENT_PAGE = "https://xceed.me/es/barcelona/event/{slug}/{legacy}"
 MADRID = ZoneInfo("Europe/Madrid")
 PAGE = 100
-HORIZON_DAYS = 180
+HORIZON_DAYS = 365   # un año (7-12-2026; antes 180)
 PAUSE_SECONDS = 0.5
 USER_AGENT = "Ontoca/1.4 (+https://ontoca.com; hola@ontoca.com) agenda cultural de Barcelona"
 

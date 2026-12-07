@@ -153,12 +153,12 @@ class WindowTests(unittest.TestCase):
     def tearDown(self):
         self.conn.close(); self.temp.cleanup(); catalog.invalidate_cache()
 
-    def test_window_orders_dated_acts_first_and_caps_at_six_months(self):
+    def test_window_orders_dated_acts_first_and_caps_at_one_year(self):
         out = catalog.query_events(self.conn, date_from='2026-10-12', date_to='2026-12-31', public=True)
         self.assertEqual([e['id'] for e in out['items']], ['d', 'b', 'a', 'c'])  # cycle session on the 14th, then the 15th and 20 Nov, exhibition last
         self.assertEqual((out['items'][0]['occurrence_date'], out['items'][0]['time']), ('2026-10-14', '20:00'))
         self.assertNotIn('e', [e['id'] for e in out['items']])
-        with self.assertRaises(ValueError): catalog.query_events(self.conn, date_from='2026-10-12', date_to='2027-10-12')
+        with self.assertRaises(ValueError): catalog.query_events(self.conn, date_from='2026-10-12', date_to='2027-10-13')
         with self.assertRaises(ValueError): catalog.query_events(self.conn, day='2026-10-12', date_from='2026-10-12')
         searched = catalog.query_events(self.conn, query='concert', date_from='2026-10-12', public=True)
         self.assertEqual([e['id'] for e in searched['items']], ['b', 'a'])

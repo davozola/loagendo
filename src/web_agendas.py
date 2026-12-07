@@ -43,7 +43,7 @@ SOURCES = {
     # con crédito a GRAF y al espacio. La ciudad se comprueba en la ficha: solo Barcelona.
     # 30-10-2026: el feed completo (todo desde 2015, ~3,7 MB) tarda más de lo que aguanta su servidor y da HTTP 500;
     # se pide solo lo que empieza entre hace 12 meses y dentro de 7 (Event Organiser, ~1,2 MB en ~6 s), que cubre
-    # el horizonte de parse_graf (183 días) y las exposiciones largas. Lo de antes que ya teníamos no se borra.
+    # el horizonte de parse_graf (365 días) y las exposiciones largas. Lo de antes que ya teníamos no se borra.
     'web_graf': {'url': 'https://graf.cat/feed/eo-events/?event_start_after=-12%20months&event_start_before=%2B7%20months', 'venue': 'GRAF', 'address': 'Catalunya', 'max_bytes': 16_000_000, 'timeout': 120, 'retries': 1},
 }
 
@@ -308,7 +308,7 @@ def _ics_moment(params, value):
     return moment.date(), moment.strftime('%H:%M')
 
 
-def parse_graf(page, today=None, horizon_days=183):
+def parse_graf(page, today=None, horizon_days=365):
     """Feed iCal de GRAF (Event Organiser: https://graf.cat/feed/eo-events/). Una ficha por
     sesión (las RDATE son sesiones adicionales); exposiciones y periodos, una ficha con su rango.
     Solo lo vigente: termina desde ayer y empieza en los próximos ``horizon_days`` días."""

@@ -36,7 +36,7 @@ SOURCE = "venue_" + SLUG
 ENDPOINT = "https://app.ticketmaster.com/discovery/v2/events.json"
 PAGE_SIZE = 200          # máximo que admite la API
 DEEP_PAGING_LIMIT = 1000  # size * page < 1000
-HORIZON_DAYS = 180
+HORIZON_DAYS = 365   # un año (7-12-2026; antes 180)
 PAUSE_SECONDS = 0.6       # ~2 peticiones por segundo, el límite más bajo publicado
 MAX_CALLS_PER_RUN = 400   # muy por debajo de las 5.000 diarias
 SLOT_THRESHOLD = 10       # más pases que esto con el mismo nombre y recinto = producto por franjas

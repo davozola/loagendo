@@ -477,7 +477,7 @@ def record_from_jsonld(venue, node, page_url):
             "alerts": alerts, "evidence_level": "venue_structured_data_unverified", "time_evidence_field": "schema.org/startDate"}
 
 
-FEED_HORIZON_DAYS = 180
+FEED_HORIZON_DAYS = 365   # un año (7-12-2026; antes 180)
 
 
 class _MetaParser(HTMLParser):

@@ -416,7 +416,7 @@ def venue_pages(today, catalog_items, details_dir=None):
                      **({'address': {'@type': 'PostalAddress', 'streetAddress': info['address'], 'addressLocality': 'Barcelona', 'addressCountry': 'ES'}} if info.get('address') else {}),
                      **({'geo': {'@type': 'GeoCoordinates', 'latitude': info['geo'][0], 'longitude': info['geo'][1]}} if info.get('geo') else {}),
                      **({'url': web} if web else {})}
-            out.append({'path': local, 'base': path, 'lang': lang, 'landing': {'q': name, 'range': '183', 'path': local}, 'days': [],
+            out.append({'path': local, 'base': path, 'lang': lang, 'landing': {'q': name, 'range': '365', 'path': local}, 'days': [],
                         'title': V['title'].format(v=name), 'desc': V['desc'].format(v=name, d=info.get('district') or 'Barcelona', n=len(items)),
                         'h1': V['h1'].format(v=name), 'lead': ' '.join(lead), 'alts': {l: localize(path, l) for l in LANGS}, 'canonical': local,
                         'rows_html': body, 'count': len(items), 'jsonld': place})

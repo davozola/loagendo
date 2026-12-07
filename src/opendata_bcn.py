@@ -47,7 +47,7 @@ RESOURCE_URL = "https://opendata-ajuntament.barcelona.cat/data/dataset/2767159c-
 DETAIL_URL = "https://guia.barcelona.cat/ca/detall/agenda_{id}.html"
 TAXONOMY_PATH = Path(__file__).resolve().parents[1] / "config" / "opendatabcn_taxonomy.json"
 MAX_OCCURRENCES_PER_RECORD = 60
-OCCURRENCE_HORIZON_DAYS = 200
+OCCURRENCE_HORIZON_DAYS = 380   # algo más que el horizonte público de un año (7-12-2026; antes 200)
 USER_AGENT = "Ontoca/1.4 (+https://ontoca.com; hola@ontoca.com) open-data connector (CC BY 4.0 dataset)"
 
 

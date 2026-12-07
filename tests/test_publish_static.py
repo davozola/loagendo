@@ -71,7 +71,7 @@ class StaticExportTests(unittest.TestCase):
         self.assertEqual([c['i'] for c in day['items']], ['1', '2'])  # dated act ranks above the exhibition
         self.assertEqual(day['items'][0]['m'], [{'u': '/img/1.png', 'alt': 'Foto 1', 'cr': 'Ajuntament de Barcelona — Agenda cultural (Open Data BCN)'}])
         self.assertEqual(day['featured'][0]['i'], '1')
-        self.assertTrue((dist / 'data' / 'day' / (TODAY + dt.timedelta(days=183)).isoformat()).with_suffix('.json').exists())
+        self.assertTrue((dist / 'data' / 'day' / (TODAY + dt.timedelta(days=365)).isoformat()).with_suffix('.json').exists())
         shard = json.loads((dist / 'data' / 'detail' / (shard_of('opendatabcn_agenda:1') + '.json')).read_text(encoding='utf-8'))
         detail = shard['opendatabcn_agenda:1']
         self.assertEqual(detail['description'], 'Un concert.\nSegon paràgraf.')

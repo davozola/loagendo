@@ -2441,7 +2441,7 @@ def event_hours(value):
     return [int(hour) for hour in re.findall(r'\b([01]\d|2[0-3]):[0-5]\d\b', str(value or ''))]
 
 
-MAX_RANGE_DAYS=183  # six months: the public horizon
+MAX_RANGE_DAYS=365  # one year: the public horizon (7-12-2026, David; antes 183)
 STARTED_GRACE_DAYS=7  # a course that began within a week is still listed as joinable
 
 
