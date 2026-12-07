@@ -360,6 +360,10 @@ def run(conn, job=None, today=None, fetcher=None, robots=None, key=None, ai=None
             # Si la plataforma no se pudo conectar sola (15-11-2026, El Meu Primer Festival: «Codetickets» detectado, pero el
             # programa está en la web del festival), su programa se lee igualmente con la IA comprobada.
             agenda = auto_agenda(cand, res, fallback=True)
+            # 25-11-2026 (34a Mostra de Films de Dones «Vol. II»): un festival con otro nombre cuya web ya se lee (aquí, por su JSON-LD
+            # como «MIFDB») no se lee otra vez con IA: saldrían las mismas sesiones dos veces.
+            if agenda and _host(agenda['urls'][0]) in read_hosts(auto_path, job.get('agendas_path')):
+                res['detail'] = ('Su web ya se lee con otro nombre de festival · ' + res['detail']).rstrip(' ·'); agenda = None
             if agenda: new_agendas.append(agenda); res['detail'] = (('Programa a leer por reglas · ' if res.get('fichas') else 'Programa a leer con IA · ') + res['detail']).rstrip(' ·')
         with conn:
             conn.execute("""INSERT INTO festival_programs(slug,name,record,start,end,web,web_how,web_ok,program_url,reading,platform,detail,checked_at)
@@ -452,6 +456,24 @@ def save_auto_agendas(entries, path=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return len(data['agendas'])
+
+
+def _host(url):
+    from urllib.parse import urlsplit
+    h = urlsplit(str(url or '')).netloc.lower()
+    return h[4:] if h.startswith('www.') else h
+
+
+def read_hosts(auto_path=None, agendas_path=None):
+    """Webs (dominio) cuyos programas de festival ya se leen: conectores puestos solos y agendas activas."""
+    from src.venue_feeds import AUTO_FESTIVALS_PATH
+    out = set()
+    try: out |= {_host((v.get('feed') or {}).get('url') or v.get('url')) for v in json.loads(Path(auto_path or AUTO_FESTIVALS_PATH).read_text(encoding='utf-8')).get('venues', []) if v.get('enabled')}
+    except (OSError, ValueError): pass
+    for p in (Path(agendas_path or AUTO_AGENDAS_PATH), ROOT / 'config' / 'agendas_ia.json'):
+        try: out |= {_host(u) for a in json.loads(p.read_text(encoding='utf-8')).get('agendas', []) if a.get('activa') and a.get('festival') for u in a.get('urls') or []}
+        except (OSError, ValueError): pass
+    return out - {''}
 
 
 def auto_agenda_slugs(path=None):

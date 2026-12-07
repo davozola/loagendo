@@ -111,9 +111,11 @@
         "name": "World Press Photo 2026 Mostra Internacional de Fotoperiodisme"
       },
       "hasta": "2026-12-13",
-      "activa": true,
+      "activa": false,
       "auto": true,
-      "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-11-02)"
+      "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-11-02)",
+      "retirar_fichas": "el buscador de festivales tomó el calendario general del CCCB (cccb.org/ca/calendari) por el programa de la World Press Photo: sus fichas eran actos del CCCB marcados como actividades del festival y ya llegan por la agenda del CCCB (web_cccb)",
+      "nota_desactivada": "2-12-2026: desactivada. La exposición World Press Photo sigue llegando como ficha propia del CCCB; las charlas y proyecciones del CCCB, por su agenda."
     },
     {
       "slug": "fest_cultura_raval",
@@ -294,6 +296,83 @@
       "activa": true,
       "auto": true,
       "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-11-21)"
+    },
+    {
+      "slug": "fest_dones_films_vol",
+      "name": "34a Mostra Internacional de Films de Dones de Barcelona - Vol. II",
+      "address": "",
+      "type": "culture",
+      "urls": [
+        "https://www.mostrafilmsdones.cat"
+      ],
+      "otros_lugares": true,
+      "seguir_actos": 40,
+      "festival": {
+        "slug": "auto-dones-films-vol",
+        "name": "34a Mostra Internacional de Films de Dones de Barcelona - Vol. II"
+      },
+      "hasta": "2026-12-10",
+      "activa": false,
+      "auto": true,
+      "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-11-25)",
+      "nota_desactivada": "25-11-2026: es la misma Mostra de Films de Dones que ya se lee por su JSON-LD (data/festivales_auto.json, «MIFDB», mostrafilmsdones.cat); leída otra vez con IA saldrían las sesiones dos veces. Su web daba HTTP 522."
+    },
+    {
+      "slug": "fest_llum_bcn",
+      "name": "Llum BCN",
+      "address": "",
+      "type": "culture",
+      "urls": [
+        "https://www.auditori.cat/es/evento/"
+      ],
+      "otros_lugares": true,
+      "seguir_actos": 40,
+      "festival": {
+        "slug": "llum-bcn",
+        "name": "Llum BCN"
+      },
+      "hasta": "2027-02-06",
+      "activa": true,
+      "auto": true,
+      "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-12-02)"
+    },
+    {
+      "slug": "fest_circles_film_lesbic",
+      "name": "1r Festival de Cinema Lèsbic de Barcelona Circles Film",
+      "address": "",
+      "type": "culture",
+      "urls": [
+        "https://circlesfilmfestival.com/cat_program"
+      ],
+      "otros_lugares": true,
+      "seguir_actos": 40,
+      "festival": {
+        "slug": "auto-circles-film-lesbic",
+        "name": "1r Festival de Cinema Lèsbic de Barcelona Circles Film"
+      },
+      "hasta": "2026-12-05",
+      "activa": true,
+      "auto": true,
+      "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-12-03)"
+    },
+    {
+      "slug": "fest_panettone",
+      "name": "Festival Panettone Fest",
+      "address": "",
+      "type": "culture",
+      "urls": [
+        "https://www.estacioespaigastronomic.com/programacion/"
+      ],
+      "otros_lugares": true,
+      "seguir_actos": 40,
+      "festival": {
+        "slug": "auto-panettone",
+        "name": "Festival Panettone Fest"
+      },
+      "hasta": "2026-12-08",
+      "activa": true,
+      "auto": true,
+      "nota": "Programa oficial leído con IA comprobada, puesto solo por el buscador de programas (2026-12-04)"
     }
   ]
 }

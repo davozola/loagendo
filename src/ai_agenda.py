@@ -375,6 +375,10 @@ def _same_place(a, b):
     return bool(a and b) and (a in b or b in a)
 
 
+# «de 10 a 20 h», «de 17.30 a 19 h», «de les 10 a les 14 h»: franja; vale su hora de inicio (ver _glued en verify).
+FRANJA_RX = re.compile(r"\b(?:de|des de)\s+(?:les\s+|las\s+)?([01]?\d|2[0-3])(?:[:.]([0-5]\d))?\s*(?:h\s*)?(?:a|fins a)\s+(?:les\s+|las\s+)?(?:[01]?\d|2[0-3]|24)(?:[:.][0-5]\d)?\s*h\b")
+
+
 def verify(item, text, links, today, salas=None, other_places=False, own_name='', whole_page=False, poster_links=False, own_place=None):
     """(acto comprobado o None, motivos de descarte).
 
@@ -439,6 +443,18 @@ def verify(item, text, links, today, salas=None, other_places=False, own_name=''
             for p in near:
                 tail = hay[p + len(vfold(qd)):p + len(vfold(qd)) + 220]
                 m = re.search(r"\b(?:a les|a las|at|a la)\s+([01]?\d|2[0-3])(?:[:.]([0-5]\d))?\s*h\b", tail)
+                if not m: continue
+                between = MONTH_RX.sub(' ', tail[:m.start()])
+                if len(re.sub(r"\b(?:de|del|d|i|y|and|of)\b|[\d\W_]+", '', between)) <= 3:
+                    return f"{int(m.group(1)):02d}:{m.group(2) or '00'}", (qd + tail[:m.end()]).strip()
+            # Franja horaria al final de la lista de fechas (7-12-2026, Disseny Market: «11, 12 i 13 de desembre, de 10 a 20 h»):
+            # la hora del acto es la de inicio, como en la auditoría de enlaces (22-11-2026, Museu Picasso). Mismas condiciones:
+            # entre la fecha y la franja solo hay más fechas. O la franja dentro de la propia cita de fecha (una sola).
+            inside = list(FRANJA_RX.finditer(vfold(qd)))
+            if len(inside) == 1: return f"{int(inside[0].group(1)):02d}:{inside[0].group(2) or '00'}", qd
+            for p in near:
+                tail = hay[p + len(vfold(qd)):p + len(vfold(qd)) + 220]
+                m = FRANJA_RX.search(tail)
                 if not m: continue
                 between = MONTH_RX.sub(' ', tail[:m.start()])
                 if len(re.sub(r"\b(?:de|del|d|i|y|and|of)\b|[\d\W_]+", '', between)) <= 3:
@@ -808,6 +824,9 @@ def read_agenda(agenda, today, key, fetcher=None, requester=None, timeout=30, co
     fetcher = fetcher or fetch
     result = {'pages': [], 'accepted': [], 'rejected': [], 'unchanged': True, 'text_chars': 0}
     fetched = []
+    # 25-11-2026 (Antic Teatre): la huella de la página lleva el lector con reglas. Cambiar de lector (de IA a «cartelera_dias_semana»)
+    # no cambiaba el texto de la página y la lectura nueva no llegaba a hacerse («página sin cambios»).
+    reader_mark = f"reglas={agenda['reglas']}\0" if agenda.get('reglas') else ''
     # «seguir»: noticias o fichas enlazadas desde la página (el Zoo anuncia su Festa del Cor como noticia):
     # se leen también las primeras «max» cuyo enlace cumple «patron».
     follow = agenda.get('seguir') or {}
@@ -821,11 +840,17 @@ def read_agenda(agenda, today, key, fetcher=None, requester=None, timeout=30, co
         body = unwrap_html(body)
         if status != 200: result['pages'].append({'url': url, 'error': f'HTTP {status}'}); continue
         text, links = clean(body, final_url or url)
-        text = text[:MAX_CHARS]; digest = hashlib.sha256((f'{PROMPT_VERSION}\0' + ('horario_ficha2\0' if agenda.get('horario_ficha') else '') + text).encode()).hexdigest()[:20]
+        text = text[:MAX_CHARS]; digest = hashlib.sha256((f'{PROMPT_VERSION}\0' + ('horario_ficha2\0' if agenda.get('horario_ficha') else '') + reader_mark + text).encode()).hexdigest()[:20]
         # Página de datos (JSON) leída con reglas: la huella es la del cuerpo entero, no la de sus primeros 70.000 caracteres.
         if agenda.get('reglas') in RAW_RULES and (body or '').lstrip()[:1] in ('[', '{') or agenda.get('reglas') in RAW_RULES and re.match(r"\s*[\w$.]+\s*\(", body or ''):
             digest = hashlib.sha256(f'{PROMPT_VERSION}\0{body}'.encode()).hexdigest()[:20]; page_json = True
         else: page_json = False
+        # Lector con reglas: la huella es la de lo que saca de la página (25-11-2026). La Puntual lleva su calendario en un script que
+        # no está en el texto limpio; con la huella del texto, una función nueva no se habría leído.
+        if not page_json and agenda.get('reglas') in RULE_READERS:
+            try: got = RULE_READERS[agenda['reglas']](body, agenda, today, final_url or url)
+            except Exception: got = None
+            if got: digest = hashlib.sha256((f'{PROMPT_VERSION}\0' + reader_mark + json.dumps(got, ensure_ascii=False, sort_keys=True, default=str)).encode()).hexdigest()[:20]
         result['text_chars'] += len(text)
         page = {'url': url, 'hash': digest, 'chars': len(text), 'muestra': ' '.join(text.split())[:160]}
         if page_json: page['json'] = True
@@ -1527,7 +1552,105 @@ def events_theme_nodes(body, agenda, today, page_url):
     return [n for _, n in merge_same_day(out)]
 
 
-RULE_READERS = {'calendario_json': calendar_nodes, 'agenda_nuxt': nuxt_agenda_nodes, 'tarjetas': card_nodes, 'calendario_simcal': simcal_nodes, 'tribe_rest': tribe_nodes, 'calendario_funciones': events_theme_nodes}
+# Cartelera en lista con el día de la semana y el número del día, sin mes ni año (24-11-2026, Antic Teatre: su página de
+# programación pone todas las funciones del año, «Dj. 26 · 20:00 · DVOYE», y la IA, con el texto cortado, dejó de dar horas).
+_DOW = {'dl': 0, 'dm': 1, 'dt': 1, 'dx': 2, 'dc': 2, 'dj': 3, 'dv': 4, 'ds': 5, 'dg': 6}
+_DIES_ITEM = re.compile(r'entry-day-week">\s*([A-Za-z]{2})\.?\s*</span>\s*<span class="entry-day-num">\s*(\d{1,2})\s*</span>(.*?)</article>', re.S)
+
+
+def _dies_dates(items, today):
+    """Fechas de una lista de (día de la semana, día del mes) en orden, sin mes: se prueba cada mes de inicio de los últimos
+    14 y se avanza de mes cuando el día baja o el día de la semana no cuadra (meses sin funciones). Vale el inicio más
+    reciente con el que cuadran todos; si ninguno cuadra, nada (no se adivina)."""
+    def run(y, m):
+        out, prev = [], 0
+        for wd, d in items:
+            if d < prev: m += 1
+            for _ in range(4):
+                y2, m2 = y + (m - 1) // 12, (m - 1) % 12 + 1
+                try: day = dt.date(y2, m2, d)
+                except ValueError: day = None
+                if day and day.weekday() == wd: break
+                m += 1
+            else: return None
+            out.append(day); prev = d
+        return out
+    for back in range(0, 15):
+        y, m = today.year, today.month - back
+        while m < 1: m += 12; y -= 1
+        got = run(y, m)
+        if got and got[0] <= today + dt.timedelta(days=31): return got
+    return None
+
+
+def dies_nodes(body, agenda, today, page_url):
+    from src.venue_feeds import merge_same_day
+    found = [(m.group(1).lower(), int(m.group(2)), m.group(3)) for m in _DIES_ITEM.finditer(body or '')]
+    found = [f for f in found if f[0] in _DOW]
+    if not found: return []
+    day0 = today if isinstance(today, dt.date) else dt.date.fromisoformat(str(today)[:10])
+    dates = _dies_dates([(_DOW[w], d) for w, d, _ in found], day0)
+    if not dates: return []
+    place = {'@type': 'Place', 'name': agenda['name'], 'address': {'@type': 'PostalAddress', 'streetAddress': agenda.get('address') or '', 'addressLocality': 'Barcelona'}}
+    out = []
+    for (w, d, rest), day in zip(found, dates):
+        if day < day0: continue
+        url = re.search(r'class="entry-link"[^>]*href="([^"]+)"|href="([^"]+)"[^>]*class="entry-link"', rest)
+        title = re.search(r'<h3 class="entry-title"><span>(.*?)</span>', rest, re.S)
+        if not url or not title: continue
+        name = html.unescape(re.sub(r'<[^>]+>', ' ', title.group(1))).strip()
+        hour = re.search(r'entry-time">\s*([01]?\d|2[0-3])[:.]([0-5]\d)', rest)
+        node = {'@type': 'TheaterEvent', 'name': name, 'url': html.unescape(url.group(1) or url.group(2)),
+                'startDate': f"{day.isoformat()}T{int(hour.group(1)):02d}:{hour.group(2)}:00" if hour else day.isoformat(), 'location': place}
+        node['endDate'] = node['startDate']
+        who = re.search(r'entry-author"><span>(.*?)</span>', rest, re.S)
+        if who: node['performer'] = [{'@type': 'PerformingGroup', 'name': html.unescape(re.sub(r'<[^>]+>', ' ', who.group(1))).strip()}]
+        tickets = re.search(r'entry-tickets">\s*<a href="([^"]+)"', rest)
+        if tickets: node['offers'] = {'@type': 'Offer', 'url': html.unescape(tickets.group(1))}
+        out.append(('', node))
+    return [n for _, n in merge_same_day(out)]
+
+
+# Calendario del CCCB (2-12-2026): «desembre 2026» como título de cada mes, cada día con su número y sus actos (enlace, título,
+# rótulo y hora). Antes se leía con IA como «programa de la World Press Photo» y la IA ponía los actos en otros meses.
+_CCCB_TOKEN = re.compile(r'<h2 class="[^"]*text-capitalize[^"]*">\s*([a-zç]+)\s+(20\d\d)\s*</h2>|agenda-card-date-num">\s*(\d{1,2})\s*<|<li class="agenda-card-item[^"]*">(.*?)</li>', re.S | re.I)
+_CA_MONTHS = {'gener': 1, 'febrer': 2, 'març': 3, 'marc': 3, 'abril': 4, 'maig': 5, 'juny': 6, 'juliol': 7, 'agost': 8, 'setembre': 9, 'octubre': 10, 'novembre': 11, 'desembre': 12}
+_MEMBERS_ONLY = re.compile(r'exclusiva per (?:als|a) (?:Amics|socis)', re.I)
+
+
+def cccb_nodes(body, agenda, today, page_url):
+    from src.venue_feeds import merge_same_day
+    day0 = today if isinstance(today, dt.date) else dt.date.fromisoformat(str(today)[:10])
+    place = {'@type': 'Place', 'name': agenda['name'], 'address': {'@type': 'PostalAddress', 'streetAddress': agenda.get('address') or '', 'addressLocality': 'Barcelona'}}
+    year = month = day = None; out = []
+    for m in _CCCB_TOKEN.finditer(body or ''):
+        if m.group(1):
+            month, year, day = _CA_MONTHS.get(m.group(1).lower()), int(m.group(2)), None; continue
+        if m.group(3):
+            day = int(m.group(3)); continue
+        item = m.group(4)
+        if not (year and month and day) or _MEMBERS_ONLY.search(item): continue
+        try: date = dt.date(year, month, day)
+        except ValueError: continue
+        if date < day0: continue
+        url = re.search(r'<a href="([^"]+)"', item); title = re.search(r'agenda-card-title">(.*?)</p>', item, re.S)
+        if not url or not title: continue
+        name = html.unescape(re.sub(r'<[^>]+>', ' ', title.group(1))).strip()
+        name = ' '.join(name.split())
+        hour = re.search(r'agenda-card-date-time">\s*([01]?\d|2[0-3])[:.]([0-5]\d)', item)
+        start = f"{date.isoformat()}T{int(hour.group(1)):02d}:{hour.group(2)}:00" if hour else date.isoformat()
+        node = {'@type': 'Event', 'name': name, 'url': html.unescape(url.group(1)), 'startDate': start, 'endDate': start, 'location': place}
+        text = re.search(r'agenda-card-text[^"]*">(.*?)</div>', item, re.S)
+        if text: node['description'] = ' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', text.group(1))).split())[:300]
+        img = re.search(r'<img [^>]*src="([^"]+)"', item)
+        if img: node['image'] = urljoin(page_url, html.unescape(img.group(1)))
+        kicker = re.search(r'agenda-card-pretitle hu-mobile">(.*?)</p>', item, re.S)
+        if kicker: node['keywords'] = [k for k in (' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', kicker.group(1))).split()),) if k]
+        out.append(('', node))
+    return [n for _, n in merge_same_day(out)]
+
+
+RULE_READERS = {'calendario_json': calendar_nodes, 'agenda_nuxt': nuxt_agenda_nodes, 'tarjetas': card_nodes, 'calendario_simcal': simcal_nodes, 'tribe_rest': tribe_nodes, 'calendario_funciones': events_theme_nodes, 'cartelera_dias_semana': dies_nodes, 'agenda_cccb': cccb_nodes}
 
 
 INCOMPLETE_REREADS = 1   # 6-11-2026: relecturas seguidas por «lectura incompleta»; ver needs_reread
@@ -1610,6 +1733,11 @@ def sync_agenda(conn, agenda, key, today=None, fetcher=None, requester=None, tim
                 # o si la comprobación tiraba los actos.
                 why = '; '.join(f"{str((r.get('item') or {}).get('titulo') or '')[:40]}: {', '.join(r.get('why') or [])[:80]}" for r in res['rejected'][:3])
                 proposed = 'la IA no propuso ningún acto' if not res.get('raw_items') else f"la IA propuso {res['raw_items']} y se descartaron todos ({why})"
+                # Parte de las páginas sin responder (6-12-2026, MNAC: las 4 primeras del listado fallaron y solo respondió la
+                # última, vacía): no es una web rediseñada, es una lectura a medias. Se dice así; nada se retira.
+                if errors:
+                    raise RuntimeError('lectura a medias: %d de %d páginas no respondieron (%s) y las que respondieron no traen actos (tenía %d vigentes); nada se retira · %s'
+                                       % (len(errors), len(res['pages']), errors[0], active, seen_pages))
                 raise RuntimeError('la página ha cambiado y no trae ningún acto (tenía %d vigentes): web caída, rediseñada o sin programación publicada · %s · %s' % (active, proposed, seen_pages))
         model = ai_assist.MODEL
         page_hash = ','.join(sorted({p.get('hash', '') for p in res['pages'] if p.get('hash')}))
@@ -1743,6 +1871,57 @@ def needs_retry(conn, source):
     return streak <= HTTP_RETRIES
 
 
+def withdraw_retired_agendas(conn, day):
+    """Agendas desactivadas con «retirar_fichas» (2-12-2026, World Press Photo: el buscador de festivales leía como su programa
+    el calendario entero del CCCB y publicaba sus actos como actividades del festival): sus fichas vigentes dejan de publicarse,
+    con el motivo de la configuración y anotadas en source_record_retirements. Nada se borra; volver a activar la agenda y
+    restaurarlas con scripts/restaurar_retirados.py las devuelve."""
+    done = {}
+    for a in load_agendas():
+        if a.get('activa') or not a.get('retirar_fichas'): continue
+        source = 'venue_ia_' + a['slug']
+        rows = conn.execute("SELECT id, eligibility FROM source_records WHERE source=? AND eligibility<>'exclude' AND substr(COALESCE(NULLIF(end_date,''),start_date),1,10)>=?", (source, day)).fetchall()
+        if not rows: continue
+        now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
+        reason = 'agenda desactivada: ' + str(a['retirar_fichas'] if isinstance(a['retirar_fichas'], str) else a.get('nota_desactivada') or '')[:300]
+        with conn:
+            for rid, el in rows:
+                conn.execute("UPDATE source_records SET eligibility='exclude' WHERE source=? AND id=?", (source, rid))
+                conn.execute('INSERT INTO source_record_retirements(source,id,run_id,retired_at,previous_eligibility,reason) VALUES(?,?,?,?,?,?)', (source, rid, None, now, el, reason))
+        done[source] = len(rows)
+    if done:
+        from mvp import catalog; catalog.invalidate_cache()
+    return done
+
+
+BLOCKS_PATH = Path(__file__).resolve().parents[1] / 'reports' / 'bloqueos.json'
+
+
+def probe_blocked(agendas, day, fetcher=None, path=None):
+    """{slugs que ya responden} de las agendas en pausa con «vigilar_bloqueo». Una sola petición por agenda y pasada."""
+    from src.venue_feeds import fetch, robots_allows
+    fetcher = fetcher or fetch; path = Path(path or BLOCKS_PATH)
+    try: log = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError): log = {}
+    ok = set()
+    for a in agendas:
+        if not (a.get('activa') and a.get('vigilar_bloqueo') and a.get('pausa_hasta') and day <= a['pausa_hasta'] and a.get('urls')): continue
+        url = a['urls'][0]
+        if fetcher is fetch and not robots_allows(url): status, note = 0, 'robots.txt no lo permite'
+        else:
+            try: status, _, body = fetcher(url, 30); note = 'comprobación de Cloudflare' if status in (403, 503) and 'challenge' in (body or '').lower() else ''
+            except Exception as error: status, note = 0, str(error)[:120]
+        prev = log.get(a['slug']) or {}
+        log[a['slug']] = {'name': a['name'], 'checked': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), 'status': status, 'note': note,
+                          'blocked_since': prev.get('blocked_since') if status != 200 and prev.get('blocked_since') else (None if status == 200 else day),
+                          'pausa_hasta': a['pausa_hasta']}
+        if status == 200: ok.add(a['slug'])
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True); path.write_text(json.dumps(log, ensure_ascii=False, indent=1), encoding='utf-8')
+    except OSError: pass
+    return ok
+
+
 def run(conn, job=None, requester=None, fetcher=None, today=None):
     """Trabajo «agendas-ia»: lee las agendas activas (las demás solo con la muestra)."""
     from src import ai_assist
@@ -1751,12 +1930,19 @@ def run(conn, job=None, requester=None, fetcher=None, today=None):
     # «hasta» (28-10-2026): un festival leído como agenda (In-Edit) deja de leerse cuando acaba; lo publicado se queda.
     # «pausa_hasta» (28-10-2026, Tradicionàrius fuera de servicio): no se lee ni avisa hasta esa fecha; después, sola.
     day = (today or dt.date.today()).isoformat()
-    agendas = [a for a in load_agendas() if a.get('activa') and not a.get('descartada') and not (a.get('hasta') and day > a['hasta']) and not (a.get('pausa_hasta') and day <= a['pausa_hasta'])]
+    all_agendas = load_agendas()
+    # «vigilar_bloqueo» (2-12-2026, Fundació Miró tras Cloudflare): una agenda en pausa por bloqueo se prueba una vez por pasada
+    # (su primera página, con el lector de siempre); si ya responde, se lee aunque la pausa no haya acabado. El resultado queda
+    # en reports/bloqueos.json para el parte diario.
+    unblocked = probe_blocked(all_agendas, day, fetcher) if not (job or {}).get('only_held') else set()
+    agendas = [a for a in all_agendas if a.get('activa') and not a.get('descartada') and not (a.get('hasta') and day > a['hasta'])
+               and (not (a.get('pausa_hasta') and day <= a['pausa_hasta']) or a['slug'] in unblocked)]
     # «only_held» (2-11-2026): relectura a las pocas horas de las agendas cuya última lectura frenó una retirada, para
     # confirmarla o deshacerla sin esperar al día siguiente (trabajo agendas-ia-frenadas).
     if (job or {}).get('only_held'):
         agendas = [a for a in agendas if needs_reread(conn, 'venue_ia_' + a['slug']) or needs_retry(conn, 'venue_ia_' + a['slug'])]
     results = [sync_agenda(conn, a, key, today=today, fetcher=fetcher, requester=requester, timeout=(job or {}).get('timeout_seconds', 30)) for a in agendas]
+    withdrawn = withdraw_retired_agendas(conn, day)
     if any(r.get('rows_mutated') for r in results):
         from mvp import catalog; catalog.invalidate_cache()
     # Una agenda caída no tumba el trabajo: «partial» si fallan algunas, «failed» solo si fallan todas (26-10-2026).
@@ -1766,4 +1952,4 @@ def run(conn, job=None, requester=None, fetcher=None, today=None):
     for r in results:
         for k, v in (r.get('usage') or {}).items():
             if isinstance(v, int): usage[k] = usage.get(k, 0) + v
-    return {'status': status, 'agendas': results, 'usage': usage}
+    return {'status': status, 'agendas': results, 'usage': usage, **({'retiradas_por_config': withdrawn} if withdrawn else {})}

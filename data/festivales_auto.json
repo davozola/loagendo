@@ -165,7 +165,7 @@
       "type": "festival",
       "url": "https://www.sala-apolo.com/es/evento/salsa-fest-ll-brunella-torpoco-luisito-carri%C3%B3n-20261208-7718",
       "site": "https://www.sala-apolo.com/es/evento/salsa-fest-ll-brunella-torpoco-luisito-carri%C3%B3n-20261208-7718",
-      "enabled": true,
+      "enabled": false,
       "auto": true,
       "feed": {
         "festival": {
@@ -176,7 +176,8 @@
         "hasta": "2026-12-08",
         "url": "https://www.sala-apolo.com/es/evento/salsa-fest-ll-brunella-torpoco-luisito-carri%C3%B3n-20261208-7718"
       },
-      "note": "Conectado solo por el buscador de programas (2026-11-14): JSON-LD"
+      "note": "Conectado solo por el buscador de programas (2026-11-14): JSON-LD",
+      "nota_desactivado": "5-12-2026: la página del concierto en la web de Sala Apolo ya da 404 (cambió de dirección). El concierto del 8-12 sigue llegando por Sala Apolo, DICE y GuiaBCN."
     },
     {
       "slug": "fest_junior_punto_raya",
@@ -196,6 +197,25 @@
         "url": "https://www.barcelonaesmoltmes.cat/ca/-/festival-punto-y-raya-junior"
       },
       "note": "Conectado solo por el buscador de programas (2026-11-22): JSON-LD"
+    },
+    {
+      "slug": "fest_festival_punto_y_raya_junior_art_abstracte_en_movi",
+      "name": "Festival Punto y Raya Junior. Art Abstracte en Moviment",
+      "type": "festival",
+      "url": "https://www.barcelonaesmoltmes.cat/ca/-/festival-punto-y-raya-junior",
+      "site": "https://www.barcelonaesmoltmes.cat/ca/-/festival-punto-y-raya-junior",
+      "enabled": true,
+      "auto": true,
+      "feed": {
+        "festival": {
+          "slug": "auto-festival-punto-y-raya-junior-art-abstracte-en-moviment",
+          "name": "Festival Punto y Raya Junior. Art Abstracte en Moviment"
+        },
+        "desde": "2026-12-09",
+        "hasta": "2026-12-10",
+        "url": "https://www.barcelonaesmoltmes.cat/ca/-/festival-punto-y-raya-junior"
+      },
+      "note": "Conectado solo por el buscador de programas (2026-12-03): JSON-LD"
     }
   ]
 }

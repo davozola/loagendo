@@ -225,6 +225,11 @@ function eventLd(card, d, canonical, origin, description, translated = '') {
   if (soldOut) offers = {...(offers || {'@type': 'Offer'}), availability: 'https://schema.org/SoldOut'};
   const lineup = (d.lineup || []).map(x => typeof x === 'string' ? x : (x && x.name) || '').filter(Boolean).slice(0, 10);
   const organizers = (d.organizers || []).map(x => typeof x === 'string' ? x : (x && x.name) || '').filter(Boolean);
+  // 25-11-2026 (Search Console: «Falta el campo organizer»): sin organizador en la fuente, la sala cuando el acto sale de su propia
+  // programación (data_origin «centro»: su web o su agenda). Nada más se rellena: «performer», «availability» y «validFrom» solo
+  // salen cuando la fuente los da (intérpretes, agotado), porque no se inventan datos.
+  const host = card.v || venue.name || '';
+  if (!organizers.length && d.data_origin === 'centro' && host) organizers.push(host);
   return {'@context': 'https://schema.org', '@type': 'Event', name: card.t, startDate: start,
     ...(card.b ? {endDate: card.b} : {}),
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', url: canonical,
@@ -300,7 +305,7 @@ function similar(card, lang = 'es') {
   if (TOPIC[card.c]) links.push(TOPIC[card.c][lang].slice(0, 2));
   const vp = venuePage(card.v, lang);
   if (vp) links.push([vp[0], T.venue(vp[1])]);
-  else if (card.v) links.push([`${PREFIX[lang]}/?q=${encodeURIComponent(card.v)}&range=183`, T.next(card.v)]);
+  else if (card.v) links.push([`${PREFIX[lang]}/?q=${encodeURIComponent(card.v)}&range=365`, T.next(card.v)]);
   links.push([PATHS.today[lang], T.today], [PATHS.finde[lang], T.finde]);
   return `<h2>${esc(T.similar)}</h2><ul class="seo-ficha-links">${links.map(([h, l]) => `<li><a href="${esc(h)}">${esc(l)}</a></li>`).join('')}</ul>`;
 }

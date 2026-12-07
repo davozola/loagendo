@@ -111,8 +111,14 @@ def _check_agendas(conn, now, opened, resolved):
     """JOB_FAILING por sala: sus tres últimas lecturas (sync_runs) fallaron."""
     try:
         from src.ai_agenda import load_agendas
-        active = ['venue_ia_' + a['slug'] for a in load_agendas() if a.get('activa') and not a.get('descartada')]
+        agendas = load_agendas()
+        # 5-12-2026 (World Press Photo): la alerta de una agenda que ya no se lee (desactivada, descartada o en pausa) se cierra;
+        # si no, quedaba abierta para siempre en el parte, porque ya no habría ninguna lectura buena que la cerrara.
+        today = now[:10]
+        idle = ['venue_ia_' + a['slug'] for a in agendas if not a.get('activa') or a.get('descartada') or (a.get('pausa_hasta') and today <= a['pausa_hasta'])]
+        active = ['venue_ia_' + a['slug'] for a in agendas if 'venue_ia_' + a['slug'] not in idle]
     except Exception: return
+    for source in idle: _clear(conn, source, 'JOB_FAILING', now, resolved)
     for source in active:
         rows = [r for r in conn.execute("SELECT status, error FROM sync_runs WHERE source=? AND status<>'running' ORDER BY id DESC LIMIT ?", (source, JOB_FAILURES))]
         if len(rows) == JOB_FAILURES and all(s == 'failed' for s, _ in rows):

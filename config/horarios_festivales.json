@@ -85,6 +85,11 @@
       "ficha": "venue_dice:ab0823dce8f3c5b0197d79e2",
       "motivo": "FUGA Festival: es el abono completo en DICE; cada sesión del festival (25-29/11, Casa Montjuïc) ya sale como ficha propia con su hora",
       "fecha": "2026-11-16"
+    },
+    {
+      "ficha": "guiabcn:99400791519",
+      "motivo": "el ciclo «Laura Huertas Millán» (9 y 10-12) ya sale sesión a sesión con hora por la agenda de la Filmoteca («Voyage en la terre autrement dite | Aequador», «La libertad | El laberinto», «Sol negro | Jeny303»); la ficha del ciclo de GuiaBCN no da horas.",
+      "fecha": "2026-12-05"
     }
   ]
 }

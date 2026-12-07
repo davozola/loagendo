@@ -124,7 +124,9 @@
       "urls": [
         "https://www.anticteatre.com/programacio/"
       ],
-      "activa": true
+      "activa": true,
+      "reglas": "cartelera_dias_semana",
+      "nota_reglas": "24-11-2026: la página de programación pone todas las funciones del año («Dj. 26 · 20:00 · DVOYE»), sin mes ni año; con el texto cortado la IA dejó de dar horas (alerta del 24-11: 0 de 19). Se lee con reglas: el mes sale del día de la semana de cada función (src/ai_agenda.dies_nodes), sin IA."
     },
     {
       "slug": "teatreneu",
@@ -291,7 +293,10 @@
         "https://www.fmirobcn.org/ca/totes-les-activitats/",
         "https://www.fmirobcn.org/ca/exposicions/"
       ],
-      "activa": true
+      "activa": true,
+      "pausa_hasta": "2026-12-16",
+      "nota_pausa": "2-12-2026: su web pone a todo el mundo (también a un navegador) la página de comprobación de Cloudflare («Just a moment...», HTTP 403). No se intenta pasar. Pausada hasta el 16-12; después vuelve a probar sola. Lo publicado se queda, y sus actos siguen llegando por GuiaBCN y Open Data.",
+      "vigilar_bloqueo": true
     },
     {
       "slug": "ateneu",
@@ -1231,6 +1236,18 @@
       "familia": true,
       "activa": true,
       "nota": "23-11-2026 (David, radar familiar del 23-11): teatro de títeres de la Ribera que solo llegaba por GuiaBCN, sin horas (Clàssics de Jordi Bertran). Su página de programación lleva todas las funciones hasta enero en «events_theme_arr» (obra, enlace, día y hora); se lee con reglas, sin IA. robots.txt lo permite."
+    },
+    {
+      "slug": "cccb_calendari",
+      "name": "CCCB",
+      "address": "Carrer de Montalegre 5, 08001 Barcelona",
+      "type": "culture",
+      "urls": [
+        "https://www.cccb.org/ca/calendari"
+      ],
+      "reglas": "agenda_cccb",
+      "activa": true,
+      "nota": "2-12-2026: calendario completo del CCCB (exposiciones, debates, cursos, cine, familias) leído con reglas, sin IA: cada mes con su título («desembre 2026»), cada día con su número y cada acto con enlace, título, rótulo y hora. Fuera las actividades exclusivas de los Amics CCCB. Antes lo leía el buscador de festivales como si fuera el programa de la World Press Photo (data/agendas_auto.json), con la IA poniendo actos en otros meses."
     }
   ]
 }

@@ -22,6 +22,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import urllib.error
 import urllib.request
@@ -148,6 +149,15 @@ def _now(): return dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'
 def _hash(payload): return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:20]
 
 
+def _input_hash(task, payload):
+    """Huella de lo que vio la IA, con la que se sabe si su respuesta sigue valiendo. En la categoría no cuenta la sala
+    (24-11-2026): las agendas leídas con IA a veces cambian el nombre del lugar de una lectura a otra («CCCB» y luego «Pensament
+    crític per a adolescents», World Press Photo) y la respuesta dejaba de valer aunque título, tipo y extracto fueran los mismos:
+    13 fichas con categoría de confianza alta seguían pendientes y fuera de la web. La sala se le sigue enseñando a la IA."""
+    if task == 'categoria' and isinstance(payload, dict): payload = {k: v for k, v in payload.items() if k != 'sala'}
+    return _hash(payload)
+
+
 # ---------- lo que se le enseña ----------
 def category_payload(ev):
     """Lo que la IA ve para decidir la categoría. El título es el de la fuente (27-10-2026): la clasificación se
@@ -190,7 +200,7 @@ def category_for(conn, key, ev):
     """La sugerencia vigente de categoría para la ficha (o None si no hay o si la ficha cambió)."""
     s = suggestions(conn).get(('categoria', key))
     if not s or s['prompt_version'] != prompt_version('categoria'): return None
-    accepted = {_hash(category_payload(ev)), _hash(_legacy_category_payload(ev))}
+    accepted = {_hash(category_payload(ev)), _input_hash('categoria', category_payload(ev)), _hash(_legacy_category_payload(ev))}
     if s['input_hash'] not in accepted:
         # Respuestas dadas con el título ya arreglado para la web (hasta el 27-10-2026): se reconstruye ese título
         # con la categoría que respondió la IA, que es la que lo decidía.
@@ -200,12 +210,37 @@ def category_for(conn, key, ev):
     return s
 
 
+# Niveles de un mismo curso (7-12-2026, muestra de fusiones del parte: «Costura amb màquina de cosir (Iniciació intermedi)» y
+# «(Intermedi)» se fusionaron por IA; el Ajuntament los publica como cuatro talleres distintos, de Iniciació a Avançat).
+_LEVEL_RX = re.compile(r"\b(?:iniciacio|iniciacion|inicial|intermedi[oa]?|avancat|avanzado|basic[oa]?|perfeccionament|perfeccionamiento|"
+                       r"nivell?\s*\d+|nivel\s*\d+|[abc][12])\b")
+
+
+def level_variants(a, b):
+    """¿Dos títulos que solo se distinguen por el nivel (iniciació, intermedi, avançat, A1…)? Son actos distintos."""
+    from src.ai_extract import fold
+    fa, fb = fold(a or ''), fold(b or '')
+    la, lb = set(_LEVEL_RX.findall(fa)), set(_LEVEL_RX.findall(fb))
+    if la == lb: return False
+    rest = lambda t: re.sub(r"[\W_]+", ' ', _LEVEL_RX.sub(' ', t)).split()
+    return rest(fa) == rest(fb)
+
+
+def _title(conn, key):
+    src, _, rid = key.partition(':')
+    try: row = conn.execute('SELECT title FROM source_records WHERE source=? AND id=?', (src, rid)).fetchone()
+    except sqlite3.Error: row = None
+    return row[0] if row else ''
+
+
 def same_pairs(conn):
-    """Pares que la IA da por el mismo acto con confianza alta (para la fusión de duplicados)."""
+    """Pares que la IA da por el mismo acto con confianza alta (para la fusión de duplicados). Nunca dos niveles de un curso."""
     out = []
     for (task, item), s in suggestions(conn).items():
         if task == 'duplicado' and s['answer'] == 'mismo' and s['confidence'] >= APPLY_DUPLICATE and s['prompt_version'] == prompt_version('duplicado'):
-            a, _, b = item.partition('|'); out.append((a, b))
+            a, _, b = item.partition('|')
+            if level_variants(_title(conn, a), _title(conn, b)): continue
+            out.append((a, b))
     return out
 
 
@@ -223,7 +258,7 @@ def category_candidates(conn, events, today):
         if e.get('rule_status') != 'pendiente' and not e.get('rule_ambiguous') and not venue_only: continue
         if not taxonomy.eligible(e, today) or e.get('category_status') == 'editorial': continue
         payload = category_payload(e); s = current.get(('categoria', e['key']))
-        if s and s['input_hash'] == _hash(payload) and s['prompt_version'] == prompt_version('categoria'): continue
+        if s and s['input_hash'] in (_hash(payload), _input_hash('categoria', payload)) and s['prompt_version'] == prompt_version('categoria'): continue
         out.append((e['key'], payload))
     return out
 
@@ -415,6 +450,7 @@ def duplicate_candidates(conn, events, today):
         ea, eb = by_key.get(a), by_key.get(b)
         if not ea or not eb or max(ea['end'], eb['end']) < today: continue
         if groups.get(a, a) == groups.get(b, b): continue  # las reglas ya los agrupan
+        if level_variants(ea.get('title') or '', eb.get('title') or ''): continue  # niveles de un curso: distintos, no se pregunta
         payload = pair_payload(ea, eb); item = f'{a}|{b}'; s = current.get(('duplicado', item))
         if s and s['input_hash'] == _hash(payload) and s['prompt_version'] == prompt_version('duplicado'): continue
         out.append((item, payload))
@@ -576,7 +612,7 @@ def _store(conn, task, chunk, answers, model, batch_id):
     now = _now(); stored = 0
     with conn:
         for n, answer, confidence, reason in answers:
-            item, payload = chunk[n]; row = (task, item, _hash(payload), model, prompt_version(task), answer, confidence, reason, batch_id, now)
+            item, payload = chunk[n]; row = (task, item, _input_hash(task, payload), model, prompt_version(task), answer, confidence, reason, batch_id, now)
             conn.execute("""INSERT INTO ai_suggestions(task,item,input_hash,model,prompt_version,answer,confidence,reason,batch_id,created_at)
                 VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(task,item) DO UPDATE SET input_hash=excluded.input_hash,model=excluded.model,
                 prompt_version=excluded.prompt_version,answer=excluded.answer,confidence=excluded.confidence,reason=excluded.reason,

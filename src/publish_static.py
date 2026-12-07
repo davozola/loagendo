@@ -978,6 +978,33 @@ def check_links(conn, details, fetch=None):
 ALERTS_FEED_DAYS = 15   # novedades que lee el envío de alertas (alertas/worker.js): las de las dos últimas semanas
 
 
+def _duplicate_aliases(conn, events, shards, cards, today, days=60):
+    """Fichas retiradas por «duplicado de …» (agendas leídas con IA, src/ai_agenda.py): su dirección lleva a la ficha que queda
+    (26-11-2026, Search Console: /e/sala_phenomena/… y /e/sala_teatreneu/… daban 404 mientras estaban retiradas como duplicado).
+    Solo si la ficha que queda se publica; si no, la dirección sigue dando 404."""
+    canon = {}
+    for e in events:
+        canon[e['key']] = e['key']
+        for m in e.get('also_in') or []: canon.setdefault(m, e['key'])
+    since = (today - dt.timedelta(days=days)).isoformat()
+    try:
+        rows = conn.execute("""SELECT source, id, reason FROM source_record_retirements WHERE reason LIKE 'duplicado de %' AND retired_at>=?
+                               ORDER BY retired_at""", (since,)).fetchall()
+    except sqlite3.OperationalError: return 0
+    made = 0
+    for source, rid, reason in rows:
+        key = f'{source}:{rid}'
+        m = re.match(r'duplicado de ([0-9a-f]{12,40})', reason or '')
+        if not m or key in canon: continue
+        target = canon.get(f'{source}:{m.group(1)}')
+        if not target or key in shards.get(shard_of(key), {}): continue
+        shards.setdefault(shard_of(key), {})[key] = {'alias_of': target}
+        card = cards.get(shard_of(target), {}).get(target)
+        if card: cards.setdefault(shard_of(key), {})[key] = card
+        made += 1
+    return made
+
+
 def write_alerts_feed(out, events, today, generated_at):
     """Novedades para las alertas por correo (24-10-2026): data/alertas/nuevos.json con los actos
     publicados que aparecieron por primera vez en los últimos ALERTS_FEED_DAYS días y que aún no han
@@ -1253,6 +1280,7 @@ def export(conn, out_dir, *, media_root=ROOT / 'data' / 'media', static_dir=ROOT
             card = cards.get(shard_of(e['key']), {}).get(e['key'])
             if card: cards.setdefault(shard_of(member), {})[member] = card
             aliases += 1
+    aliases += _duplicate_aliases(conn, events, shards, cards, today)
     for name, records in shards.items(): _write_json(out / 'data' / 'detail' / f'{name}.json', records)
     translations = write_translations(conn, out, shards)
     # Tarjetas para compartir: las lee la función de /e/* para la vista previa (functions/e/[[path]].js).

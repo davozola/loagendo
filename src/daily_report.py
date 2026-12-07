@@ -267,6 +267,17 @@ def _coverage_by(conn, today):
     return {'categories': (cats, _snapshot(conn, today, 'categoria', cats)), 'districts': (dists, _snapshot(conn, today, 'distrito', dists))}
 
 
+def _blocks(path=None, today=None):
+    """Agendas en pausa por bloqueo, con la última comprobación (src/ai_agenda.probe_blocked, reports/bloqueos.json) de los
+    dos últimos días (una comprobación vieja no dice nada de hoy)."""
+    from src.ai_agenda import BLOCKS_PATH, load_agendas
+    try: log = json.loads(Path(path or BLOCKS_PATH).read_text(encoding='utf-8'))
+    except (OSError, ValueError): return []
+    watched = {a['slug'] for a in load_agendas() if a.get('vigilar_bloqueo')}
+    day = today or dt.date.today(); since = (day - dt.timedelta(days=2)).isoformat()
+    return [dict(v, slug=k) for k, v in sorted(log.items()) if k in watched and since <= str(v.get('checked') or '')[:10] <= day.isoformat()]
+
+
 def _venues_lost(conn, today):
     """Salas que aportaban (≥5 actos de una semana o menos en los últimos 60 días) y no tienen nada en cartel ni en los próximos 60."""
     past, ahead = (today - dt.timedelta(days=VENUE_PAST_DAYS)).isoformat(), (today + dt.timedelta(days=VENUE_AHEAD_DAYS)).isoformat()
@@ -302,6 +313,14 @@ def _venues_lost(conn, today):
         if long.startswith(short + ' ') and len(short.split()) >= 2: return True   # la sala con su espacio detrás
         return len(short.split()) == 1 and short not in generic and short in long.split()   # sigla propia («cccb»)
     lost = [x for x in lost if not any(same(_clean(x['venue']), k) for k in alive)]
+    # 5-12-2026 (Luz de Gas «Sala B»): una sala de una agenda de varias salas («salas» en config/agendas_ia.json) no está perdida si
+    # la agenda sigue trayendo actos en otra de sus salas; es que ese mes no programa en esa.
+    try:
+        from src.ai_agenda import load_agendas
+        rooms = {_clean(r['name']): 'venue_ia_' + a['slug'] for a in load_agendas() if a.get('salas') for r in a['salas']}
+    except Exception: rooms = {}
+    feeding = {src for x in stats.values() if x['ahead'] for src in x['sources']}
+    lost = [x for x in lost if rooms.get(_clean(x['venue'])) not in feeding]
     return sorted(lost, key=lambda s: -s['past'])
 
 
@@ -498,7 +517,7 @@ def collect(conn, today=None, now=None, first_seen_path=FIRST_SEEN, matomo=None,
             'new': [(d, new_by_day.get(d, 0)) for d in last7], 'traffic': matomo_yesterday(today) if matomo is None else matomo,
             'festivals': _festivals(conn, today), 'fest_gaps': _festival_gaps(conn, today), 'fest_stuck': _safe(_festival_stuck, conn, today, default=[]), 'ai': _ai(conn, since, today), 'fest_watch': _festival_watch(conn, today, now, catalog_path),
             'freshness': _safe(_freshness, conn, now, default=[]), 'coverage': _safe(_coverage_by, conn, today, default={}),
-            'venues_lost': _safe(_venues_lost, conn, today, default=[]), 'dups': _safe(_dup_suspects, conn, today, default=[]), 'date_text': _mark_new_dates(_safe(date_contradictions, conn, today, default=[]), today),
+            'blocks': _safe(_blocks, None, today, default=[]), 'venues_lost': _safe(_venues_lost, conn, today, default=[]), 'dups': _safe(_dup_suspects, conn, today, default=[]), 'date_text': _mark_new_dates(_safe(date_contradictions, conn, today, default=[]), today),
             'cobertura': _safe(_cobertura, conn, today) if today.weekday() == 0 else None, 'corrections': _safe(_corrections, conn, (now - dt.timedelta(days=7)).isoformat(timespec='seconds')), 'links_audit': _safe(_links_audit, conn, today, default=None), 'audit': _audit(today, conn), 'radar': _safe(_radar, today)}
 
 
@@ -642,7 +661,7 @@ def render(data):
     fresh = [f for f in fresh if f['source'] not in alert_src]
     fw = data.get('fest_watch') or {}
     manual = fw.get('manual') or []
-    attention = len(review) + len(fresh) + len(jobs_bad) + (1 if lost else 0) + (1 if dups else 0) + (1 if serious else 0) + (1 if manual else 0)
+    attention = len(review) + len(fresh) + len(jobs_bad) + (1 if lost else 0) + (1 if dups else 0) + (1 if serious else 0) + (1 if manual else 0) + len(data.get('blocks') or [])
     state = 'rojo' if any(a['kind'] in ('PUBLISH_STALE', 'ACTS_DROP') for a in alerts) or serious else 'ámbar' if attention or waiting else 'verde'
     dot = {'verde': '#12b76a', 'ámbar': '#f79009', 'rojo': '#d92d20'}[state]
     subject = 'Ontoca · parte del %s · %s' % (day.strftime('%d-%m'), ('%d para revisar' % attention) if attention else 'todo en orden')
@@ -668,6 +687,11 @@ def render(data):
     if lost:
         items.append('<b>%d sala%s sin nada próximo</b> tras %s: %s' % (len(lost), 's' if len(lost) != 1 else '', 'tener actividad en los últimos 60 días',
                      esc(' · '.join('%s (%d, %s)' % (s['venue'][:40], s['past'], '/'.join(s['sources'])) for s in lost[:6]))))
+    for b in data.get('blocks') or []:
+        # Agendas en pausa por bloqueo (2-12-2026, Fundació Miró): cada día, si sigue o no.
+        if b.get('status') == 200: items.append('<b>%s</b>: su web vuelve a responder (%s); se lee otra vez en la próxima pasada.' % (esc(b['name']), esc((b.get('checked') or '')[:10])))
+        else: items.append('<b>%s</b> sigue bloqueada%s · HTTP %s · desde %s · probado %s · pausa hasta %s' % (esc(b['name']), (' (' + esc(b['note']) + ')') if b.get('note') else '', esc(b.get('status')),
+                           esc(b.get('blocked_since') or '?'), esc((b.get('checked') or '')[:16].replace('T', ' ')), esc(b.get('pausa_hasta') or '')))
     if dups:
         items.append('<b>%d posibles duplicados</b> sin fusionar (mismo día, sitio y título; horas distintas no cuentan):%s' % (len(dups), li(
             '%s · %s <span style="color:#777">(%s)</span> = %s <span style="color:#777">(%s)</span>' % (esc(d['day'][8:10] + '/' + d['day'][5:7]), esc(d['a']['title'][:60]), esc(d['a']['source']), esc(d['b']['title'][:60]), esc(d['b']['source'])) for d in dups[:8])))
